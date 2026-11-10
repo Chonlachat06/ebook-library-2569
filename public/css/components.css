@@ -1,0 +1,450 @@
+/* ============================================================
+   components.css — องค์ประกอบใช้ซ้ำทั้งระบบ
+   ปุ่ม / Badge สถานะ / Notice / Modal / Pagination / Progress
+   ============================================================ */
+
+/* ---------- 1) ปุ่ม ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0.5rem 1.25rem;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.6;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease,
+              border-color 0.15s ease, box-shadow 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ปุ่มหลัก — กรมท่า */
+.btn-primary {
+  background: var(--navy-700);
+  border-color: var(--navy-700);
+  color: var(--white);
+}
+.btn-primary:hover {
+  background: var(--navy-800);
+  border-color: var(--navy-800);
+  color: var(--white);
+  text-decoration: none;
+}
+
+/* ปุ่มรอง — ขาว ขอบกรมท่า */
+.btn-outline {
+  background: var(--white);
+  border-color: var(--navy-500);
+  color: var(--navy-700);
+}
+.btn-outline:hover {
+  background: var(--navy-50);
+  color: var(--navy-800);
+  text-decoration: none;
+}
+
+/* ปุ่มลบมุ่งเน้น */
+.btn-danger {
+  background: var(--c-red-strong);
+  border-color: var(--c-red-strong);
+  color: var(--white);
+}
+.btn-danger:hover {
+  background: #a52424;
+  border-color: #a52424;
+  color: var(--white);
+  text-decoration: none;
+}
+
+/* ปุ่มอนุมัติ */
+.btn-success {
+  background: var(--c-green-strong);
+  border-color: var(--c-green-strong);
+  color: var(--white);
+}
+.btn-success:hover {
+  background: #237032;
+  border-color: #237032;
+  color: var(--white);
+  text-decoration: none;
+}
+
+/* ขนาดและการจัดวาง */
+.btn-small {
+  padding: 0.25rem 0.75rem;
+  font-size: 0.85rem;
+}
+
+.btn-block {
+  display: flex;
+  width: 100%;
+}
+
+/* ---------- 2) Badge สถานะ ---------- */
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.6;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+/* สถานะผลงาน 6 แบบ (ตามข้อกำหนดระบบ E-Book) */
+.badge-submitted {
+  background: var(--c-blue-bg);
+  color: var(--c-blue-strong);
+}
+
+.badge-returned {
+  background: var(--c-amber-bg);
+  color: var(--c-amber-strong);
+}
+
+.badge-approved {
+  background: var(--c-teal-bg);
+  color: var(--c-teal-strong);
+}
+
+.badge-converting {
+  background: var(--c-indigo-bg);
+  color: var(--c-indigo-strong);
+}
+
+/* เผยแพร่แล้ว = กรมท่า (ปกทึบ) */
+.badge-published {
+  background: var(--navy-700);
+  color: var(--white);
+}
+
+.badge-convert-failed {
+  background: var(--c-red-bg);
+  color: var(--c-red-strong);
+}
+
+/* Badge บทบาทผู้ใช้ */
+.badge-student {
+  background: var(--c-blue-bg);
+  color: var(--c-blue-strong);
+}
+
+.badge-teacher {
+  background: var(--c-teal-bg);
+  color: var(--c-teal-strong);
+}
+
+.badge-admin {
+  background: var(--navy-100);
+  color: var(--navy-800);
+}
+
+/* ---------- 3) กล่องข้อความ (Notice) ---------- */
+.notice {
+  border-radius: var(--radius-md);
+  border-left: 4px solid;
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.notice p {
+  margin: 0;
+}
+
+.notice-info {
+  background: var(--navy-50);
+  border-left-color: var(--navy-600);
+}
+
+.notice-danger {
+  background: var(--c-red-bg);
+  border-left-color: var(--c-red-strong);
+}
+
+/* ---------- 4) Modal ---------- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 33, 61, 0.55);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: var(--space-6) var(--space-4);
+  overflow-y: auto;
+  z-index: 100;
+}
+
+.modal {
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  width: 100%;
+  max-width: 560px;
+  margin: auto 0;
+  overflow: hidden;
+}
+
+.modal-wide {
+  max-width: 980px;
+}
+
+.modal-small {
+  max-width: 420px;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  background: var(--navy-50);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--navy-800);
+}
+
+.modal-close {
+  background: transparent;
+  border: none;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--gray-600);
+  cursor: pointer;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+}
+
+.modal-close:hover {
+  color: var(--c-red-strong);
+  background: var(--gray-100);
+}
+
+.modal-body {
+  padding: var(--space-5);
+}
+
+/* การจัดปุ่มใน modal */
+.modal-actions-column {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.modal-actions-row {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-color);
+}
+
+/* ---------- 5) Pagination ---------- */
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+
+.pagination a,
+.pagination span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.4rem;
+  height: 2.4rem;
+  padding: 0 0.5rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--navy-700);
+  font-weight: 500;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.pagination a:hover {
+  background: var(--navy-50);
+  border-color: var(--navy-500);
+  text-decoration: none;
+}
+
+.pagination span {
+  color: var(--gray-400);
+  cursor: default;
+}
+
+.pagination [aria-current="page"] {
+  background: var(--navy-700);
+  border-color: var(--navy-700);
+  color: var(--white);
+}
+
+/* ---------- 6) แถบความคืบหน้า (Progress) ---------- */
+.progress-bar {
+  background: var(--gray-200);
+  border-radius: var(--radius-pill);
+  height: 0.9rem;
+  overflow: hidden;
+  margin: var(--space-3) 0 var(--space-2);
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--navy-600), var(--navy-500));
+  border-radius: var(--radius-pill);
+  transition: width 0.3s ease;
+}
+
+.progress-text {
+  font-size: 0.85rem;
+  color: var(--gray-600);
+  margin: 0;
+}
+
+/* ---------- 7) สถานะว่าง (Empty state) ---------- */
+.empty-state {
+  text-align: center;
+  color: var(--gray-500);
+  padding: var(--space-6) var(--space-4);
+  background: var(--gray-50);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
+.empty-state p {
+  margin: 0 0 var(--space-3);
+}
+
+.empty-state:last-child {
+  margin-bottom: 0;
+}
+
+/* แถวว่างในตาราง */
+.empty-row td {
+  text-align: center;
+  color: var(--gray-500);
+  font-style: italic;
+  padding: var(--space-5) var(--space-3);
+}
+
+/* ---------- 8) กล่องข้อมูลไฟล์ที่กำลังอัปโหลด ---------- */
+.file-info-box {
+  background: var(--navy-50);
+  border: 1px solid var(--navy-100);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.file-info-box p {
+  margin: 0 0 var(--space-1);
+  font-size: 0.9rem;
+  word-break: break-all;
+}
+
+/* ---------- 9) รายการความคิดเห็น (review-list) ---------- */
+.review-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.review-list li {
+  background: var(--gray-50);
+  border: 1px solid var(--border-color);
+  border-left: 3px solid var(--navy-500);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+/* ---------- 10) คำอธิบายสถานะ (legend) ---------- */
+.legend-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  margin-bottom: var(--space-5);
+  font-size: 0.9rem;
+  color: var(--gray-600);
+}
+
+.legend-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+/* ---------- 11) รายการสถานะระบบ (health-list) ---------- */
+.health-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.health-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--gray-700);
+}
+
+.health-list li:last-child {
+  border-bottom: none;
+}
+
+.health-value {
+  font-weight: 600;
+  color: var(--navy-700);
+}
+
+/* ---------- 12) ปุ่มกลุ่มใน input ---------- */
+.input-with-action {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.input-with-action input {
+  flex: 1;
+}
+
+/* ---------- 13) ข้อความผลลัพธ์ฟอร์ม ---------- */
+.form-message {
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  font-weight: 500;
+}
+
+.form-message:not([hidden]) {
+  background: var(--navy-50);
+  border: 1px solid var(--navy-100);
+  color: var(--navy-800);
+}

@@ -1,0 +1,293 @@
+/* ============================================================
+   forms.css — ระบบฟอร์มทั้งหมด
+   ช่องกรอก / ตรวจสอบข้อมูล / ชุดตัวเลือก / แถบค้นหา
+   ============================================================ */
+
+/* ---------- 1) โครงฟอร์มพื้นฐาน ---------- */
+form {
+  margin: 0;
+}
+
+fieldset {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  margin: 0 0 var(--space-5);
+}
+
+legend {
+  font-weight: 600;
+  color: var(--navy-800);
+  padding: 0 var(--space-3);
+  font-size: 1rem;
+}
+
+.form-field {
+  margin-bottom: var(--space-4);
+}
+
+.form-field:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- 2) ป้ายกำกับ ---------- */
+label {
+  display: block;
+  font-weight: 500;
+  color: var(--gray-700);
+  margin-bottom: var(--space-2);
+  font-size: 0.95rem;
+}
+
+/* ---------- 3) ช่องกรอกข้อมูล ---------- */
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="search"],
+input[type="date"],
+input[type="number"],
+select,
+textarea {
+  width: 100%;
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--gray-900);
+  background: var(--white);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.875rem;
+  line-height: 1.6;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 2.5rem;
+}
+
+/* สถานะโฟกัส — ขอบกรมท่า */
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--navy-600);
+  box-shadow: 0 0 0 3px var(--navy-100);
+}
+
+input:hover:not(:focus):not(:disabled),
+select:hover:not(:focus):not(:disabled),
+textarea:hover:not(:focus):not(:disabled) {
+  border-color: var(--navy-500);
+}
+
+/* สถานะผิดพลาด (JS Phase 3 จะตั้ง aria-invalid) */
+input[aria-invalid="true"],
+select[aria-invalid="true"],
+textarea[aria-invalid="true"] {
+  border-color: var(--c-red-strong);
+}
+
+input[aria-invalid="true"]:focus,
+select[aria-invalid="true"]:focus,
+textarea[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px var(--c-red-bg);
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled {
+  background: var(--gray-100);
+  color: var(--gray-500);
+  cursor: not-allowed;
+}
+
+/* ---------- 4) คำใบ้และข้อความผิดพลาด ---------- */
+.field-hint {
+  margin: var(--space-2) 0 0;
+  font-size: 0.85rem;
+  color: var(--gray-500);
+  line-height: 1.6;
+}
+
+.field-hint ul {
+  margin: var(--space-1) 0 0;
+  padding-left: 1.25rem;
+}
+
+.field-error {
+  margin: var(--space-2) 0 0;
+  font-size: 0.875rem;
+  color: var(--c-red-strong);
+  font-weight: 500;
+}
+
+/* ---------- 5) กติการหัสผ่าน (หน้าเปลี่ยนรหัสผ่าน) ---------- */
+.password-rules {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-3) 0 0;
+  font-size: 0.875rem;
+  color: var(--gray-500);
+}
+
+.password-rules li {
+  padding-left: 1.6rem;
+  position: relative;
+  margin-bottom: 0.2rem;
+}
+
+.password-rules li::before {
+  content: "○";
+  position: absolute;
+  left: 0;
+  color: var(--gray-400);
+}
+
+/* ผ่านเกณฑ์ = จุดสีเขียว (JS Phase 3 ตั้ง data-passed) */
+.password-rules li[data-passed="true"] {
+  color: var(--c-green-strong);
+}
+
+.password-rules li[data-passed="true"]::before {
+  content: "●";
+  color: var(--c-green-strong);
+}
+
+/* ---------- 6) ชุดตัวเลือก Checkbox ---------- */
+.checkbox-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: var(--space-3);
+}
+
+.checkbox-option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  background: var(--gray-50);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+}
+
+.checkbox-option label {
+  margin: 0;
+  font-weight: 400;
+  cursor: pointer;
+  font-size: 0.925rem;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0.2rem 0 0;
+  accent-color: var(--navy-700);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* ---------- 7) ชุดตัวเลือก Radio ---------- */
+.radio-group {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.radio-option {
+  background: var(--gray-50);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+}
+
+.radio-option label {
+  margin: 0;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.radio-option .field-hint {
+  margin-top: var(--space-1);
+}
+
+/* ---------- 8) ปุ่มกลุ่มการกระทำของฟอร์ม ---------- */
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.form-actions .btn {
+  min-width: 9rem;
+}
+
+/* ---------- 9) แถบค้นหาและตัวกรอง ---------- */
+.search-filter-bar {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  margin-bottom: var(--space-5);
+  box-shadow: var(--shadow-sm);
+}
+
+.search-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: flex-end;
+}
+
+.search-form .form-field {
+  margin-bottom: 0;
+  flex: 1 1 200px;
+  min-width: 160px;
+}
+
+.search-form .btn {
+  flex-shrink: 0;
+  height: 2.85rem;
+}
+
+/* แถบค้นหาแบบหลายเงื่อนไข (audit log) */
+.search-form-multi .form-field {
+  flex: 1 1 150px;
+  min-width: 130px;
+}
+
+.search-summary {
+  margin: var(--space-3) 0 0;
+  font-size: 0.9rem;
+  color: var(--gray-600);
+}
+
+/* ---------- 10) Responsive ของฟอร์ม ---------- */
+@media (max-width: 600px) {
+  .search-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search-form .form-field {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .search-form .btn {
+    width: 100%;
+  }
+
+  .form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .form-actions .btn {
+    width: 100%;
+  }
+
+  .input-with-action {
+    flex-direction: column;
+  }
+}

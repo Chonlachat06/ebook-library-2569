@@ -1,0 +1,270 @@
+/* ============================================================
+   base.css — รากฐานของระบบดีไซน์
+   โทนสี: กรมท่า (Navy) / ขาว / เทา — สถาบันการศึกษาไทย
+   ฟอนต์: Noto Sans Thai (OFL) self-host
+   ใช้ร่วมกับทุกหน้า: layout → components → forms → tables → pages
+   ============================================================ */
+
+/* ---------- 1) ตัวแปรสี (Design Tokens) ---------- */
+:root {
+  /* โทนกรมท่า */
+  --navy-900: #14213d;
+  --navy-800: #182a4e;
+  --navy-700: #1d3557;
+  --navy-600: #2a4a7f;
+  --navy-500: #3a5f9f;
+  --navy-100: #dbe4f0;
+  --navy-50:  #eef2f8;
+
+  /* สีเทา */
+  --gray-900: #212529;
+  --gray-700: #495057;
+  --gray-600: #5f6873;
+  --gray-500: #868e96;
+  --gray-400: #adb5bd;
+  --gray-300: #dee2e6;
+  --gray-200: #e9ecef;
+  --gray-100: #f1f3f5;
+  --gray-50:  #f8f9fa;
+
+  /* สีขาว */
+  --white: #ffffff;
+
+  /* สีสถานะ (ใช้กับ badge / การแจ้งเตือน) */
+  --c-blue-strong:   #1864ab;
+  --c-blue-bg:       #d0ebff;
+  --c-amber-strong:  #b0700c;
+  --c-amber-bg:      #fff4e0;
+  --c-teal-strong:   #0c8599;
+  --c-teal-bg:       #c5f6fa;
+  --c-indigo-strong: #4c6ef5;
+  --c-indigo-bg:     #dbe4ff;
+  --c-red-strong:    #c92a2a;
+  --c-red-bg:        #ffe3e3;
+  --c-green-strong:  #2b8a3e;
+  --c-green-bg:      #d3f9d8;
+
+  /* สีเส้นและพื้นหลังหลัก */
+  --bg-body: var(--gray-50);
+  --bg-surface: var(--white);
+  --border-color: var(--gray-200);
+  --border-strong: var(--gray-300);
+
+  /* ระยะและมุมโค้ง */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  /* เงา */
+  --shadow-sm: 0 1px 2px rgba(20, 33, 61, 0.06);
+  --shadow-md: 0 2px 8px rgba(20, 33, 61, 0.1);
+  --shadow-lg: 0 8px 24px rgba(20, 33, 61, 0.16);
+
+  /* ความกว้างสูงสุดของเนื้อหา */
+  --container-max: 1200px;
+
+  /* ฟอนต์ */
+  --font-main: 'Noto Sans Thai', 'Noto Sans Thai Looped', 'Sarabun',
+               system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+}
+
+/* ---------- 2) ฟอนต์ไทย (self-host, OFL) ---------- */
+@font-face {
+  font-family: 'Noto Sans Thai';
+  src: url('../fonts/NotoSansThai-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Noto Sans Thai';
+  src: url('../fonts/NotoSansThai-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Noto Sans Thai';
+  src: url('../fonts/NotoSansThai-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Noto Sans Thai';
+  src: url('../fonts/NotoSansThai-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---------- 3) Reset พื้นฐาน ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-main);
+  font-size: 1rem;              /* 16px */
+  line-height: 1.75;            /* ภาษาไทยต้องการระยะบรรทัดกว้าง (สระบน/ล่าง) */
+  color: var(--gray-700);
+  background-color: var(--bg-body);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* บังคับให้แอตทริบิวต์ hidden ทำงานเสมอ (กัน CSS display ทับ) */
+[hidden] {
+  display: none !important;
+}
+
+img,
+iframe {
+  max-width: 100%;
+}
+
+a {
+  color: var(--navy-600);
+  text-decoration: none;
+}
+a:hover {
+  color: var(--navy-700);
+  text-decoration: underline;
+}
+
+p {
+  margin-top: 0;
+  margin-bottom: var(--space-3);
+}
+p:last-child {
+  margin-bottom: 0;
+}
+
+ul,
+ol {
+  margin-top: 0;
+  margin-bottom: var(--space-3);
+  padding-left: 1.5rem;
+}
+li:last-child {
+  margin-bottom: 0;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  margin: 0 0 var(--space-3);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--navy-900);
+}
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.375rem; }
+h3 { font-size: 1.125rem; }
+h4 { font-size: 1rem; }
+h5, h6 { font-size: 0.9375rem; }
+
+hr {
+  border: none;
+  border-top: 1px solid var(--border-color);
+  margin: var(--space-4) 0;
+}
+
+/* ---------- 4) Accessibility ---------- */
+
+/* ลิงก์ข้ามไปเนื้อหาหลัก (แสดงเฉพาะเมื่อโฟกัสด้วยคีย์บอร์ด) */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 1000;
+  padding: var(--space-2) var(--space-4);
+  background: var(--navy-700);
+  color: var(--white);
+  border-radius: 0 0 var(--radius-sm) 0;
+  font-weight: 500;
+}
+.skip-link:focus {
+  left: 0;
+  color: var(--white);
+  text-decoration: none;
+}
+
+/* ซ่อนเชิงสัญลักษณ์ (ให้เครื่องอ่านหน้าจออ่านได้) */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ริงโฟกัสชัดเจนสำหรับผู้ใช้คีย์บอร์ด */
+:focus-visible {
+  outline: 3px solid var(--navy-500);
+  outline-offset: 2px;
+}
+
+/* ---------- 5) ยูทิลิตี้ทั่วไป ---------- */
+.required-mark {
+  color: var(--c-red-strong);
+  font-weight: 700;
+}
+
+.text-muted {
+  color: var(--gray-500);
+}
+
+/* เลือกข้อความให้เข้ากับธีม */
+::selection {
+  background: var(--navy-100);
+  color: var(--navy-900);
+}
+
+/* แถบเลื่อนแบบระบบเดียวกัน */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--gray-300);
+  border-radius: var(--radius-pill);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gray-400);
+}
+
+/* ลดการเคลื่อนไหวเมื่อผู้ใช้ตั้งค่าระบบ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,282 @@
+/* ============================================================
+   tables.css — ตารางข้อมูลทั้งระบบ
+   Data table / Detail table / Tree view / Log output
+   ============================================================ */
+
+/* ---------- 1) ตารางข้อมูลหลัก ---------- */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  margin: 0 0 var(--space-4);
+  font-size: 0.925rem;
+}
+
+.data-table caption {
+  text-align: left;
+}
+
+.data-table th {
+  background: var(--navy-800);
+  color: var(--white);
+  text-align: left;
+  font-weight: 600;
+  padding: var(--space-3) var(--space-4);
+  white-space: nowrap;
+  font-size: 0.875rem;
+  letter-spacing: 0.01em;
+}
+
+.data-table td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border-color);
+  vertical-align: top;
+  line-height: 1.65;
+}
+
+.data-table tbody tr:nth-child(even) {
+  background: var(--gray-50);
+}
+
+.data-table tbody tr:hover:not(.empty-row) {
+  background: var(--navy-50);
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* ชื่อเรื่องในตาราง — เน้นกรมท่า */
+.data-table td:first-child {
+  color: var(--navy-800);
+  font-weight: 500;
+}
+
+/* ประวัติการส่ง (ตารางย่อยใน my-works) */
+.work-history-table {
+  font-size: 0.875rem;
+  box-shadow: none;
+}
+
+.work-history-table th {
+  background: var(--gray-100);
+  color: var(--gray-700);
+}
+
+/* ---------- 2) ตารางรายละเอียด (หน้า book) ---------- */
+.detail-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: var(--space-5);
+  font-size: 0.95rem;
+}
+
+.detail-table th {
+  text-align: left;
+  vertical-align: top;
+  font-weight: 600;
+  color: var(--navy-800);
+  padding: var(--space-2) var(--space-4) var(--space-2) 0;
+  width: 11rem;
+  min-width: 8.5rem;
+  white-space: nowrap;
+}
+
+.detail-table td {
+  padding: var(--space-2) 0;
+  color: var(--gray-700);
+  vertical-align: top;
+}
+
+.detail-table tr {
+  border-bottom: 1px dashed var(--border-color);
+}
+
+.detail-table tr:last-child {
+  border-bottom: none;
+}
+
+/* ---------- 3) รายการนิยาม (dl) ใน modal ตรวจผลงาน ---------- */
+.detail-list {
+  margin: 0 0 var(--space-4);
+}
+
+.detail-list div {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px dashed var(--border-color);
+}
+
+.detail-list div:last-child {
+  border-bottom: none;
+}
+
+.detail-list dt {
+  font-weight: 600;
+  color: var(--navy-800);
+  flex-shrink: 0;
+  width: 9rem;
+}
+
+.detail-list dd {
+  margin: 0;
+  color: var(--gray-700);
+  min-width: 0;
+  word-break: break-word;
+}
+
+/* ---------- 4) แผนผังหน่วยงาน (Tree view) ---------- */
+.tree-view {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-5);
+  box-shadow: var(--shadow-sm);
+}
+
+.tree-node {
+  margin: 0 0 var(--space-2);
+}
+
+.tree-node summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  list-style: none;
+  transition: background-color 0.15s ease;
+}
+
+.tree-node summary::-webkit-details-marker {
+  display: none;
+}
+
+.tree-node summary::before {
+  content: "▸";
+  color: var(--navy-500);
+  font-size: 0.9rem;
+  transition: transform 0.15s ease;
+}
+
+.tree-node[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.tree-node summary:hover {
+  background: var(--navy-50);
+}
+
+.node-level {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--white);
+  background: var(--navy-600);
+  border-radius: var(--radius-pill);
+  padding: 0.1rem 0.75rem;
+  white-space: nowrap;
+}
+
+.node-name {
+  font-weight: 600;
+  color: var(--navy-800);
+}
+
+.node-code {
+  color: var(--gray-500);
+  font-size: 0.85rem;
+}
+
+.node-children {
+  margin-left: var(--space-6);
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--navy-100);
+}
+
+.node-actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-left: var(--space-6);
+  padding: var(--space-2) 0 var(--space-3) var(--space-4);
+}
+
+/* ---------- 5) แสดงผลล็อก (Log) ---------- */
+.log-detail-content,
+.conversion-log pre,
+#conversion-log-output {
+  background: var(--navy-900);
+  color: #cfe3ff;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.7;
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  overflow: auto;
+  max-height: 400px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 0;
+}
+
+.log-detail h2,
+.conversion-log h4 {
+  color: var(--navy-800);
+}
+
+/* ---------- 6) ตาราง Responsive ---------- */
+@media (max-width: 768px) {
+  .data-table {
+    font-size: 0.85rem;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .detail-table th {
+    width: 8rem;
+    min-width: 7rem;
+  }
+
+  .detail-list div {
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .detail-list dt {
+    width: auto;
+  }
+
+  .node-children {
+    margin-left: var(--space-3);
+  }
+}
+
+@media (max-width: 480px) {
+  .data-table {
+    font-size: 0.8rem;
+  }
+
+  .detail-table th {
+    display: block;
+    width: 100%;
+    padding-bottom: 0;
+  }
+
+  .detail-table td {
+    display: block;
+    padding-top: 0;
+  }
+
+  .detail-table td:not(:last-child) {
+    padding-bottom: var(--space-2);
+  }
+}

@@ -1,0 +1,369 @@
+/* ============================================================
+   layout.css — โครงหน้าเว็บทั้งระบบ
+   Header / Navigation / Main / Footer / Grid และ Responsive
+   ============================================================ */
+
+/* ---------- 1) ส่วนหัวเว็บไซต์ ---------- */
+.site-header {
+  background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-700) 100%);
+  color: var(--white);
+  padding: var(--space-4) var(--space-5);
+  box-shadow: var(--shadow-md);
+  position: relative;
+  z-index: 10;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: var(--container-max);
+  margin: 0 auto;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.brand-logo {
+  font-size: 2.25rem;
+  line-height: 1;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+}
+
+.brand-text {
+  min-width: 0;
+}
+
+.site-title {
+  color: var(--white);
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: 0.01em;
+}
+
+.site-subtitle {
+  color: var(--navy-100);
+  font-size: 0.875rem;
+  margin: 2px 0 0;
+  font-weight: 400;
+}
+
+/* แถบข้อมูลผู้ใช้ด้านขวาของ header */
+.user-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.user-info {
+  color: var(--white);
+  font-weight: 500;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+/* ---------- 2) เมนูนำทางหลัก ---------- */
+.main-nav {
+  background: var(--navy-800);
+  border-bottom: 3px solid var(--navy-500);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.main-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  max-width: var(--container-max);
+  margin: 0 auto;
+}
+
+.main-nav li {
+  display: flex;
+  align-items: stretch;
+}
+
+.main-nav a:not(.btn) {
+  display: block;
+  padding: var(--space-3) var(--space-5);
+  color: var(--navy-100);
+  font-weight: 500;
+  font-size: 0.95rem;
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -3px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.main-nav a:not(.btn):hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--white);
+  text-decoration: none;
+}
+
+/* หน้าปัจจุบัน */
+.main-nav a:not(.btn):hover,
+.main-nav a[aria-current="page"] {
+  color: var(--white);
+}
+
+.main-nav a[aria-current="page"] {
+  background: rgba(255, 255, 255, 0.1);
+  border-bottom-color: var(--navy-500);
+  font-weight: 600;
+}
+
+/* ปุ่มเข้าสู่ระบบ/ออกจากระบบในเมนู (เฉพาะ library สาธารณะ) */
+.main-nav .nav-auth {
+  margin-left: auto;
+  align-items: center;
+  padding: var(--space-2) var(--space-4);
+}
+
+.main-nav .nav-auth .btn {
+  border-color: var(--navy-100);
+  color: var(--navy-100);
+  background: transparent;
+}
+
+.main-nav .nav-auth .btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--white);
+  border-color: var(--white);
+}
+
+/* ---------- 3) พื้นที่เนื้อหาหลัก ---------- */
+main {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5);
+}
+
+/* หน้าแคบ (เช่น เปลี่ยนรหัสผ่าน) */
+.narrow-page {
+  max-width: 640px;
+}
+
+/* หัวเรื่องของหน้า */
+.page-heading {
+  margin-bottom: var(--space-5);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.page-heading h1 {
+  margin-bottom: var(--space-2);
+  color: var(--navy-800);
+}
+
+.page-description {
+  color: var(--gray-600);
+  margin: 0;
+  max-width: 70ch;
+}
+
+/* แผง (Panel) */
+.panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: var(--space-5);
+}
+
+/* ---------- 4) ส่วนท้ายเว็บไซต์ ---------- */
+.site-footer {
+  background: var(--navy-900);
+  color: var(--navy-100);
+  text-align: center;
+  padding: var(--space-4) var(--space-5);
+  font-size: 0.875rem;
+  margin-top: auto;
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+/* ---------- 5) กริดสถิติ (stat-grid) ---------- */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.stat-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.stat-number {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--navy-700);
+  line-height: 1.2;
+}
+
+.stat-label {
+  color: var(--gray-600);
+  font-size: 0.875rem;
+}
+
+/* สถานะเตือนและอันตรายของการ์ดสถิติ */
+.stat-card.stat-warning {
+  background: var(--c-amber-bg);
+  border-color: #f5d99a;
+}
+.stat-card.stat-warning .stat-number {
+  color: var(--c-amber-strong);
+}
+
+.stat-card.stat-danger {
+  background: var(--c-red-bg);
+  border-color: #f3b8b8;
+}
+.stat-card.stat-danger .stat-number {
+  color: var(--c-red-strong);
+}
+
+/* ---------- 6) กริดการดำเนินการด่วน (action-grid) ---------- */
+.quick-actions {
+  margin-bottom: var(--space-5);
+}
+
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-4);
+}
+
+.action-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: var(--space-5) var(--space-4);
+  color: inherit;
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.action-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--navy-500);
+  text-decoration: none;
+  color: inherit;
+}
+
+.action-icon {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.action-title {
+  font-weight: 600;
+  color: var(--navy-800);
+  font-size: 1rem;
+}
+
+.action-desc {
+  color: var(--gray-600);
+  font-size: 0.875rem;
+}
+
+/* ---------- 7) แถวฟอร์มแนวนอน ---------- */
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-4);
+}
+
+/* ---------- 8) เส้นทางนำทาง (Breadcrumb) ---------- */
+.breadcrumb ol {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  font-size: 0.9rem;
+  color: var(--gray-500);
+}
+
+.breadcrumb li + li::before {
+  content: "/";
+  margin-right: var(--space-2);
+  color: var(--gray-400);
+}
+
+.breadcrumb [aria-current="page"] {
+  color: var(--navy-700);
+  font-weight: 500;
+}
+
+/* ---------- 9) Responsive ---------- */
+@media (max-width: 900px) {
+  .site-header {
+    padding: var(--space-4);
+  }
+
+  .site-title {
+    font-size: 1.1rem;
+  }
+
+  main {
+    padding: var(--space-5) var(--space-4);
+  }
+}
+
+@media (max-width: 600px) {
+  .brand {
+    gap: var(--space-3);
+  }
+
+  .brand-logo {
+    font-size: 1.75rem;
+  }
+
+  .main-nav a:not(.btn) {
+    padding: var(--space-2) var(--space-3);
+    font-size: 0.875rem;
+  }
+
+  .main-nav .nav-auth {
+    margin-left: 0;
+    padding: var(--space-2);
+  }
+
+  h1 {
+    font-size: 1.4rem;
+  }
+
+  main {
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .panel {
+    padding: var(--space-4);
+  }
+}

@@ -14,8 +14,8 @@
 | Phase | งาน | สถานะ |
 |---|---|---|
 | 0 | Project Initialization | 🔄 95% (ค้างติดตั้งแพ็กเกจระบบโดยผู้ใช้) |
-| 1 | HTML Development (20 หน้า) | ✅ เสร็จสมบูรณ์ — รอตรวจรับ |
-| 2 | CSS Development | ⬜ ยังไม่เริ่ม |
+| 1 | HTML Development (20 หน้า) | ✅ เสร็จสมบูรณ์ — ตรวจรับผ่านแล้ว |
+| 2 | CSS Development | ✅ เสร็จสมบูรณ์ — รอตรวจรับ |
 | 3 | JavaScript Development | ⬜ ยังไม่เริ่ม |
 | 4 | PostgreSQL Database | ⬜ ยังไม่เริ่ม |
 | 5 | Backend (Node.js + Express) | ⬜ ยังไม่เริ่ม |
@@ -25,6 +25,25 @@
 | 9 | Documentation | ⬜ ยังไม่เริ่ม |
 
 ## บันทึกความคืบหน้า (ล่าสุดอยู่บนสุด)
+
+### 2026-11-10 — PHASE 2 เสร็จสมบูรณ์ (CSS DEVELOPMENT)
+- ✅ สร้าง CSS 6 ไฟล์ตามหน้าที่ (เฉพาะ CSS ล้วน — ไม่มี JS แทรกตามข้อกำหนด):
+  - `public/css/base.css` — Design Tokens (สีกรมท่า/ขาว/เทา), @font-face Noto Sans Thai 4 น้ำหนัก, Reset, Typography ไทย (line-height 1.75), Accessibility (skip-link/visually-hidden/:focus-visible), prefers-reduced-motion
+  - `public/css/layout.css` — site-header/brand/main-nav (sticky)/main/footer, panel, stat-grid, action-grid, breadcrumb, responsive 2 จุด
+  - `public/css/components.css` — ปุ่ม 4 แบบ+ขนาด, Badge สถานะ 6 แบบ (submitted/returned/approved/converting/published/convert_failed) + badge บทบาท, notice, modal (JS คุม display), pagination, progress bar, empty-state, review-list, health-list, form-message
+  - `public/css/forms.css` — input/select/textarea, สถานะ focus/hover/invalid (aria-invalid), field-hint/field-error, password-rules (data-passed), checkbox/radio group, form-actions, search-filter-bar, responsive
+  - `public/css/tables.css` — data-table (หัวกรมท่า), detail-table, detail-list, tree-view (แผนผังหน่วยงาน details/summary), log output (พื้นกรมท่า), responsive ตาราง
+  - `public/css/pages.css` — login 2 คอลัมน์, bookshelf/book-grid, **ปกกรมท่า (.cover-published = เผยแพร่แล้ว) vs ปกขาว (ยังไม่สมบูรณ์)**, book-detail 2 คอลัมน์, review-modal-body 2 คอลัมน์, pipeline steps (counter), work-item, backup/restore, responsive
+- ✅ ฟอนต์ self-host: `public/fonts/NotoSansThai-{Regular,Medium,SemiBold,Bold}.ttf` (คัดลอกจากไฟล์ระบบ /usr/share/fonts/google-noto) + `OFL-NotoSansThai.txt` (SIL OFL 1.1 — อนุญาตใช้/แจกจ่าย/ฝังได้, เขียนไฟล์สัญญาเองเพราะดาวน์โหลดต้นฉบับไม่ได้จากเครือข่าย)
+- ✅ เพิ่ม `<link rel="stylesheet">` 6 ไฟล์เข้า `<head>` ของ HTML ทั้ง 20 หน้า (การแก้ HTML เท่าที่จำเป็น — +120 บรรทัด, ไม่กระทบโครงสร้างอื่น) ใช้ absolute path `/css/...` สอดคล้องกับลิงก์หน้าของ Phase 1
+- ✅ ผลตรวจสอบทุกไฟล์ (รันจริง):
+  - วงเล็บ `{}` สมดุลครบทั้ง 6 ไฟล์ (36/57/64/44/46/86)
+  - xmllint --html: PASS 20/20 หลังแก้ไข
+  - เปิดผ่าน HTTP server จริง: CSS 6 ไฟล์ + ฟอนต์ 4 ไฟล์ = 200 text/css | font/ttf ทุกไฟล์
+  - Chrome console: 0 CSS parse error
+  - **Computed style จากเบราว์เซอร์จริง**: fontFamily="Noto Sans Thai", header/btn/badge/ปกกรมท่า = สีกรมท่าจริง, ปกขาว = rgb(255,255,255), input invalid = ขอบแดง, line-height=28px — cascade 6 ชั้นทำงานครบ
+  - ภาพหลักฐาน: `tests/screenshots/phase2/` (login, admin-dashboard, library, login-nostyle เปรียบเทียบไร้สไตล์)
+- ⚠️ หมายเหตุ: ข้อมูลในหน้าเป็นข้อมูลตัวอย่าง static จาก Phase 1 — JS Phase 3 จะเติมข้อมูลจริงจาก API
 
 ### 2026-11-10 — PHASE 1 เสร็จสมบูรณ์ (HTML DEVELOPMENT)
 - ✅ สร้าง HTML ครบ 20 หน้า (เฉพาะ HTML ล้วน — ไม่มี CSS/JS/SQL/Backend แทรกตามข้อกำหนด)

@@ -1,0 +1,581 @@
+/* ============================================================
+   pages.css — องค์ประกอบเฉพาะหน้า
+   Login / ชั้นหนังสือและปก / รายละเอียดหนังสือ / ตรวจผลงาน
+   Pipeline / ผลงานของฉัน / สำรองข้อมูล
+   ============================================================ */
+
+/* ---------- 1) หน้าเข้าสู่ระบบ ---------- */
+.login-page {
+  display: grid;
+  grid-template-columns: minmax(340px, 460px) 1fr;
+  gap: var(--space-7);
+  align-items: start;
+  max-width: 1000px;
+  margin: var(--space-5) auto;
+  width: 100%;
+}
+
+.login-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: var(--space-6) var(--space-5);
+}
+
+.login-panel h2 {
+  text-align: center;
+  margin-bottom: var(--space-5);
+  color: var(--navy-800);
+}
+
+.login-panel .btn-block {
+  margin-top: var(--space-2);
+  font-size: 1.05rem;
+  padding: 0.7rem 1.25rem;
+}
+
+.login-help {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px dashed var(--border-color);
+  font-size: 0.875rem;
+}
+
+.login-help h3 {
+  font-size: 0.95rem;
+  color: var(--gray-700);
+}
+
+.login-help ul {
+  color: var(--gray-600);
+  margin-bottom: 0;
+}
+
+.login-info {
+  color: var(--gray-600);
+  padding-top: var(--space-4);
+}
+
+.login-info h2 {
+  color: var(--navy-800);
+}
+
+.info-list {
+  list-style: none;
+  padding: 0;
+}
+
+.info-list li {
+  position: relative;
+  padding-left: 1.75rem;
+  margin-bottom: var(--space-2);
+}
+
+.info-list li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  color: var(--c-green-strong);
+  font-weight: 700;
+}
+
+.info-note {
+  background: var(--navy-50);
+  border: 1px solid var(--navy-100);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  font-size: 0.9rem;
+  color: var(--navy-800);
+}
+
+/* ---------- 2) ชั้นหนังสือ (Bookshelf) ---------- */
+.bookshelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: var(--space-5);
+  margin-bottom: var(--space-5);
+}
+
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: var(--space-5);
+}
+
+.book-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.book-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.book-cover-link {
+  display: block;
+  text-decoration: none;
+}
+
+/* ---------- ปกหนังสือ ---------- */
+.book-cover {
+  aspect-ratio: 3 / 4.2;          /* อัตราส่วนใกล้เล่ม A4 ไทย */
+  border-radius: 4px var(--radius-sm) var(--radius-sm) 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: var(--space-3);
+  gap: var(--space-1);
+  position: relative;
+  overflow: hidden;
+}
+
+/* เงาหนังสือ + ริ้วหลังสมุด */
+.book-cover::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 8px;
+  background: linear-gradient(90deg,
+    rgba(0, 0, 0, 0.25) 0%,
+    rgba(0, 0, 0, 0.06) 60%,
+    transparent 100%);
+}
+
+/* ปกกรมท่า = ผลงานอนุมัติและเผยแพร่แล้ว (ตามข้อกำหนด) */
+.book-cover.cover-published,
+.cover-published {
+  background: linear-gradient(160deg, var(--navy-600) 0%, var(--navy-800) 70%);
+  border: 1px solid var(--navy-900);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.12);
+}
+
+.cover-published .book-cover-year {
+  color: var(--navy-100);
+}
+
+/* ปกขาว = ผลงานยังไม่สมบูรณ์ */
+.book-cover:not(.cover-published) {
+  background: var(--white);
+  border: 1.5px solid var(--border-strong);
+}
+
+.book-cover-year {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--gray-500);
+}
+
+.book-cover .badge {
+  align-self: flex-start;
+  margin-bottom: var(--space-1);
+}
+
+.book-cover-large {
+  width: 100%;
+  max-width: 280px;
+  margin: 0 auto;
+  font-size: 1rem;
+}
+
+.book-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.book-card-info .book-title {
+  font-size: 0.975rem;
+  margin: 0;
+  line-height: 1.55;
+}
+
+.book-card-info .book-title a {
+  color: var(--navy-800);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.book-card-info .book-authors {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--gray-600);
+}
+
+.book-card-info .book-meta {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--gray-500);
+}
+
+/* ---------- 3) หน้ารายละเอียดหนังสือ ---------- */
+.book-detail {
+  display: grid;
+  grid-template-columns: minmax(220px, 300px) 1fr;
+  gap: var(--space-6);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6) var(--space-5);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: var(--space-6);
+  align-items: start;
+}
+
+.book-detail-info .book-title {
+  font-size: 1.4rem;
+  color: var(--navy-800);
+  margin-bottom: var(--space-4);
+}
+
+.book-abstract {
+  background: var(--gray-50);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.book-abstract h3 {
+  font-size: 1rem;
+  margin-bottom: var(--space-2);
+}
+
+.book-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.book-reviews,
+.related-books {
+  margin-bottom: var(--space-5);
+}
+
+.book-reviews h2,
+.related-books h2 {
+  font-size: 1.15rem;
+}
+
+/* ---------- 4) หน้าต่างตรวจผลงาน (สองคอลัมน์) ---------- */
+.review-modal-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.review-work-info {
+  min-width: 0;
+}
+
+.review-work-title {
+  color: var(--navy-800);
+  margin-bottom: var(--space-3);
+  font-size: 1.1rem;
+}
+
+.file-check-report {
+  background: var(--gray-50);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.file-check-report h4 {
+  font-size: 0.95rem;
+}
+
+.file-check-report ul {
+  font-size: 0.875rem;
+  color: var(--gray-600);
+  margin: 0;
+}
+
+.pdf-preview {
+  margin-top: var(--space-4);
+}
+
+.pdf-preview h4 {
+  font-size: 0.95rem;
+}
+
+.pdf-preview iframe {
+  width: 100%;
+  height: 420px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--gray-100);
+  margin-bottom: var(--space-2);
+}
+
+.review-action-panel h3 {
+  font-size: 1.05rem;
+}
+
+.review-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.review-buttons .btn {
+  flex: 1 1 12rem;
+}
+
+.review-history {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px dashed var(--border-color);
+}
+
+/* ---------- 5) Pipeline การแปลง ---------- */
+.pipeline-steps {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  margin-bottom: var(--space-5);
+  box-shadow: var(--shadow-sm);
+}
+
+.pipeline {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.pipeline-step {
+  counter-increment: step;
+  position: relative;
+  background: var(--navy-50);
+  border: 1px solid var(--navy-100);
+  color: var(--navy-800);
+  border-radius: var(--radius-pill);
+  padding: var(--space-2) var(--space-4) var(--space-2) 2.6rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.pipeline-step::before {
+  content: counter(step);
+  position: absolute;
+  left: 0.6rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1.5rem;
+  height: 1.5rem;
+  line-height: 1.5rem;
+  text-align: center;
+  background: var(--navy-700);
+  color: var(--white);
+  border-radius: 50%;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.pipeline-step:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  right: -1.05rem;
+  color: var(--navy-500);
+  font-weight: 700;
+}
+
+/* ---------- 6) ผลงานของฉัน (work-item) ---------- */
+.works-list {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.work-item {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.work-item-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  background: var(--navy-50);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.work-item-header .work-title {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--navy-800);
+}
+
+.work-item-header .work-meta {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--gray-500);
+}
+
+.work-item-status {
+  padding: 0 var(--space-5);
+  border-bottom: 1px solid var(--border-color);
+  background: var(--white);
+}
+
+.work-item-status .badge {
+  margin: var(--space-3) 0;
+  font-size: 0.85rem;
+}
+
+.work-item-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+}
+
+.work-comments h4,
+.work-history h4 {
+  font-size: 0.95rem;
+  color: var(--navy-800);
+  margin-bottom: var(--space-3);
+}
+
+.work-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--border-color);
+  background: var(--gray-50);
+}
+
+/* ---------- 7) หน้าอื่น ๆ ---------- */
+.table-empty-hint {
+  text-align: center;
+  color: var(--gray-500);
+  font-size: 0.9rem;
+}
+
+.help-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-5);
+  box-shadow: var(--shadow-sm);
+  margin-top: var(--space-5);
+}
+
+.help-panel h2 {
+  font-size: 1.05rem;
+}
+
+.help-panel ul {
+  color: var(--gray-600);
+  margin-bottom: 0;
+}
+
+.modal-work-title,
+.modal-student-name,
+.modal-teacher-name,
+.conversion-work-title {
+  font-weight: 600;
+  color: var(--navy-800);
+  margin-bottom: var(--space-3);
+}
+
+/* สำรองข้อมูล */
+.backup-progress {
+  margin-top: var(--space-4);
+}
+
+.restore-section {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: var(--space-5);
+}
+
+.backup-schedule ul {
+  color: var(--gray-600);
+}
+
+.maintenance-actions {
+  margin-top: var(--space-3);
+}
+
+.orphan-results {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px dashed var(--border-color);
+}
+
+/* ---------- 8) Responsive เฉพาะหน้า ---------- */
+@media (max-width: 900px) {
+  .login-page {
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
+    margin: var(--space-4) auto;
+  }
+
+  .book-detail {
+    grid-template-columns: 1fr;
+  }
+
+  .book-detail-cover {
+    max-width: 260px;
+    margin: 0 auto;
+  }
+
+  .review-modal-body,
+  .work-item-body {
+    grid-template-columns: 1fr;
+  }
+
+  .pipeline-step:not(:last-child)::after {
+    display: none;
+  }
+
+  .pipeline {
+    gap: var(--space-3);
+  }
+}
+
+@media (max-width: 480px) {
+  .bookshelf,
+  .book-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: var(--space-4);
+  }
+
+  .work-item-header,
+  .work-item-body,
+  .work-item-actions,
+  .work-item-status {
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
+  }
+}
