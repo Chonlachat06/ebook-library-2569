@@ -17,14 +17,44 @@
 | 1 | HTML Development (20 หน้า) | ✅ เสร็จสมบูรณ์ — ตรวจรับผ่านแล้ว |
 | 2 | CSS Development | ✅ เสร็จสมบูรณ์ — ตรวจรับผ่านแล้ว |
 | 3 | JavaScript Development | ✅ เสร็จสมบูรณ์ — ตรวจรับผ่านแล้ว |
-| 4 | PostgreSQL Database | ✅ เสร็จสมบูรณ์ — รอตรวจรับ |
-| 5 | Backend (Node.js + Express) | ⬜ ยังไม่เริ่ม (ติดตั้งแพ็กเกจก่อน) |
+| 4 | PostgreSQL Database | ✅ เสร็จสมบูรณ์ — ตรวจรับผ่านแล้ว |
+| 5 | Backend (Node.js + Express) | ✅ เสร็จสมบูรณ์ — ทดสอบจริงผ่าน 171/171 — รอตรวจรับ |
 | 6 | PDF → EPUB System | ⬜ ยังไม่เริ่ม |
 | 7 | E-Book Library | ⬜ ยังไม่เริ่ม |
 | 8 | Integration & Testing | ⬜ ยังไม่เริ่ม |
 | 9 | Documentation | ⬜ ยังไม่เริ่ม |
 
 ## บันทึกความคืบหน้า (ล่าสุดอยู่บนสุด)
+
+### 2026-11-10 — PHASE 5 เสร็จสมบูรณ์ (BACKEND NODE.JS + EXPRESS) — ทดสอบจริงผ่าน 171/171
+- ✅ **ทดสอบจริงผ่าน 171/171 (PASS ทั้งหมด)** — หลักฐาน: `tests/phase5-api-test-results.txt` (สคริปต์ `tests/phase5-api-test.sh`) รันบน Podman: `ebook-pg` (postgres:18-alpine) + `ebook-server` (node:22-alpine) เครือข่าย `ebook-test`
+- ✅ โครงสร้างแบ็กเอนด์ 23 ไฟล์ (~3,470 บรรทัด, CommonJS):
+  - `server/app.js` — Express + helmet(CSP เปิด data:/blob: เฉพาะรูป/iframe พรีวิว) + session เก็บ PostgreSQL (connect-pg-simple ตาราง sessions) + rate limit ทั้ง /api (300/15น.) + เข้มหน้า login (20 ครั้งพลาด/15น. skipSuccess) + static + 404 JSON/HTML
+  - `server/config.js` / `db.js` / `api-error.js` / `file-utils.js` (Content-Disposition ชื่อไฟล์ไทย RFC 5987)
+  - `server/middleware/auth.js` — loadUser ดึงข้อมูลสดทุกคำขอ (ระงับบัญชีมีผลทันที), requireLogin/requireRole/gateMustChangePassword, deptIds: admin=null(ทุกแผนก) / teacher=ดูแล+grant view / student=แผนกตน
+  - `server/middleware/errors.js` — asyncWrap + errorHandler ตอบ JSON ไทยทุกกรณี
+  - `server/routes/` — auth, public(คลัง/ค้นหา/ดาวน์โหลด PDF+EPUB), student(ส่ง/แก้ไข multipart จริง), teacher(คิวตรวจ/ตรวจ/นักศึกษา/แปลง), admin(แดชบอร์ด/หน่วยงาน/บัญชี/สิทธิ์/storage/บันทึก/สำรอง)
+  - `server/services/` — works(คลัง/ส่ง/ตรวจ/แดชบอร์ด), users, conversions, departments, grants, storage(สแกน/ลบ/ตรวจ SHA-256), backups(pg_dump/pg_restore จริง Custom Format + tar), logs, audit
+  - `server/scripts/migrate.js` + `seed.js` — `npm run migrate` / `npm run seed` (อ่าน migrations/001–006 + seed/001 ตามลำดับ, ใช้บัญชี ADMIN_DB_* จาก .env)
+- ✅ **ผลทดสอบจริง 8 หมวด (171 รายการ)**:
+  1. ระบบ/ล็อกอิน/เซสชัน (21) — login สำเร็จ/ผิด(400 ไทย)/ไม่มีบัญชี(ข้อความเดียวกัน กันสำรวจบัญชี), cookie HttpOnly, mustChangePassword gate 403, กฎรหัสผ่าน 8+/ตัวพิมพ์ใหญ่/เลข, รหัสเก่าใช้ไม่ได้หลังเปลี่ยน, logout
+  2. คลังสาธารณะ (10) — 4 เล่ม published, ตัวกรองแผนก/ปี/ชนิด, ค้นหาคำไทย ILIKE, รายละเอียดเล่ม, 404 ไทย
+  3. นักศึกษาอัปโหลด PDF จริง multipart (25) — สร้าง #113 + sha256 ตรงไฟล์จริง, ชื่อไฟล์ไทยไม่เพี้ยน, ตรวจ %PDF, ไฟล์เกิน 50MB→400, สมาชิกหลายคน (FormData array), ส่งแก้รอบ 2 หลังถูกส่งกลับ
+  4. อาจารย์ (35) — คิวตรวจ 4 (submitted 3 + returned 1), ส่งกลับ→แก้ไขรอบ 2→อนุมัติ #104, ดู PDF ต้นฉบับ, จัดการนักศึกษา (สร้าง/รีเซ็ตรหัส/ปิด-เปิดใช้งาน), ค้นหาชื่อไทย
+  5. การแปลง E-Book (17) — สั่งแปลง #104 → processing + neededOcr, steps_done/progress บันทึก DB จริง, ปูมงานแปลงไทย, ประวัติ/ตัวกรอง, retry เฉพาะงานล้มเหลว
+  6. สิทธิ์ข้ามบทบาท/404/ความปลอดภัย (18) — นักศึกษาเข้าหน้าอาจารย์→403, อาจารย์ต่างแผนกสั่งแปลง/ดู PDF→403 ไทย, นักศึกษาคนอื่นแก้ผลงาน→403, หัว header ปลอดภัย (helmet/cookie/x-powered-by)
+  7. ผู้ดูแลระบบ (42) — แดชบอร์ด (13 ผลงาน/9 นักศึกษา/14 บัญชี), หน่วยงาน+sequence id อัตโนมัติ, สร้างอาจารย์+ปรับแผนกดูแล (เซสชันเดิมเห็นทันที), สิทธิ์ข้ามแผนกให้/เพิกถอน (+1/-1 ผลงานที่เห็น), storage (PDF 16/EPUB 4/สรุปรายแผนก 5), สแกน+ลบไฟล์ orphan จริง, ตรวจ SHA-256 (แก้ไฟล์→checksum ไม่ตรง→คืนไฟล์ผ่าน), บันทึกการใช้+กรอง login_failed, **สำรองข้อมูลจริง pg_dump + กู้คืนจริง pg_restore** (คลัง 4 เล่ม + #113 อยู่ครบหลังกู้คืน)
+  8. Rate limit ล็อกอิน (2) — พลาด ~20 ครั้ง → 429 ข้อความไทย
+- 🐛 **บั๊กโค้ดจริงที่พบระหว่างทดสอบและแก้แล้ว (4 จุด — ตรวจพบจากการรันจริง ไม่ใช่คาดเดา)**:
+  1. **500 ที่ /api/teacher/dashboard** — `works.service.js` import `toPublicUser` จาก `./users.service` ซึ่งไม่ได้ export → แก้ import จาก `../middleware/auth` ตรง ๆ
+  2. **ชื่อไฟล์ไทยใน multipart เพี้ยน (mojibake)** — multer 1.4.5 ใช้ busboy ที่ถอดรหัสพารามิเตอร์เป็น latin1 → **อัปเกรด multer 2.5.0** (API เดิม) + ตั้ง `defParamCharset: 'utf8'` ใน `routes/student.js`
+  3. **ช่องโหว่สิทธิ์** — `/api/teacher/{dashboard,group-library,works/:id,works/:id/pdf}` เดิมใช้ `requireLogin` → นักศึกษาเรียกดูคิวตรวจ/คลังกลุ่ม/PDF ของอาจารย์ได้ → แก้เป็น `requireRole('teacher')` ทั้ง 4 route
+  4. `audit addLog(executor)` รับ executor เป็น `query`/pool/client ได้ทั้งหมด + `insertPdfFile` ย้ายไฟล์ temp→originals `<workId>-r<round>.pdf` + คำนวณ sha256 ในธุรกรรมเดียวกับ INSERT (ยกเลิกธุรกรรม = ลบไฟล์กลับ)
+- 🎨 **แก้ Frontend 3 ไฟล์ (เท่าที่จำเป็นเพื่อต่อแบ็กเอนด์จริง)**: `public/js/api.js` (เพิ่ม `API.upload`/`API.xhrUpload` พร้อมความคืบหน้า % + ส่ง array ใน FormData ทีละค่า), `public/js/pages/student-submit.js`, `public/js/pages/student-my-works.js` (เปลี่ยนจากโหมดสาธิตไปใช้ upload จริง) — หน้าอื่นใช้ `API.get/post` อยู่แล้วโดยไม่ต้องแก้
+- 📄 แก้ `.env.example` — เพิ่มกลุ่ม `ADMIN_DB_*` (บัญชีผู้ดูแล ใช้เฉพาะ migrate/seed/pg_dump/pg_restore) ตามที่ Phase 4 ออกแบบ least-privilege ไว้
+- 🧪 วิธีทดสอบซ้ำ (ต้องล้างข้อมูลก่อน เพราะสคริปต์แก้ข้อมูลจริง): ลบ `storage/originals/{113-r1,104-r2}.pdf` + `backups/ebook-backup-*.tar.gz` → DROP/CREATE DATABASE → `npm run migrate && npm run seed` → `podman restart ebook-server` (ล้าง rate limit ใน memory) → `./tests/phase5-api-test.sh | tee tests/phase5-api-test-results.txt`
+- 📌 หมายเหตุพฤติกรรมตามสัญญา demo-data.js: ล็อกอินบัญชีถูกระงับ → 400 "บัญชีนี้ถูกระงับการใช้งาน" **ไม่บันทึก login_failed** (โหมดสาธิตเดิมก็เช่นกัน); `/api/teacher/conversions/approved` รวมสถานะ approved/converting/published/convert_failed ของแผนกที่อาจารย์มองเห็น
+- ⚠️ node/npm native ยังไม่ติดตั้งบนเครื่อง — ทดสอบ Phase 5 ด้วย Podman (node:22-alpine) เสร็จสมบูรณ์; ติดตั้ง native เมื่อถึงขั้นทดสอบรับ ผู้ใช้รันเอง (คำสั่งอยู่ในบันทึก Phase 4)
 
 ### 2026-11-10 — PHASE 4 เสร็จสมบูรณ์ (POSTGRESQL DATABASE)
 - ✅ **ทดสอบจริงบน PostgreSQL 18** ผ่าน Podman `postgres:18-alpine` (เวอร์ชันเดียวกับ native ที่จะติดตั้ง — ไฟล์ SQL เดียวกันใช้ได้ทั้งคู่) — หลักฐาน: `tests/phase4-db-test-results.txt`

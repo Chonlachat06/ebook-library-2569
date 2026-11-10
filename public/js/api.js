@@ -66,6 +66,56 @@
     return DemoData.request(method, path, params);
   }
 
+  /* ยืนยันโหมดก่อนอัปโหลด (ใช้เมื่อยังไม่เคยเรียก API ใด ๆ) */
+  function ensureMode() {
+    if (demoMode !== null) return Promise.resolve(demoMode === true);
+    return realFetch('GET', '/api/departments', null, {})
+      .then(function () { return false; })
+      .catch(function () {
+        if (demoMode !== true) {
+          demoMode = true;
+          notifyDemoMode();
+        }
+        return true;
+      });
+  }
+
+  /* อัปโหลดไฟล์จริงผ่าน XMLHttpRequest เพื่อรายงานความคืบหน้าได้ */
+  function xhrUpload(path, fields, file, onProgress) {
+    return new Promise(function (resolve) {
+      var fd = new FormData();
+      for (var k in (fields || {})) {
+        var v = fields[k];
+        if (v === undefined || v === null) continue;
+        if (Array.isArray(v)) {
+          /* array = ฟิลด์ซ้ำหลายค่า (เช่น memberCodes) ห้ามปล่อยให้ stringify เป็น "a,b" */
+          for (var i = 0; i < v.length; i++) fd.append(k, v[i]);
+        } else {
+          fd.append(k, v);
+        }
+      }
+      fd.append('file', file, file.name);
+
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', path);
+      xhr.setRequestHeader('Accept', 'application/json');
+      xhr.upload.onprogress = function (e) {
+        if (e.lengthComputable && typeof onProgress === 'function') {
+          onProgress(Math.round((e.loaded / e.total) * 100));
+        }
+      };
+      xhr.onload = function () {
+        var body = {};
+        try { body = JSON.parse(xhr.responseText); } catch (e) { body = {}; }
+        resolve({ status: xhr.status, body: body });
+      };
+      xhr.onerror = function () {
+        resolve({ status: 0, body: { error: 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาลองใหม่' } });
+      };
+      xhr.send(fd);
+    });
+  }
+
   /* ฟังก์ชันหลักที่หน้าเว็บเรียกใช้ */
   function request(method, path, body, query) {
     if (demoMode === true) {
@@ -96,6 +146,22 @@
       if (demoMode === true) {
         try { fn(); } catch (e) { /* ไม่มีผล */ }
       }
+    },
+
+    /* ---------- อัปโหลดไฟล์จริง (multipart/form-data) ----------
+       โหมดจริง: ส่งไฟล์จริงผ่าน XHR พร้อมแถบความคืบหน้า
+       โหมดสาธิต: ส่งเฉพาะ metadata (fileName/sizeBytes) เหมือนเดิม */
+    upload: function (path, fields, file, onProgress) {
+      return ensureMode().then(function (isDemo) {
+        if (isDemo) {
+          var meta = {};
+          for (var k in (fields || {})) meta[k] = fields[k];
+          meta.fileName = file.name;
+          meta.sizeBytes = file.size;
+          return request('POST', path, meta);
+        }
+        return xhrUpload(path, fields, file, onProgress);
+      });
     },
 
     /* ---------- ดาวน์โหลดไฟล์ ----------

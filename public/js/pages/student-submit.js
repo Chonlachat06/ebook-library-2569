@@ -91,7 +91,8 @@
         return inp.value.trim();
       });
 
-      /* จำลองการอัปโหลดด้วยแถบความคืบหน้า */
+      /* ส่งผลงาน — โหมดจริงอัปโหลดไฟล์จริง (FormData) พร้อมแถบความคืบหน้าจริง
+         โหมดสาธิตคงการจำลองความคืบหน้าเหมือนเดิม */
       var file = pdfInput.files[0];
       var box = document.getElementById('file-info');
       box.hidden = false;
@@ -100,48 +101,61 @@
       var text = document.getElementById('upload-progress-text');
       submitBtn.disabled = true;
       submitBtn.textContent = 'กำลังส่งผลงาน...';
-      var pct = 0;
-      var timer = setInterval(function () {
-        pct = Math.min(100, pct + 14 + Math.floor(Math.random() * 10));
+
+      var fields = {
+        title: title.value.trim(),
+        docType: document.getElementById('work-type').value,
+        academicYear: document.getElementById('academic-year').value,
+        abstract: abstract.value.trim(),
+        keywords: document.getElementById('work-keywords').value.trim(),
+        advisorId: document.getElementById('work-advisor') ? document.getElementById('work-advisor').value : '',
+        memberCodes: codes
+      };
+
+      function setProgress(pct, label) {
         fill.style.width = pct + '%';
         bar.setAttribute('aria-valuenow', pct);
-        text.textContent = 'กำลังอัปโหลด ' + file.name + '... ' + pct + '%';
-        if (pct >= 100) {
-          clearInterval(timer);
-          text.textContent = 'ตรวจสอบไฟล์เรียบร้อย กำลังบันทึกข้อมูลผลงาน...';
-          send(codes, file);
-        }
-      }, 160);
+        text.textContent = label + ' ' + file.name + '... ' + pct + '%';
+      }
 
-      function send(codes, file) {
-        API.post('/api/student/works', {
-          title: title.value.trim(),
-          docType: document.getElementById('work-type').value,
-          academicYear: document.getElementById('academic-year').value,
-          abstract: abstract.value.trim(),
-          keywords: document.getElementById('work-keywords').value.trim(),
-          memberCodes: codes,
-          fileName: file.name,
-          sizeBytes: file.size,
-          hasTextLayer: true,
-          pages: 40
-        }).then(function (res) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'ส่งผลงานให้อาจารย์ตรวจ';
-          if (res.status !== 200) {
-            UI.formMessage(msg, 'ส่งผลงานไม่สำเร็จ: ' + (res.body.error || ''), 'error');
-            return;
+      function done(res) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'ส่งผลงานให้อาจารย์ตรวจ';
+        if (res.status !== 200) {
+          UI.formMessage(msg, 'ส่งผลงานไม่สำเร็จ: ' + (res.body.error || ''), 'error');
+          return;
+        }
+        UI.formMessage(msg,
+          'ส่งผลงานเรียบร้อยแล้ว (รหัสผลงาน #' + res.body.id + ') — อาจารย์ที่ปรึกษา ' +
+          res.body.advisorName + ' จะได้รับแจ้งเพื่อตรวจสอบ คุณติดตามสถานะได้ที่หน้า "ผลงานของฉัน"',
+          'success');
+        form.reset();
+        document.getElementById('file-info').hidden = true;
+        counter.textContent = '0';
+        additional.innerHTML = '';
+        memberCount = 1;
+        window.scrollTo(0, 0);
+      }
+
+      if (API.isDemoMode()) {
+        /* โหมดสาธิต: จำลองแถบความคืบหน้าเหมือนเดิม */
+        var pct = 0;
+        var timer = setInterval(function () {
+          pct = Math.min(100, pct + 14 + Math.floor(Math.random() * 10));
+          setProgress(pct, 'กำลังอัปโหลด');
+          if (pct >= 100) {
+            clearInterval(timer);
+            text.textContent = 'ตรวจสอบไฟล์เรียบร้อย กำลังบันทึกข้อมูลผลงาน...';
+            API.upload('/api/student/works', fields, file).then(done);
           }
-          UI.formMessage(msg,
-            'ส่งผลงานเรียบร้อยแล้ว (รหัสผลงาน #' + res.body.id + ') — อาจารย์ที่ปรึกษา ' +
-            res.body.advisorName + ' จะได้รับแจ้งเพื่อตรวจสอบ คุณติดตามสถานะได้ที่หน้า "ผลงานของฉัน"',
-            'success');
-          form.reset();
-          document.getElementById('file-info').hidden = true;
-          counter.textContent = '0';
-          additional.innerHTML = '';
-          memberCount = 1;
-          window.scrollTo(0, 0);
+        }, 160);
+      } else {
+        /* โหมดจริง: อัปโหลดไฟล์ PDF จริงพร้อมความคืบหน้าจากเซิร์ฟเวอร์ */
+        API.upload('/api/student/works', fields, file, function (p) {
+          setProgress(p, 'กำลังอัปโหลด');
+        }).then(function (res) {
+          text.textContent = 'ตรวจสอบไฟล์เรียบร้อย กำลังบันทึกข้อมูลผลงาน...';
+          done(res);
         });
       }
     });

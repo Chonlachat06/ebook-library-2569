@@ -115,11 +115,14 @@
       Validation.clearAll(modalForm);
       if (!Validation.checkPdfFile(modalFile, 'ไฟล์ PDF แก้ไข')) return;
       var f = modalFile.files[0];
-      API.post('/api/student/works/' + activeWorkId + '/resubmit', {
-        fileName: f.name,
-        sizeBytes: f.size,
-        note: modalNote.value.trim()
-      }).then(function (res) {
+      var btn = modalForm.querySelector('button[type="submit"]');
+      if (btn) { btn.disabled = true; btn.textContent = 'กำลังส่งไฟล์แก้ไข...'; }
+
+      /* โหมดจริง: อัปโหลดไฟล์ PDF แก้ไขจริง (multipart)
+         โหมดสาธิต: API.upload ส่งเฉพาะ metadata ให้ DemoData เหมือนเดิม */
+      API.upload('/api/student/works/' + activeWorkId + '/resubmit',
+        { note: modalNote.value.trim() }, f).then(function (res) {
+        if (btn) { btn.disabled = false; btn.textContent = 'ส่งไฟล์แก้ไข'; }
         if (res.status !== 200) {
           UI.formMessage(modalMsg, res.body.error || 'ส่งไม่สำเร็จ', 'error');
           return;
