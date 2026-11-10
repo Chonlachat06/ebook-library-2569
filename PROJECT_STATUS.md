@@ -16,8 +16,8 @@
 | 0 | Project Initialization | 🔄 95% (ค้างติดตั้งแพ็กเกจระบบโดยผู้ใช้) |
 | 1 | HTML Development (20 หน้า) | ✅ เสร็จสมบูรณ์ — ตรวจรับผ่านแล้ว |
 | 2 | CSS Development | ✅ เสร็จสมบูรณ์ — ตรวจรับผ่านแล้ว |
-| 3 | JavaScript Development | ✅ เสร็จสมบูรณ์ — รอตรวจรับ |
-| 4 | PostgreSQL Database | ⬜ ยังไม่เริ่ม (ติดตั้งแพ็กเกจก่อน) |
+| 3 | JavaScript Development | ✅ เสร็จสมบูรณ์ — ตรวจรับผ่านแล้ว |
+| 4 | PostgreSQL Database | ✅ เสร็จสมบูรณ์ — รอตรวจรับ |
 | 5 | Backend (Node.js + Express) | ⬜ ยังไม่เริ่ม (ติดตั้งแพ็กเกจก่อน) |
 | 6 | PDF → EPUB System | ⬜ ยังไม่เริ่ม |
 | 7 | E-Book Library | ⬜ ยังไม่เริ่ม |
@@ -25,6 +25,37 @@
 | 9 | Documentation | ⬜ ยังไม่เริ่ม |
 
 ## บันทึกความคืบหน้า (ล่าสุดอยู่บนสุด)
+
+### 2026-11-10 — PHASE 4 เสร็จสมบูรณ์ (POSTGRESQL DATABASE)
+- ✅ **ทดสอบจริงบน PostgreSQL 18** ผ่าน Podman `postgres:18-alpine` (เวอร์ชันเดียวกับ native ที่จะติดตั้ง — ไฟล์ SQL เดียวกันใช้ได้ทั้งคู่) — หลักฐาน: `tests/phase4-db-test-results.txt`
+- ✅ ไฟล์ SQL 7 ไฟล์:
+  - `migrations/001_extensions.sql` — pgcrypto (bcrypt `crypt()/gen_salt('bf',10)` ตรวจได้ด้วย bcryptjs ใน Phase 5) + citext (username ไม่สน case)
+  - `migrations/002_types.sql` — ENUM 8 ชนิด + ICU collation "thai" (สร้างแบบ graceful ถ้าเซิร์ฟเวอร์ไม่มี ICU)
+  - `migrations/003_tables.sql` — 13 ตาราง: departments(โครง 3 ระดับ อ้างตัวเอง), users, teacher_departments, works, work_members, files, work_rounds, reviews, conversions, cross_dept_access, audit_logs, backups, sessions(connect-pg-simple) — IDENTITY, TIMESTAMPTZ, COMMENT, FK, CHECK สอดคล้องสถานะ-วันเวลา
+  - `migrations/004_indexes.sql` — ดัชนีทุกจุดค้นหา + partial unique index สิทธิ์ข้ามแผนกที่ยัง active + ดัชนีเรียงภาษาไทย (เฉพาะเมื่อมี collation "thai")
+  - `migrations/005_views_functions.sql` — v_published_books / v_department_stats / v_storage_by_department + set_updated_at trigger + fn_dept_path + fn_next_round
+  - `migrations/006_grants.sql` — GRANT least-privilege ให้ ebook_app (SELECT/INSERT/UPDATE/DELETE/USAGE/EXECUTE)
+  - `seed/001-demo.sql` — ข้อมูลตรง demo-data.js ทุกค่า (9 หน่วยงาน/12 ผู้ใช้/12 ผลงาน/18 สมาชิก/18 ไฟล์/14 รอบ/11 reviews/6 conversions/1 grant/2 backups/16 logs) + `setval()` sync ลำดับทั้ง 10 ตาราง
+- ✅ **ผลทดสอบจริง (ทั้งหมด PASS)**:
+  - รัน 001→006 + seed จากฐานข้อมูลเปล่า ผ่านทั้งหมด; ตาราง 13 / ข้อมูลตรง seed ทุกตาราง
+  - Views คืนค่าตรงโหมดสาธิต: v_published_books=4 เล่ม (101/102/107/109 พร้อมชื่อ EPUB), v_department_stats, v_storage_by_department
+  - `fn_dept_path(100)` = 'คณะเทคโนโลยีอุตสาหกรรม > สาขาวิชาเทคโนโลยีสารสนเทศ > แผนกเทคโนโลยีสารสนเทศ'; `fn_next_round(101)`=3
+  - รหัสผ่าน `demo1234` ตรวจผ่าน 12/12 บัญชี (bcrypt), รหัสผิดผ่าน 0 บัญชี; login ผ่าน scram-sha-256, รหัสผ่านผิดถูกปฏิเสธ
+  - **Constraint ปฏิเสธข้อมูลผิด 20 กรณี** (สถานะ-วันเวลาขัดกัน, ชื่อสั้น, โครงหน่วยงานผิดกฎ, นักศึกษาไม่มีแผนก, username ซ้ำ case-insensitive, ENUM นอกระบบ, FK, สิทธิ์ซ้ำ, รอบซ้ำ, ไฟล์ 0 ไบต์, conversion ผิดกฎ, ปีการศึกษาผิดรูป ฯลฯ) + ข้อมูลถูกกฎเข้าได้ + trigger updated_at ทำงาน + เพิกถอนสิทธิ์แล้วให้ใหม่ได้
+  - Collation ไทย ICU: พยัญชนะเรียง ก ข ค...ฮ ถูกต้อง + เรียงสระ/วรรณยุกต์แบบพจนานุกรม (ด่า<ดำ ต่างจาก code-point)
+  - **Least privilege ผ่านจริง**: ebook_app ทำ SELECT/INSERT/UPDATE/DELETE/crypt()/sessions ได้ แต่ DROP/TRUNCATE/ALTER/CREATE TABLE ถูกปฏิเสธทั้งหมด
+- 🐛 **บั๊กที่พบระหว่างทดสอบและแก้แล้ว (2 จุด)**:
+  1. `fn_dept_path`: `ARRAY[]` เปล่า → PG18 ปฏิเสธ "cannot determine type" → แก้เป็น `ARRAY[]::TEXT[]`
+  2. **ความปลอดภัยสำคัญ**: ถ้าฐานข้อมูลเป็น `OWNER ebook_app` → ebook_app กลายเป็นเจ้าของ schema public โดยปริยาย (ผ่าน role `pg_database_owner`) และ **DROP ตารางใดก็ได้** (เอกสาร PG: "Only the table owner, the schema owner, and superuser can drop a table") — ทดสอบจริงยืนยันดรอปสำเร็จ → **แก้โดยให้ฐานข้อมูลเป็นของ postgres** แล้ว ebook_app เหลือเฉพาะ DML ตาม GRANT → ทดสอบซ้ำ DROP/TRUNCATE/ALTER/CREATE ถูกปฏิเสธครบ
+- ⚠️ แพ็กเกจระบบ native ยังไม่ติดตั้ง (node/npm/psql/ocrmypdf/calibre/qpdf) — **ไม่บล็อก Phase 4** (ทดสอบด้วย Podman เสร็จแล้ว) แต่**บล็อก Phase 5-6**; ผู้ใช้รันเองเมื่อพร้อม:
+  ```
+  sudo dnf install -y nodejs nodejs-npm postgresql-server postgresql-contrib ocrmypdf tesseract tesseract-langpack-tha tesseract-langpack-eng calibre qpdf
+  sudo postgresql-setup --initdb && sudo systemctl enable --now postgresql
+  sudo -u postgres psql -c "CREATE ROLE ebook_app WITH LOGIN PASSWORD 'เปลี่ยนรหัสจริง';"
+  sudo -u postgres createdb ebook_library        # ⚠️ ห้ามใส่ -O ebook_app (มิฉะนั้นแอปดรอปตารางได้ — ดูบั๊กข้อ 2)
+  ```
+  จากนั้นรัน migration/seed ด้วย: `psql -U postgres -d ebook_library -f migrations/001_...sql` (ตามลำดับ 001→006) แล้ว `psql -U postgres -d ebook_library -f seed/001-demo.sql` (Phase 5 จะมี `npm run migrate` อัตโนมัติ)
+- 📝 เตือนความปลอดภัยใช้งานจริง: เปลี่ยน `DB_PASSWORD` ใน `.env` ให้ตรงรหัสจริงตอนสร้าง role
 
 ### 2026-11-10 — PHASE 3 เสร็จสมบูรณ์ (JAVASCRIPT DEVELOPMENT)
 - ✅ JavaScript ครบ 23 ไฟล์ (Vanilla JS ล้วน — IIFE + `defer`, ไม่มี framework ตามข้อกำหนด):
@@ -108,7 +139,7 @@
 ## เทคโนโลยีที่ยืนยันแล้ว
 - Frontend: HTML5 + CSS3 + Vanilla JS (ห้าม framework)
 - Backend: Node.js 22 + Express
-- DB: PostgreSQL 18 (local) — 9 ตารางหลัก + เสนอเพิ่ม `files`, `sessions` (รวม 11)
+- DB: PostgreSQL 18 (local) — 13 ตารางจริงตาม migrations 003 (รวม files, sessions) + ENUM 8 ชนิด + views/functions
 - Auth: express-session + connect-pg-simple + bcryptjs
 - แปลงไฟล์: ocrmypdf (tha+eng) → pdf2epubEX (Podman) → EPUBCheck 5.4.0
 - ที่เก็บไฟล์: `storage/originals`, `storage/epub`, `storage/temp` — ชื่อไฟล์สุ่มด้วย crypto

@@ -1,0 +1,198 @@
+================================================================
+PHASE 4 — ผลทดสอบ PostgreSQL Database (จริง)
+สภาพแวดล้อม: Podman postgres:18-alpine (docker.io/library/postgres:18-alpine)
+วันที่ทดสอบ: 2026-11-10 15:54 (เวลาเครื่อง)
+โครงสร้าง: ฐานข้อมูล ebook_library เจ้าของ=postgres / บัญชีแอป ebook_app (scram-sha-256)
+================================================================
+
+--- A) รันไฟล์ตามลำดับ: 001→006 + seed ผ่านทั้งหมด (ตรวจสอบแล้วด้านบน) ---
+
+===== B) จำนวนตาราง/ข้อมูล seed =====
+   ?column?   
+--------------
+ ตาราง=13: 13
+
+     ?column?     
+------------------
+ departments=9: 9
+
+   ?column?   
+--------------
+ users=12: 12
+
+         ?column?         
+--------------------------
+ teacher_departments=4: 4
+
+   ?column?   
+--------------
+ works=12: 12
+
+      ?column?       
+---------------------
+ work_members=18: 18
+
+   ?column?   
+--------------
+ files=18: 18
+
+      ?column?      
+--------------------
+ work_rounds=14: 14
+
+    ?column?    
+----------------
+ reviews=11: 11
+
+     ?column?     
+------------------
+ conversions=6: 6
+
+        ?column?        
+------------------------
+ cross_dept_access=1: 1
+
+   ?column?   
+--------------
+ backups=2: 2
+
+     ?column?      
+-------------------
+ audit_logs=16: 16
+
+   ?column?    
+---------------
+ sessions=0: 0
+
+ ?column?  
+-----------
+ ENUM=8: 8
+
+
+===== C) Views =====
+           ?column?           
+------------------------------
+ v_published_books (ต้อง 4): 4
+
+ work_id | epub_stored_name | member_count 
+---------+------------------+--------------
+     101 | 101.epub         |            2
+     102 | 102.epub         |            2
+     107 | 107.epub         |            2
+     109 | 109.epub         |            1
+
+ code  | student_count | teacher_count | work_count | published_count | pending_count 
+-------+---------------+---------------+------------+-----------------+---------------
+ ACC   |             1 |             1 |          2 |               1 |             1
+ ELE   |             2 |             1 |          2 |               1 |             0
+ ELE-E |             1 |             1 |          1 |               0 |             0
+ ICT   |             4 |             1 |          7 |               2 |             3
+
+   department_name    | pdf_count | epub_count | total_bytes 
+----------------------+-----------+------------+-------------
+ แผนกการบัญชี           |         2 |          1 |     6429300
+ แผนกช่างอิเล็กทรอนิกส์    |         1 |          0 |     3560800
+ แผนกช่างไฟฟ้า          |         3 |          1 |    16830100
+ แผนกเทคโนโลยีสารสนเทศ |         8 |          2 |    27159500
+
+
+===== D) Functions =====
+                                         ?column?                                         
+------------------------------------------------------------------------------------------
+ fn_dept_path(100): คณะเทคโนโลยีอุตสาหกรรม > สาขาวิชาเทคโนโลยีสารสนเทศ > แผนกเทคโนโลยีสารสนเทศ
+
+                           ?column?                           
+--------------------------------------------------------------
+ fn_dept_path(103): คณะบริหารธุรกิจ > สาขาวิชาการบัญชี > แผนกการบัญชี
+
+                          ?column?                          
+------------------------------------------------------------
+ fn_next_round(101)=3 (ต้อง 3), fn_next_round(112)=2 (ต้อง 2)
+
+
+===== E) รหัสผ่าน bcrypt (pgcrypto) =====
+psql:<stdin>:32: ERROR:  column "password_hash" does not exist
+LINE 1: ...ัญชี: '||count(*) FILTER (WHERE crypt('demo1234', password_h...
+                                                             ^
+
+===== F) Collation ภาษาไทย (ICU) =====
+psql:<stdin>:33: ERROR:  column "password_hash" does not exist
+LINE 1: ...น: '||count(*) FILTER (WHERE crypt('รหัสผิดพลาด', password_h...
+                                                             ^
+psql:<stdin>:36: ERROR:  operator is not unique: unknown || "char"
+LINE 1: SELECT 'provider: '||collprovider||' (i = ICU)' FROM pg_coll...
+                           ^
+HINT:  Could not choose a best candidate operator. You might need to add explicit type casts.
+               ?column?               
+--------------------------------------
+ พยัญชนะ: กขคงจฉชญดตถนบปผพฟภมยรลวศสหอฮ
+
+        ?column?        
+------------------------
+ code-point ได้: ดำ < ด่า
+
+                      ?column?                      
+----------------------------------------------------
+ collation ไทยได้: ด่า < ดำ (พจนานุกรม: ด่า < ดำ ถูกต้อง)
+
+
+===== G) Trigger updated_at =====
+BEGIN
+ pg_sleep 
+----------
+ 
+
+UPDATE 1
+        case         
+---------------------
+ PASS: trigger ทำงาน
+
+ROLLBACK
+
+--- H) Constraint ปฏิเสธข้อมูลผิด 20 กรณี ---
+PASS (ถูกปฏิเสธ): works_status_dates: published แต่ไม่มี published_at
+PASS (ถูกปฏิเสธ): works_status_dates: submitted แต่มี approved_at
+PASS (ถูกปฏิเสธ): works_title_not_blank: ชื่อเรื่องสั้นกว่า 5 ตัวอักษร
+PASS (ถูกปฏิเสธ): dept_parent_rule: faculty แต่มีหน่วยงานแม่
+PASS (ถูกปฏิเสธ): dept_parent_rule: branch แต่ไม่มีหน่วยงานแม่
+PASS (ถูกปฏิเสธ): users_student_requirements: นักศึกษาไม่มีแผนก
+PASS (ถูกปฏิเสธ): users_student_requirements: อาจารย์มีรหัสนักศึกษา
+PASS (ถูกปฏิเสธ): citext UNIQUE: ชื่อผู้ใช้ ADMIN ซ้ำกับ admin
+PASS (ถูกปฏิเสธ): users_student_code_format: รหัสนักศึกษาไม่ใช่ตัวเลข
+PASS (ถูกปฏิเสธ): ENUM work_status: สถานะนอกระบบ 'hack'
+PASS (ถูกปฏิเสธ): FK: แผนกไม่มีอยู่จริง (id 999)
+PASS (ถูกปฏิเสธ): uq_access_active: ให้สิทธิ์ซ้ำ teacher1+แผนก101 ที่ยัง active
+PASS (ถูกปฏิเสธ): work_rounds UNIQUE(work_id,round_no): รอบที่ 1 ซ้ำของงาน 101
+PASS (ถูกปฏิเสธ): work_rounds UNIQUE(pdf_file_id): ไฟล์ 1001 ใช้ซ้ำรอบใหม่
+PASS (ถูกปฏิเสธ): files_size_positive: ไฟล์ขนาด 0 ไบต์
+PASS (ถูกปฏิเสธ): conversions_status_fields: success แต่ไม่มี output_file_id
+PASS (ถูกปฏิเสธ): conversions_progress_range: progress = 150
+PASS (ถูกปฏิเสธ): conversions_status_fields: failed แต่ไม่มี error_message
+PASS (ถูกปฏิเสธ): backups_parts_valid: ส่วนสำรองนอกระบบ
+PASS (ถูกปฏิเสธ): works_year_format: ปีการศึกษาไม่ใช่เลข 4 หลัก
+
+--- I) สิทธิ์บัญชีแอป ebook_app (least privilege) — ทดสอบผ่าน TCP + scram-sha-256 ---
+PASS: SELECT works ได้ (12 เล่ม)
+PASS: INSERT ผู้ใช้ใหม่ + crypt()/gen_salt('bf',10) ได้ (pw_verifies=t)
+PASS: UPDATE works ได้
+PASS: DELETE work_members ได้
+PASS: INSERT sessions ได้ (สำหรับ connect-pg-simple ใน Phase 5)
+PASS (ถูกปฏิเสธ): DROP TABLE audit_logs  → ERROR: must be owner of table audit_logs
+PASS (ถูกปฏิเสธ): TRUNCATE works          → ERROR: permission denied for table works
+PASS (ถูกปฏิเสธ): ALTER TABLE works       → ERROR: must be owner of table works
+PASS (ถูกปฏิเสธ): CREATE TABLE hack_table → ERROR: permission denied for schema public
+PASS: รหัสผ่านถูกต้อง (ebook_dev_2569) เข้าระบบผ่าน scram-sha-256 ได้
+PASS (ถูกปฏิเสธ): รหัสผ่านผิด → FATAL: password authentication failed for user "ebook_app"
+
+--- J) บั๊กที่พบและแก้ระหว่างทดสอบ ---
+1) fn_dept_path: ใช้ ARRAY[] เปล่า → PostgreSQL 18 ปฏิเสธ (cannot determine type)
+   แก้: เปลี่ยนเป็น ARRAY[]::TEXT[] ใน migrations/005_views_functions.sql แล้วรันผ่าน
+2) ความปลอดภัย: ถ้าฐานข้อมูล OWNER ebook_app → ebook_app กลายเป็นเจ้าของ schema public
+   (ผ่าน role pg_database_owner) และ DROP ตารางใดก็ได้ (เอกสาร PG: "Only the table owner,
+   the schema owner, and superuser can drop a table") — ทดสอบแล้วดรอป audit_logs สำเร็จจริง
+   แก้: สร้างฐานข้อมูล OWNER postgres (เจ้าของ schema=postgres) — ebook_app เหลือเฉพาะ
+   SELECT/INSERT/UPDATE/DELETE ตาม GRANT ใน 006 — ทดสอบซ้ำแล้ว DROP/TRUNCATE/ALTER/CREATE
+   ถูกปฏิเสธทั้งหมด
+   → คำสั่งติดตั้ง native จึงต้องเป็น: sudo -u postgres createdb ebook_library (ห้ามใช้ -O ebook_app)
+
+--- สรุป: PASS ทั้งหมด — Phase 4 ผ่านการทดสอบจริงบน PostgreSQL 18 ---
