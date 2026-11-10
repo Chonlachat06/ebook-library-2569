@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Environment (มีรหัสผ่านฐานข้อมูล — ห้าม commit)
+.env
+
+# ไฟล์ผู้ใช้จริงในระบบ (PDF/EPUB ต้นฉบับ)
+storage/originals/*
+storage/epub/*
+storage/temp/*
+!storage/originals/.gitkeep
+!storage/epub/.gitkeep
+!storage/temp/.gitkeep
+
+# เครื่องมือไบนารีขนาดใหญ่ (ดาวน์โหลดตามคู่มือ)
+tools/epubcheck/
+
+# Log และไฟล์ชั่วคราว
+*.log
+*.pid
+npm-debug.log*
+
+# ไฟล์สำรองข้อมูล
+backups/
+*.sql.gz
+*.dump
+
+# ระบบปฏิบัติการ
+.DS_Store
+Thumbs.db

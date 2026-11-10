@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="บันทึกการใช้งานระบบ (Audit Log) การเข้าสู่ระบบ การอนุมัติ การแปลง และการเปลี่ยนแปลงข้อมูลทั้งหมด">
+  <title>บันทึกการใช้งาน | คลัง E-Book โครงงานและงานวิจัย</title>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">ข้ามไปยังเนื้อหาหลัก</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">📚</span>
+      <div class="brand-text">
+        <h1 class="site-title">คลัง E-Book โครงงานและงานวิจัย</h1>
+      </div>
+    </div>
+    <div class="user-bar">
+      <span class="user-info" id="user-display-name">ผู้ดูแลระบบ</span>
+      <span class="user-role badge badge-admin">ผู้ดูแลระบบ</span>
+      <button type="button" class="btn btn-outline" id="logout-btn">ออกจากระบบ</button>
+    </div>
+  </header>
+
+  <nav class="main-nav" aria-label="เมนูผู้ดูแลระบบ">
+    <ul>
+      <li><a href="/admin/dashboard.html">หน้าหลัก</a></li>
+      <li><a href="/admin/departments.html">คณะ/สาขา/แผนก</a></li>
+      <li><a href="/admin/teachers.html">บัญชีอาจารย์</a></li>
+      <li><a href="/admin/permissions.html">สิทธิ์ข้ามแผนก</a></li>
+      <li><a href="/admin/storage.html">ข้อมูลจัดเก็บ</a></li>
+      <li><a href="/admin/audit-logs.html" aria-current="page">บันทึกการใช้งาน</a></li>
+      <li><a href="/admin/backup.html">สำรองข้อมูล</a></li>
+    </ul>
+  </nav>
+
+  <main id="main-content">
+    <section class="page-heading" aria-labelledby="audit-heading">
+      <h1 id="audit-heading">บันทึกการใช้งาน (Audit Log)</h1>
+      <p class="page-description">
+        บันทึกกิจกรรมสำคัญทั้งหมดของระบบ เช่น การเข้าสู่ระบบ การส่งผลงาน
+        การอนุมัติ/ตีกลับ การสั่งแปลง การเปลี่ยนสิทธิ์ — บันทึกนี้เป็นแบบอ่านอย่างเดียว
+        แก้ไขหรือลบไม่ได้
+      </p>
+    </section>
+
+    <section class="audit-filters" aria-labelledby="audit-filters-heading">
+      <h2 id="audit-filters-heading" class="visually-hidden">ตัวกรองบันทึก</h2>
+      <form id="audit-filter-form" class="search-form search-form-multi" role="search">
+        <div class="form-field">
+          <label for="audit-action">ประเภทกิจกรรม</label>
+          <select id="audit-action" name="action">
+            <option value="">ทุกกิจกรรม</option>
+            <optgroup label="การยืนยันตัวตน">
+              <option value="login">เข้าสู่ระบบ</option>
+              <option value="login_failed">พยายามเข้าสู่ระบบไม่สำเร็จ</option>
+              <option value="logout">ออกจากระบบ</option>
+              <option value="password_change">เปลี่ยนรหัสผ่าน</option>
+            </optgroup>
+            <optgroup label="ผลงาน">
+              <option value="book_submit">ส่งผลงาน</option>
+              <option value="book_resubmit">ส่งผลงานแก้ไข</option>
+              <option value="book_approve">อนุมัติผลงาน</option>
+              <option value="book_return">ส่งกลับผลงาน</option>
+              <option value="book_download">ดาวน์โหลด</option>
+            </optgroup>
+            <optgroup label="การแปลง">
+              <option value="convert_start">เริ่มแปลง</option>
+              <option value="convert_success">แปลงสำเร็จ</option>
+              <option value="convert_fail">แปลงล้มเหลว</option>
+            </optgroup>
+            <optgroup label="การบริหาร">
+              <option value="user_create">สร้างบัญชี</option>
+              <option value="user_update">แก้ไขบัญชี</option>
+              <option value="dept_create">สร้างหน่วยงาน</option>
+              <option value="access_grant">ให้สิทธิ์ข้ามแผนก</option>
+              <option value="access_revoke">เพิกถอนสิทธิ์</option>
+              <option value="backup">สำรองข้อมูล</option>
+              <option value="restore">กู้คืนข้อมูล</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="audit-user">ผู้ใช้</label>
+          <select id="audit-user" name="userId">
+            <option value="">ทุกผู้ใช้</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="audit-from">จากวันที่</label>
+          <input type="date" id="audit-from" name="from">
+        </div>
+
+        <div class="form-field">
+          <label for="audit-to">ถึงวันที่</label>
+          <input type="date" id="audit-to" name="to">
+        </div>
+
+        <button type="submit" class="btn btn-primary">แสดงผล</button>
+        <button type="button" class="btn btn-outline" id="export-audit-csv-btn">ส่งออก CSV</button>
+      </form>
+    </section>
+
+    <section class="audit-log-list" aria-labelledby="audit-log-heading">
+      <h2 id="audit-log-heading" class="visually-hidden">รายการบันทึก</h2>
+      <table class="data-table" id="audit-log-table">
+        <caption class="visually-hidden">ตารางบันทึกการใช้งานระบบ</caption>
+        <thead>
+          <tr>
+            <th scope="col">เวลา</th>
+            <th scope="col">ผู้ใช้</th>
+            <th scope="col">บทบาท</th>
+            <th scope="col">กิจกรรม</th>
+            <th scope="col">รายละเอียด</th>
+            <th scope="col">IP</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="empty-row">
+            <td colspan="6">รอโหลดข้อมูล</td>
+          </tr>
+        </tbody>
+      </table>
+      <nav class="pagination" id="audit-pagination" aria-label="การแบ่งหน้าบันทึกการใช้งาน"></nav>
+    </section>
+
+    <section class="log-detail" id="log-detail-section" hidden>
+      <h2>รายละเอียดบันทึก</h2>
+      <pre class="log-detail-content" id="log-detail-content" aria-label="รายละเอียดแบบเต็มของบันทึกที่เลือก"></pre>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>ปีการศึกษา 2569 | ระบบคลังจัดเก็บเล่มโครงงานและงานวิจัยในรูปแบบ E-Book</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="คลังผลงานทั้งหมดของแผนกที่อาจารย์ดูแล ทุกสถานะ พร้อมปกกรมท่า-ขาวตามสถานะ">
+  <title>คลังของกลุ่ม | คลัง E-Book โครงงานและงานวิจัย</title>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">ข้ามไปยังเนื้อหาหลัก</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">📚</span>
+      <div class="brand-text">
+        <h1 class="site-title">คลัง E-Book โครงงานและงานวิจัย</h1>
+      </div>
+    </div>
+    <div class="user-bar">
+      <span class="user-info" id="user-display-name">อาจารย์</span>
+      <span class="user-role badge badge-teacher">อาจารย์</span>
+      <button type="button" class="btn btn-outline" id="logout-btn">ออกจากระบบ</button>
+    </div>
+  </header>
+
+  <nav class="main-nav" aria-label="เมนูอาจารย์">
+    <ul>
+      <li><a href="/teacher/dashboard.html">หน้าหลัก</a></li>
+      <li><a href="/teacher/students.html">จัดการนักศึกษา</a></li>
+      <li><a href="/teacher/review.html">ตรวจผลงาน</a></li>
+      <li><a href="/teacher/conversions.html">การแปลง E-Book</a></li>
+      <li><a href="/teacher/group-library.html" aria-current="page">คลังของกลุ่ม</a></li>
+    </ul>
+  </nav>
+
+  <main id="main-content">
+    <section class="page-heading" aria-labelledby="group-library-heading">
+      <h1 id="group-library-heading">คลังผลงานของกลุ่ม</h1>
+      <p class="page-description">
+        ผลงานทั้งหมดในแผนกที่คุณดูแล ทุกสถานะ (หน้านี้เห็นเฉพาะอาจารย์ผู้ดูแลและผู้มีสิทธิ์เท่านั้น)
+        — ปกกรมท่าคือผลงานที่เผยแพร่แล้ว ปกขาวคือยังไม่เสร็จสมบูรณ์
+      </p>
+    </section>
+
+    <section class="search-filter-bar" aria-labelledby="group-filter-heading">
+      <h2 id="group-filter-heading" class="visually-hidden">ตัวกรองคลังของกลุ่ม</h2>
+      <form id="group-library-filter-form" class="search-form" role="search">
+        <div class="form-field">
+          <label for="group-lib-query">คำค้นหา</label>
+          <input type="search" id="group-lib-query" name="q" placeholder="ชื่อโครงงาน ผู้จัดทำ หรือคำสำคัญ" maxlength="200">
+        </div>
+        <div class="form-field">
+          <label for="group-lib-year">ปีการศึกษา</label>
+          <select id="group-lib-year" name="year">
+            <option value="">ทุกปีการศึกษา</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="group-lib-department">แผนก</label>
+          <select id="group-lib-department" name="departmentId">
+            <option value="">ทุกแผนกที่ดูแล</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="group-lib-status">สถานะ</label>
+          <select id="group-lib-status" name="status">
+            <option value="">ทุกสถานะ</option>
+            <option value="submitted">ส่งแล้ว</option>
+            <option value="returned">ส่งกลับแก้ไข</option>
+            <option value="approved">อนุมัติแล้ว</option>
+            <option value="converting">กำลังแปลง</option>
+            <option value="published">เผยแพร่แล้ว</option>
+            <option value="convert_failed">แปลงไม่สำเร็จ</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">แสดงผล</button>
+      </form>
+      <p class="search-summary" id="group-lib-summary" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="bookshelf" aria-labelledby="group-bookshelf-heading">
+      <h2 id="group-bookshelf-heading" class="visually-hidden">ชั้นหนังสือของกลุ่ม</h2>
+      <template id="group-book-card-template">
+        <article class="book-card">
+          <a href="" class="book-cover-link">
+            <div class="book-cover">
+              <span class="book-cover-year">ปีการศึกษา</span>
+              <span class="book-cover-status badge"></span>
+            </div>
+          </a>
+          <div class="book-card-info">
+            <h3 class="book-title"><a href=""></a></h3>
+            <p class="book-authors"></p>
+            <p class="book-meta"></p>
+          </div>
+        </article>
+      </template>
+      <div class="empty-state" id="group-bookshelf-empty">
+        <p>ยังไม่มีผลงานในเงื่อนไขที่เลือก</p>
+      </div>
+    </section>
+
+    <nav class="pagination" id="group-library-pagination" aria-label="การแบ่งหน้าคลังของกลุ่ม"></nav>
+  </main>
+
+  <footer class="site-footer">
+    <p>ปีการศึกษา 2569 | ระบบคลังจัดเก็บเล่มโครงงานและงานวิจัยในรูปแบบ E-Book</p>
+  </footer>
+</body>
+</html>

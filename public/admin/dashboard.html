@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="หน้าหลักผู้ดูแลระบบ ภาพรวมทั้งระบบ สถิติการใช้งาน และงานบริหารจัดการ">
+  <title>หน้าหลักผู้ดูแลระบบ | คลัง E-Book โครงงานและงานวิจัย</title>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">ข้ามไปยังเนื้อหาหลัก</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">📚</span>
+      <div class="brand-text">
+        <h1 class="site-title">คลัง E-Book โครงงานและงานวิจัย</h1>
+      </div>
+    </div>
+    <div class="user-bar">
+      <span class="user-info" id="user-display-name">ผู้ดูแลระบบ</span>
+      <span class="user-role badge badge-admin">ผู้ดูแลระบบ</span>
+      <button type="button" class="btn btn-outline" id="logout-btn">ออกจากระบบ</button>
+    </div>
+  </header>
+
+  <nav class="main-nav" aria-label="เมนูผู้ดูแลระบบ">
+    <ul>
+      <li><a href="/admin/dashboard.html" aria-current="page">หน้าหลัก</a></li>
+      <li><a href="/admin/departments.html">คณะ/สาขา/แผนก</a></li>
+      <li><a href="/admin/teachers.html">บัญชีอาจารย์</a></li>
+      <li><a href="/admin/permissions.html">สิทธิ์ข้ามแผนก</a></li>
+      <li><a href="/admin/storage.html">ข้อมูลจัดเก็บ</a></li>
+      <li><a href="/admin/audit-logs.html">บันทึกการใช้งาน</a></li>
+      <li><a href="/admin/backup.html">สำรองข้อมูล</a></li>
+    </ul>
+  </nav>
+
+  <main id="main-content">
+    <section class="page-heading" aria-labelledby="admin-dashboard-heading">
+      <h1 id="admin-dashboard-heading">หน้าหลักผู้ดูแลระบบ</h1>
+      <p class="page-description">ภาพรวมสถานะทั้งระบบและงานบริหารจัดการ</p>
+    </section>
+
+    <section class="stat-grid" aria-labelledby="admin-stats-heading">
+      <h2 id="admin-stats-heading" class="visually-hidden">สถิติระบบ</h2>
+      <div class="stat-card">
+        <span class="stat-number" id="stat-departments">0</span>
+        <span class="stat-label">แผนกทั้งหมด</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number" id="stat-teachers">0</span>
+        <span class="stat-label">อาจารย์</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number" id="stat-students">0</span>
+        <span class="stat-label">นักศึกษา</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number" id="stat-works">0</span>
+        <span class="stat-label">ผลงานทั้งหมด</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number" id="stat-published">0</span>
+        <span class="stat-label">เผยแพร่แล้ว</span>
+      </div>
+    </section>
+
+    <section class="admin-quick-actions" aria-labelledby="admin-quick-heading">
+      <h2 id="admin-quick-heading" class="visually-hidden">ทางลัดการบริหาร</h2>
+      <div class="action-grid">
+        <a href="/admin/departments.html" class="action-card">
+          <span class="action-icon" aria-hidden="true">🏛️</span>
+          <span class="action-title">จัดการคณะ/สาขา/แผนก</span>
+          <span class="action-desc">สร้างโครงสร้างหน่วยงานของสถานศึกษา</span>
+        </a>
+        <a href="/admin/teachers.html" class="action-card">
+          <span class="action-icon" aria-hidden="true">👨‍🏫</span>
+          <span class="action-title">สร้างบัญชีอาจารย์</span>
+          <span class="action-desc">เพิ่มอาจารย์และมอบหมายแผนกที่ดูแล</span>
+        </a>
+        <a href="/admin/permissions.html" class="action-card">
+          <span class="action-icon" aria-hidden="true">🔑</span>
+          <span class="action-title">กำหนดสิทธิ์ข้ามแผนก</span>
+          <span class="action-desc">อนุญาตให้อาจารย์ดูแลข้ามแผนกได้</span>
+        </a>
+        <a href="/admin/backup.html" class="action-card">
+          <span class="action-icon" aria-hidden="true">💾</span>
+          <span class="action-title">สำรองข้อมูล</span>
+          <span class="action-desc">สำรองฐานข้อมูลและไฟล์ทั้งหมด</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="department-summary" aria-labelledby="dept-summary-heading">
+      <h2 id="dept-summary-heading">สรุปรายแผนก</h2>
+      <table class="data-table" id="department-summary-table">
+        <caption class="visually-hidden">ตารางสรุปจำนวนผลงานและผู้ใช้รายแผนก</caption>
+        <thead>
+          <tr>
+            <th scope="col">คณะ</th>
+            <th scope="col">สาขา</th>
+            <th scope="col">แผนก</th>
+            <th scope="col">อาจารย์ผู้ดูแล</th>
+            <th scope="col">นักศึกษา</th>
+            <th scope="col">ผลงาน</th>
+            <th scope="col">เผยแพร่แล้ว</th>
+            <th scope="col">ดำเนินการ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="empty-row">
+            <td colspan="8">รอโหลดข้อมูล</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="system-health" aria-labelledby="health-heading">
+      <h2 id="health-heading">สถานะระบบ</h2>
+      <ul class="health-list" id="system-health-list">
+        <li>ฐานข้อมูล PostgreSQL: <span class="health-value" id="health-db">ตรวจสอบ...</span></li>
+        <li>ที่จัดเก็บไฟล์: <span class="health-value" id="health-storage">ตรวจสอบ...</span></li>
+        <li>เครื่องมือแปลง (pdf2epubEX): <span class="health-value" id="health-converter">ตรวจสอบ...</span></li>
+        <li>EPUBCheck: <span class="health-value" id="health-epubcheck">ตรวจสอบ...</span></li>
+        <li>คิวงานแปลงค้างอยู่: <span class="health-value" id="health-queue">ตรวจสอบ...</span></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>ปีการศึกษา 2569 | ระบบคลังจัดเก็บเล่มโครงงานและงานวิจัยในรูปแบบ E-Book</p>
+  </footer>
+</body>
+</html>

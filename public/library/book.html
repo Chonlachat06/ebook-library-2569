@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="รายละเอียดผลงานโครงงาน/งานวิจัยในคลัง E-Book พร้อมดาวน์โหลดและอ่านออนไลน์">
+  <title>รายละเอียดผลงาน | คลัง E-Book โครงงานและงานวิจัย</title>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">ข้ามไปยังเนื้อหาหลัก</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">📚</span>
+      <div class="brand-text">
+        <h1 class="site-title">คลัง E-Book โครงงานและงานวิจัย</h1>
+        <p class="site-subtitle">ระบบจัดเก็บเล่มโครงงานและงานวิจัยในรูปแบบหนังสืออิเล็กทรอนิกส์</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="main-nav" aria-label="เมนูหลัก">
+    <ul>
+      <li><a href="/library/">คลัง E-Book</a></li>
+      <li><a href="/student/dashboard.html">พื้นที่นักศึกษา</a></li>
+      <li><a href="/teacher/dashboard.html">พื้นที่อาจารย์</a></li>
+      <li><a href="/admin/dashboard.html">พื้นที่ผู้ดูแลระบบ</a></li>
+      <li class="nav-auth"><a href="/" class="btn btn-outline">เข้าสู่ระบบ</a></li>
+    </ul>
+  </nav>
+
+  <main id="main-content">
+    <nav class="breadcrumb" aria-label="เส้นทางการนำทาง">
+      <ol>
+        <li><a href="/library/">คลัง E-Book</a></li>
+        <li><a href="#" id="breadcrumb-department">แผนก</a></li>
+        <li aria-current="page" id="breadcrumb-book">รายละเอียดผลงาน</li>
+      </ol>
+    </nav>
+
+    <section class="book-detail" aria-labelledby="book-detail-heading">
+      <h1 id="book-detail-heading" class="visually-hidden">รายละเอียดผลงาน</h1>
+
+      <div class="book-detail-cover">
+        <div class="book-cover book-cover-large cover-published" id="book-cover">
+          <span class="book-cover-year" id="book-cover-year">ปีการศึกษา</span>
+        </div>
+      </div>
+
+      <div class="book-detail-info">
+        <h2 class="book-title" id="book-title">ชื่อโครงงาน/งานวิจัย</h2>
+
+        <table class="detail-table">
+          <caption class="visually-hidden">ข้อมูลรายละเอียดของผลงาน</caption>
+          <tbody>
+            <tr>
+              <th scope="row">ผู้จัดทำ</th>
+              <td id="book-authors">รอโหลดข้อมูล</td>
+            </tr>
+            <tr>
+              <th scope="row">อาจารย์ที่ปรึกษา</th>
+              <td id="book-advisor">รอโหลดข้อมูล</td>
+            </tr>
+            <tr>
+              <th scope="row">แผนก / สาขา</th>
+              <td id="book-department">รอโหลดข้อมูล</td>
+            </tr>
+            <tr>
+              <th scope="row">ปีการศึกษา</th>
+              <td id="book-year">รอโหลดข้อมูล</td>
+            </tr>
+            <tr>
+              <th scope="row">คำสำคัญ (Keywords)</th>
+              <td id="book-keywords">รอโหลดข้อมูล</td>
+            </tr>
+            <tr>
+              <th scope="row">ประเภทเอกสาร</th>
+              <td id="book-type">รอโหลดข้อมูล</td>
+            </tr>
+            <tr>
+              <th scope="row">สถานะ</th>
+              <td><span class="badge badge-published" id="book-status">เผยแพร่แล้ว</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <section class="book-abstract" aria-labelledby="abstract-heading">
+          <h3 id="abstract-heading">บทคัดย่อ</h3>
+          <p id="book-abstract">รอโหลดข้อมูล</p>
+        </section>
+
+        <div class="book-actions" role="group" aria-label="การดำเนินการกับผลงาน">
+          <a href="#" class="btn btn-primary" id="download-epub-btn" download>ดาวน์โหลด EPUB</a>
+          <a href="#" class="btn btn-outline" id="read-online-btn">อ่านออนไลน์</a>
+          <a href="#" class="btn btn-outline" id="download-pdf-btn" download>ดาวน์โหลด PDF ต้นฉบับ (เฉพาะผู้มีสิทธิ์)</a>
+        </div>
+        <p class="field-hint" id="pdf-permission-note">
+          ไฟล์ PDF ต้นฉบับเปิดให้ดาวน์โหลดเฉพาะอาจารย์ที่ปรึกษาและผู้ดูแลระบบที่มีสิทธิ์เท่านั้น
+        </p>
+      </div>
+    </section>
+
+    <section class="book-reviews" aria-labelledby="reviews-heading" id="book-reviews-section">
+      <h2 id="reviews-heading">ความคิดเห็นและข้อเสนอแนะจากอาจารย์</h2>
+      <ul class="review-list" id="review-list">
+        <li class="empty-state">ยังไม่มีความคิดเห็นสำหรับผลงานนี้</li>
+      </ul>
+    </section>
+
+    <section class="related-books" aria-labelledby="related-heading">
+      <h2 id="related-heading">ผลงานอื่นในแผนกเดียวกัน</h2>
+      <div class="book-grid" id="related-books">
+        <p class="empty-state">รอโหลดข้อมูล</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>ปีการศึกษา 2569 | ระบบคลังจัดเก็บเล่มโครงงานและงานวิจัยในรูปแบบ E-Book</p>
+  </footer>
+</body>
+</html>

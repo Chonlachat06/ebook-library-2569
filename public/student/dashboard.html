@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="หน้าหลักของนักศึกษา ภาพรวมผลงานโครงงานที่ส่งและสถานะล่าสุด">
+  <title>หน้าหลักนักศึกษา | คลัง E-Book โครงงานและงานวิจัย</title>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">ข้ามไปยังเนื้อหาหลัก</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">📚</span>
+      <div class="brand-text">
+        <h1 class="site-title">คลัง E-Book โครงงานและงานวิจัย</h1>
+      </div>
+    </div>
+    <div class="user-bar">
+      <span class="user-info" id="user-display-name">นักศึกษา</span>
+      <span class="user-role badge badge-student">นักศึกษา</span>
+      <button type="button" class="btn btn-outline" id="logout-btn">ออกจากระบบ</button>
+    </div>
+  </header>
+
+  <nav class="main-nav" aria-label="เมนูนักศึกษา">
+    <ul>
+      <li><a href="/student/dashboard.html" aria-current="page">หน้าหลัก</a></li>
+      <li><a href="/student/submit.html">ส่งผลงาน (PDF)</a></li>
+      <li><a href="/student/my-works.html">ผลงานของฉัน</a></li>
+      <li><a href="/student/search.html">ค้นหาคลัง E-Book</a></li>
+    </ul>
+  </nav>
+
+  <main id="main-content">
+    <section class="page-heading" aria-labelledby="dashboard-heading">
+      <h1 id="dashboard-heading">หน้าหลักนักศึกษา</h1>
+      <p class="page-description" id="welcome-text">ยินดีต้อนรับเข้าสู่ระบบคลัง E-Book</p>
+    </section>
+
+    <section class="stat-grid" aria-labelledby="stats-heading">
+      <h2 id="stats-heading" class="visually-hidden">สรุปสถานะผลงานของฉัน</h2>
+      <div class="stat-card">
+        <span class="stat-number" id="stat-total">0</span>
+        <span class="stat-label">ผลงานทั้งหมดที่ส่ง</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number" id="stat-pending">0</span>
+        <span class="stat-label">รอตรวจ / รอแก้ไข</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number" id="stat-published">0</span>
+        <span class="stat-label">เผยแพร่ในคลังแล้ว</span>
+      </div>
+    </section>
+
+    <section class="quick-actions" aria-labelledby="quick-actions-heading">
+      <h2 id="quick-actions-heading">การดำเนินการด่วน</h2>
+      <div class="action-grid">
+        <a href="/student/submit.html" class="action-card">
+          <span class="action-icon" aria-hidden="true">📤</span>
+          <span class="action-title">ส่งผลงานใหม่</span>
+          <span class="action-desc">อัปโหลดไฟล์ PDF ของโครงงาน/งานวิจัย</span>
+        </a>
+        <a href="/student/my-works.html" class="action-card">
+          <span class="action-icon" aria-hidden="true">📋</span>
+          <span class="action-title">ดูสถานะผลงาน</span>
+          <span class="action-desc">ติดตามสถานะและความคิดเห็นอาจารย์</span>
+        </a>
+        <a href="/student/search.html" class="action-card">
+          <span class="action-icon" aria-hidden="true">🔍</span>
+          <span class="action-title">ค้นหาคลัง E-Book</span>
+          <span class="action-desc">อ่านผลงานรุ่นพี่ที่เผยแพร่แล้ว</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="recent-works" aria-labelledby="recent-heading">
+      <h2 id="recent-heading">ผลงานล่าสุดของฉัน</h2>
+      <table class="data-table" id="recent-works-table">
+        <caption class="visually-hidden">ตารางแสดงผลงานล่าสุดที่ส่งเข้าระบบ</caption>
+        <thead>
+          <tr>
+            <th scope="col">ชื่อโครงงาน</th>
+            <th scope="col">วันที่ส่ง</th>
+            <th scope="col">สถานะ</th>
+            <th scope="col">ความคิดเห็นอาจารย์ล่าสุด</th>
+            <th scope="col">ดำเนินการ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="empty-row">
+            <td colspan="5">รอโหลดข้อมูลผลงาน</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="table-empty-hint">ยังไม่มีผลงาน? <a href="/student/submit.html">ส่งผลงานแรกของคุณ</a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>ปีการศึกษา 2569 | ระบบคลังจัดเก็บเล่มโครงงานและงานวิจัยในรูปแบบ E-Book</p>
+  </footer>
+</body>
+</html>

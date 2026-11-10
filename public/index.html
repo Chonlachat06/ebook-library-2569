@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ระบบคลังจัดเก็บเล่มโครงงานและงานวิจัยในรูปแบบหนังสืออิเล็กทรอนิกส์ สำหรับสถานศึกษา">
+  <title>เข้าสู่ระบบ | คลัง E-Book โครงงานและงานวิจัย</title>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">ข้ามไปยังเนื้อหาหลัก</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">📚</span>
+      <div class="brand-text">
+        <h1 class="site-title">คลัง E-Book โครงงานและงานวิจัย</h1>
+        <p class="site-subtitle">ระบบจัดเก็บเล่มโครงงานและงานวิจัยในรูปแบบหนังสืออิเล็กทรอนิกส์</p>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="login-page">
+    <section class="login-panel" aria-labelledby="login-heading">
+      <h2 id="login-heading">เข้าสู่ระบบ</h2>
+
+      <form id="login-form" action="/api/auth/login" method="post" novalidate>
+        <div class="form-field">
+          <label for="username">รหัสผู้ใช้ (Username)</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            autocomplete="username"
+            required
+            minlength="3"
+            maxlength="50"
+            placeholder="เช่น 66010001 หรือรหัสอาจารย์"
+          >
+          <p class="field-error" id="username-error" role="alert" hidden></p>
+        </div>
+
+        <div class="form-field">
+          <label for="password">รหัสผ่าน (Password)</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            autocomplete="current-password"
+            required
+            maxlength="100"
+            placeholder="รหัสผ่านที่ได้รับมอบหมาย"
+          >
+          <p class="field-error" id="password-error" role="alert" hidden></p>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" id="login-submit">เข้าสู่ระบบ</button>
+      </form>
+
+      <div class="form-message" id="login-message" role="status" aria-live="polite" hidden></div>
+
+      <div class="login-help">
+        <h3>ความช่วยเหลือ</h3>
+        <ul>
+          <li>นักศึกษา: รับรหัสผ่านครั้งแรกจากอาจารย์ที่ปรึกษา แล้วระบบจะให้เปลี่ยนรหัสผ่านทันที</li>
+          <li>อาจารย์ / ผู้ดูแลระบบ: ใช้บัญชีที่ผู้ดูแลระบบมอบหมาย</li>
+          <li>หากลืมรหัสผ่าน ติดต่ออาจารย์ที่ปรึกษาหรือผู้ดูแลระบบของสถานศึกษา</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="login-info" aria-labelledby="info-heading">
+      <h2 id="info-heading">เกี่ยวกับระบบ</h2>
+      <p>
+        ระบบเปลี่ยนการจัดเก็บเล่มโครงงานกระดาษมาเป็นคลัง E-Book
+        ที่สามารถจัดหมวดหมู่ ค้นหา อ่าน และบริหารจัดการได้
+        ทั้งช่วยลดพื้นที่จัดเก็บ ลดการใช้กระดาษ
+        และสร้างคลังองค์ความรู้ให้นักเรียนและนักศึกษารุ่นต่อไป
+      </p>
+      <ul class="info-list">
+        <li>นักศึกษาส่งไฟล์ PDF ของโครงงานเข้าระบบได้โดยตรง</li>
+        <li>อาจารย์ตรวจสอบ อนุมัติ และสั่งแปลงเป็น E-Book (EPUB) ได้</li>
+        <li>ผลงานที่อนุมัติและเผยแพร่แล้วสามารถค้นหาและอ่านย้อนหลังได้</li>
+      </ul>
+      <p class="info-note">
+        <strong>หมายเหตุ:</strong> เฉพาะผลงานที่ได้รับอนุมัติและเผยแพร่แล้วเท่านั้น
+        ที่จะปรากฏในคลังสาธารณะของแต่ละแผนก
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>ปีการศึกษา 2569 | ระบบคลังจัดเก็บเล่มโครงงานและงานวิจัยในรูปแบบ E-Book</p>
+  </footer>
+</body>
+</html>

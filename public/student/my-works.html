@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="รายการผลงานทั้งหมดของนักศึกษา พร้อมสถานะการตรวจสอบและความคิดเห็นของอาจารย์">
+  <title>ผลงานของฉัน | คลัง E-Book โครงงานและงานวิจัย</title>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">ข้ามไปยังเนื้อหาหลัก</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">📚</span>
+      <div class="brand-text">
+        <h1 class="site-title">คลัง E-Book โครงงานและงานวิจัย</h1>
+      </div>
+    </div>
+    <div class="user-bar">
+      <span class="user-info" id="user-display-name">นักศึกษา</span>
+      <span class="user-role badge badge-student">นักศึกษา</span>
+      <button type="button" class="btn btn-outline" id="logout-btn">ออกจากระบบ</button>
+    </div>
+  </header>
+
+  <nav class="main-nav" aria-label="เมนูนักศึกษา">
+    <ul>
+      <li><a href="/student/dashboard.html">หน้าหลัก</a></li>
+      <li><a href="/student/submit.html">ส่งผลงาน (PDF)</a></li>
+      <li><a href="/student/my-works.html" aria-current="page">ผลงานของฉัน</a></li>
+      <li><a href="/student/search.html">ค้นหาคลัง E-Book</a></li>
+    </ul>
+  </nav>
+
+  <main id="main-content">
+    <section class="page-heading" aria-labelledby="my-works-heading">
+      <h1 id="my-works-heading">ผลงานของฉัน</h1>
+      <p class="page-description">
+        ติดตามสถานะการตรวจสอบของทุกผลงาน และความคิดเห็นจากอาจารย์ที่ปรึกษา
+      </p>
+    </section>
+
+    <section class="status-legend" aria-labelledby="legend-heading">
+      <h2 id="legend-heading" class="visually-hidden">คำอธิบายสถานะ</h2>
+      <ul class="legend-list">
+        <li><span class="badge badge-submitted">ส่งแล้ว</span> รออาจารย์ตรวจสอบ</li>
+        <li><span class="badge badge-returned">ส่งกลับแก้ไข</span> ต้องส่งไฟล์ใหม่</li>
+        <li><span class="badge badge-approved">อนุมัติแล้ว</span> รอแปลงเป็น E-Book</li>
+        <li><span class="badge badge-converting">กำลังแปลง</span> ระบบกำลังสร้าง EPUB</li>
+        <li><span class="badge badge-published">เผยแพร่แล้ว</span> อยู่ในคลังแล้ว</li>
+        <li><span class="badge badge-convert-failed">แปลงไม่สำเร็จ</span> รออาจารย์สั่งแปลงใหม่</li>
+      </ul>
+    </section>
+
+    <section class="works-list" aria-labelledby="works-list-heading">
+      <h2 id="works-list-heading" class="visually-hidden">รายการผลงานทั้งหมด</h2>
+
+      <article class="work-item" id="work-item-template" hidden>
+        <div class="work-item-header">
+          <h3 class="work-title"></h3>
+          <p class="work-meta"></p>
+        </div>
+        <div class="work-item-status">
+          <span class="work-status badge"></span>
+        </div>
+        <div class="work-item-body">
+          <div class="work-comments">
+            <h4>ความคิดเห็นอาจารย์</h4>
+            <ul class="review-list"></ul>
+          </div>
+          <div class="work-history">
+            <h4>ประวัติการส่ง</h4>
+            <table class="data-table work-history-table">
+              <thead>
+                <tr>
+                  <th scope="col">รอบที่</th>
+                  <th scope="col">วันที่ส่ง</th>
+                  <th scope="col">ไฟล์</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="work-item-actions">
+          <button type="button" class="btn btn-primary resubmit-btn">ส่งไฟล์แก้ไขใหม่</button>
+          <a href="#" class="btn btn-outline view-library-btn">ดูในคลัง E-Book</a>
+        </div>
+      </article>
+
+      <div class="empty-state" id="works-empty">
+        <p>คุณยังไม่มีผลงานในระบบ</p>
+        <a href="/student/submit.html" class="btn btn-primary">ส่งผลงานชิ้นแรก</a>
+      </div>
+    </section>
+
+    <!-- กล่องส่งไฟล์แก้ไข (modal ที่เตรียมไว้ จะเชื่อมการทำงานใน Phase 3) -->
+    <div class="modal-overlay" id="resubmit-modal" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="resubmit-modal-title">
+        <header class="modal-header">
+          <h2 id="resubmit-modal-title">ส่งไฟล์แก้ไขใหม่</h2>
+          <button type="button" class="modal-close" id="resubmit-modal-close" aria-label="ปิดหน้าต่าง">×</button>
+        </header>
+        <form id="resubmit-form" class="modal-body" enctype="multipart/form-data" novalidate>
+          <p class="modal-work-title" id="resubmit-work-title"></p>
+          <div class="form-field">
+            <label for="resubmit-pdf-file">ไฟล์ PDF ฉบับแก้ไข <span class="required-mark" aria-hidden="true">*</span></label>
+            <input
+              type="file"
+              id="resubmit-pdf-file"
+              name="pdfFile"
+              accept="application/pdf,.pdf"
+              required
+              aria-describedby="resubmit-file-hint"
+            >
+            <p class="field-hint" id="resubmit-file-hint">ไฟล์ใหม่จะถูกบันทึกเป็นรอบการส่งถัดไป และสถานะจะกลับเป็น "ส่งแล้ว"</p>
+          </div>
+          <div class="form-field">
+            <label for="resubmit-note">หมายเหตุถึงอาจารย์ (ไม่บังคับ)</label>
+            <textarea id="resubmit-note" name="note" rows="3" maxlength="500" placeholder="สรุปสิ่งที่แก้ไขในรอบนี้"></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">ส่งไฟล์แก้ไข</button>
+            <button type="button" class="btn btn-outline" id="resubmit-cancel">ยกเลิก</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>ปีการศึกษา 2569 | ระบบคลังจัดเก็บเล่มโครงงานและงานวิจัยในรูปแบบ E-Book</p>
+  </footer>
+</body>
+</html>

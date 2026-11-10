@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ค้นหาผลงาน E-Book ในคลังของสถานศึกษา ตามชื่อโครงงาน ผู้จัดทำ คำสำคัญ ปีการศึกษา และแผนก">
+  <title>ค้นหาคลัง E-Book | คลัง E-Book โครงงานและงานวิจัย</title>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">ข้ามไปยังเนื้อหาหลัก</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">📚</span>
+      <div class="brand-text">
+        <h1 class="site-title">คลัง E-Book โครงงานและงานวิจัย</h1>
+      </div>
+    </div>
+    <div class="user-bar">
+      <span class="user-info" id="user-display-name">นักศึกษา</span>
+      <span class="user-role badge badge-student">นักศึกษา</span>
+      <button type="button" class="btn btn-outline" id="logout-btn">ออกจากระบบ</button>
+    </div>
+  </header>
+
+  <nav class="main-nav" aria-label="เมนูนักศึกษา">
+    <ul>
+      <li><a href="/student/dashboard.html">หน้าหลัก</a></li>
+      <li><a href="/student/submit.html">ส่งผลงาน (PDF)</a></li>
+      <li><a href="/student/my-works.html">ผลงานของฉัน</a></li>
+      <li><a href="/student/search.html" aria-current="page">ค้นหาคลัง E-Book</a></li>
+    </ul>
+  </nav>
+
+  <main id="main-content">
+    <section class="page-heading" aria-labelledby="search-page-heading">
+      <h1 id="search-page-heading">ค้นหาคลัง E-Book</h1>
+      <p class="page-description">
+        ค้นหาผลงานที่เผยแพร่แล้วจากทุกแผนก เพื่ออ่านเป็นแนวทางหรืออ้างอิงผลงานรุ่นพี่
+      </p>
+    </section>
+
+    <section class="search-filter-bar" aria-labelledby="student-search-heading">
+      <h2 id="student-search-heading" class="visually-hidden">ตัวค้นหา</h2>
+      <form id="student-search-form" class="search-form" role="search" novalidate>
+        <div class="form-field">
+          <label for="q">คำค้นหา</label>
+          <input
+            type="search"
+            id="q"
+            name="q"
+            placeholder="ชื่อโครงงาน ชื่อผู้จัดทำ หรือคำสำคัญ"
+            maxlength="200"
+          >
+        </div>
+
+        <div class="form-field">
+          <label for="search-year">ปีการศึกษา</label>
+          <select id="search-year" name="year">
+            <option value="">ทุกปีการศึกษา</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="search-department">แผนก / สาขา</label>
+          <select id="search-department" name="department">
+            <option value="">ทุกแผนก</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="search-type">ประเภทเอกสาร</label>
+          <select id="search-type" name="docType">
+            <option value="">ทุกประเภท</option>
+            <option value="project">โครงงาน</option>
+            <option value="research">งานวิจัย</option>
+            <option value="internship">รายงานสหกิจ/ฝึกงาน</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="search-submit-btn">ค้นหา</button>
+        <button type="button" class="btn btn-outline" id="search-reset-btn">ล้างตัวกรอง</button>
+      </form>
+      <p class="search-summary" id="search-summary" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="search-results" aria-labelledby="results-heading">
+      <h2 id="results-heading" class="visually-hidden">ผลการค้นหา</h2>
+      <table class="data-table" id="results-table">
+        <caption class="visually-hidden">ตารางผลการค้นหา E-Book</caption>
+        <thead>
+          <tr>
+            <th scope="col">ชื่อโครงงาน</th>
+            <th scope="col">ผู้จัดทำ</th>
+            <th scope="col">แผนก</th>
+            <th scope="col">ปีการศึกษา</th>
+            <th scope="col">ประเภท</th>
+            <th scope="col">ดำเนินการ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="empty-row">
+            <td colspan="6">พิมพ์คำค้นหาแล้วกด "ค้นหา" เพื่อเริ่ม</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="empty-state" id="results-empty" hidden>
+        <p>ไม่พบผลงานที่ตรงกับเงื่อนไข</p>
+      </div>
+    </section>
+
+    <nav class="pagination" id="search-pagination" aria-label="การแบ่งหน้าผลการค้นหา"></nav>
+  </main>
+
+  <footer class="site-footer">
+    <p>ปีการศึกษา 2569 | ระบบคลังจัดเก็บเล่มโครงงานและงานวิจัยในรูปแบบ E-Book</p>
+  </footer>
+</body>
+</html>

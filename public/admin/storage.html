@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ภาพรวมพื้นที่จัดเก็บไฟล์ PDF และ EPUB ของระบบคลัง E-Book">
+  <title>ข้อมูลจัดเก็บ | คลัง E-Book โครงงานและงานวิจัย</title>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">ข้ามไปยังเนื้อหาหลัก</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">📚</span>
+      <div class="brand-text">
+        <h1 class="site-title">คลัง E-Book โครงงานและงานวิจัย</h1>
+      </div>
+    </div>
+    <div class="user-bar">
+      <span class="user-info" id="user-display-name">ผู้ดูแลระบบ</span>
+      <span class="user-role badge badge-admin">ผู้ดูแลระบบ</span>
+      <button type="button" class="btn btn-outline" id="logout-btn">ออกจากระบบ</button>
+    </div>
+  </header>
+
+  <nav class="main-nav" aria-label="เมนูผู้ดูแลระบบ">
+    <ul>
+      <li><a href="/admin/dashboard.html">หน้าหลัก</a></li>
+      <li><a href="/admin/departments.html">คณะ/สาขา/แผนก</a></li>
+      <li><a href="/admin/teachers.html">บัญชีอาจารย์</a></li>
+      <li><a href="/admin/permissions.html">สิทธิ์ข้ามแผนก</a></li>
+      <li><a href="/admin/storage.html" aria-current="page">ข้อมูลจัดเก็บ</a></li>
+      <li><a href="/admin/audit-logs.html">บันทึกการใช้งาน</a></li>
+      <li><a href="/admin/backup.html">สำรองข้อมูล</a></li>
+    </ul>
+  </nav>
+
+  <main id="main-content">
+    <section class="page-heading" aria-labelledby="storage-heading">
+      <h1 id="storage-heading">ข้อมูลจัดเก็บ</h1>
+      <p class="page-description">
+        ภาพรวมการใช้พื้นที่จัดเก็บไฟล์ PDF ต้นฉบับและ EPUB ภายในเครื่อง
+        (Local Storage — ไม่มีข้อมูลใดถูกส่งออกนอกสถานศึกษา)
+      </p>
+    </section>
+
+    <section class="stat-grid" aria-labelledby="storage-stats-heading">
+      <h2 id="storage-stats-heading" class="visually-hidden">สถิติพื้นที่จัดเก็บ</h2>
+      <div class="stat-card">
+        <span class="stat-number" id="stat-total-size">—</span>
+        <span class="stat-label">ขนาดรวมทั้งหมด</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number" id="stat-pdf-count">0</span>
+        <span class="stat-label">ไฟล์ PDF</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number" id="stat-epub-count">0</span>
+        <span class="stat-label">ไฟล์ EPUB</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number" id="stat-orphan">0</span>
+        <span class="stat-label">ไฟล์ไม่มีเจ้าของ (ต้องตรวจสอบ)</span>
+      </div>
+    </section>
+
+    <section class="storage-breakdown" aria-labelledby="breakdown-heading">
+      <h2 id="breakdown-heading">สรุปการใช้พื้นที่รายแผนก</h2>
+      <table class="data-table" id="storage-breakdown-table">
+        <caption class="visually-hidden">ตารางสรุปขนาดไฟล์รายแผนก</caption>
+        <thead>
+          <tr>
+            <th scope="col">แผนก</th>
+            <th scope="col">ไฟล์ PDF</th>
+            <th scope="col">ขนาด PDF รวม</th>
+            <th scope="col">ไฟล์ EPUB</th>
+            <th scope="col">ขนาด EPUB รวม</th>
+            <th scope="col">รวมทั้งสิ้น</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="empty-row">
+            <td colspan="6">รอโหลดข้อมูล</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="largest-files" aria-labelledby="largest-heading">
+      <h2 id="largest-heading">ไฟล์ขนาดใหญ่ที่สุด 10 อันดับ</h2>
+      <table class="data-table" id="largest-files-table">
+        <caption class="visually-hidden">ตารางไฟล์ขนาดใหญ่ที่สุดในระบบ</caption>
+        <thead>
+          <tr>
+            <th scope="col">ชื่อโครงงาน</th>
+            <th scope="col">ประเภทไฟล์</th>
+            <th scope="col">ขนาด</th>
+            <th scope="col">แผนก</th>
+            <th scope="col">วันที่เก็บ</th>
+            <th scope="col">ดำเนินการ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="empty-row">
+            <td colspan="6">รอโหลดข้อมูล</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="storage-maintenance" aria-labelledby="maintenance-heading">
+      <h2 id="maintenance-heading">การดูแลรักษาไฟล์</h2>
+      <div class="notice notice-info">
+        <p>
+          ระบบไม่ลบไฟล์ PDF ต้นฉบับเมื่อการแปลงล้มเหลว และไม่ลบไฟล์ใดโดยอัตโนมัติ
+          การลบไฟล์ต้องทำผ่านหน้านี้เท่านั้นและจะถูกบันทึกใน Audit Log เสมอ
+        </p>
+      </div>
+
+      <div class="form-actions maintenance-actions">
+        <button type="button" class="btn btn-outline" id="scan-orphan-btn">ตรวจหาไฟล์ไม่มีเจ้าของ</button>
+        <button type="button" class="btn btn-outline" id="verify-integrity-btn">ตรวจความสมบูรณ์ไฟล์ (SHA-256)</button>
+      </div>
+
+      <div class="orphan-results" id="orphan-results" hidden>
+        <h3>ไฟล์ไม่มีเจ้าของที่พบ</h3>
+        <table class="data-table" id="orphan-files-table">
+          <caption class="visually-hidden">ตารางไฟล์ที่ไม่ได้ถูกอ้างอิงในฐานข้อมูล</caption>
+          <thead>
+            <tr>
+              <th scope="col">ชื่อไฟล์ในที่จัดเก็บ</th>
+              <th scope="col">ประเภท</th>
+              <th scope="col">ขนาด</th>
+              <th scope="col">แก้ไขล่าสุด</th>
+              <th scope="col">ดำเนินการ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="empty-row">
+              <td colspan="5">ไม่พบไฟล์แปลกปลอม</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="form-actions">
+          <button type="button" class="btn btn-danger" id="clean-orphan-btn">ลบไฟล์ที่เลือกทั้งหมด</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>ปีการศึกษา 2569 | ระบบคลังจัดเก็บเล่มโครงงานและงานวิจัยในรูปแบบ E-Book</p>
+  </footer>
+</body>
+</html>

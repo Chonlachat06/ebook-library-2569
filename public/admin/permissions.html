@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="กำหนดสิทธิ์การเข้าถึงข้อมูลข้ามแผนกสำหรับอาจารย์และผู้ดูแลบางส่วน">
+  <title>สิทธิ์ข้ามแผนก | คลัง E-Book โครงงานและงานวิจัย</title>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">ข้ามไปยังเนื้อหาหลัก</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">📚</span>
+      <div class="brand-text">
+        <h1 class="site-title">คลัง E-Book โครงงานและงานวิจัย</h1>
+      </div>
+    </div>
+    <div class="user-bar">
+      <span class="user-info" id="user-display-name">ผู้ดูแลระบบ</span>
+      <span class="user-role badge badge-admin">ผู้ดูแลระบบ</span>
+      <button type="button" class="btn btn-outline" id="logout-btn">ออกจากระบบ</button>
+    </div>
+  </header>
+
+  <nav class="main-nav" aria-label="เมนูผู้ดูแลระบบ">
+    <ul>
+      <li><a href="/admin/dashboard.html">หน้าหลัก</a></li>
+      <li><a href="/admin/departments.html">คณะ/สาขา/แผนก</a></li>
+      <li><a href="/admin/teachers.html">บัญชีอาจารย์</a></li>
+      <li><a href="/admin/permissions.html" aria-current="page">สิทธิ์ข้ามแผนก</a></li>
+      <li><a href="/admin/storage.html">ข้อมูลจัดเก็บ</a></li>
+      <li><a href="/admin/audit-logs.html">บันทึกการใช้งาน</a></li>
+      <li><a href="/admin/backup.html">สำรองข้อมูล</a></li>
+    </ul>
+  </nav>
+
+  <main id="main-content">
+    <section class="page-heading" aria-labelledby="permissions-heading">
+      <h1 id="permissions-heading">สิทธิ์การเข้าถึงข้ามแผนก</h1>
+      <p class="page-description">
+        โดยปกติอาจารย์เข้าถึงได้เฉพาะแผนกที่ได้รับมอบหมายเท่านั้น
+        หน้านี้ใช้ให้สิทธิ์พิเศษแก่อาจารย์ให้เข้าถึงแผนกอื่นเพิ่มเติมได้
+        ทุกการเปลี่ยนแปลงจะถูกบันทึกใน Audit Log
+      </p>
+    </section>
+
+    <section class="panel" aria-labelledby="grant-heading">
+      <h2 id="grant-heading">ให้สิทธิ์เข้าถึงแผนกเพิ่มเติม</h2>
+      <form id="grant-access-form" novalidate>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="grant-teacher">อาจารย์ <span class="required-mark" aria-hidden="true">*</span></label>
+            <select id="grant-teacher" name="userId" required>
+              <option value="">— เลือกอาจารย์ —</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="grant-department">แผนกที่จะให้สิทธิ์ <span class="required-mark" aria-hidden="true">*</span></label>
+            <select id="grant-department" name="departmentId" required>
+              <option value="">— เลือกแผนก —</option>
+            </select>
+          </div>
+        </div>
+
+        <fieldset>
+          <legend>ระดับสิทธิ์ <span class="required-mark" aria-hidden="true">*</span></legend>
+          <div class="radio-group" role="radiogroup" aria-describedby="grant-level-hint">
+            <div class="radio-option">
+              <input type="radio" id="grant-level-view" name="accessLevel" value="view" checked>
+              <label for="grant-level-view">ดูได้อย่างเดียว (View)</label>
+              <p class="field-hint">เห็นผลงานและนักศึกษาของแผนก แต่ตรวจ/อนุมัติไม่ได้</p>
+            </div>
+            <div class="radio-option">
+              <input type="radio" id="grant-level-review" name="accessLevel" value="review">
+              <label for="grant-level-review">ตรวจและอนุมัติได้ (Review)</label>
+              <p class="field-hint">ตรวจผลงาน อนุมัติ ส่งกลับ และสั่งแปลงได้ เทียบเท่าผู้ดูแลแผนกนั้น</p>
+            </div>
+          </div>
+          <p class="field-hint" id="grant-level-hint">สิทธิ์ View และ Review ไม่รวมการสร้างบัญชีนักศึกษาในแผนกนั้น</p>
+        </fieldset>
+
+        <div class="form-field">
+          <label for="grant-reason">เหตุผลการให้สิทธิ์ <span class="required-mark" aria-hidden="true">*</span></label>
+          <input
+            type="text"
+            id="grant-reason"
+            name="reason"
+            required
+            maxlength="300"
+            placeholder="เช่น รักษาการแทนหัวหน้าแผนกช่วงลาคลอด"
+            aria-describedby="grant-reason-error"
+          >
+          <p class="field-error" id="grant-reason-error" role="alert" hidden></p>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="grant-access-btn">ให้สิทธิ์</button>
+        </div>
+      </form>
+      <div class="form-message" id="grant-access-message" role="status" aria-live="polite" hidden></div>
+    </section>
+
+    <section class="access-list" aria-labelledby="access-list-heading">
+      <h2 id="access-list-heading">สิทธิ์ข้ามแผนกทั้งหมดที่มีอยู่</h2>
+
+      <form id="access-filter-form" class="search-form" role="search">
+        <div class="form-field">
+          <label for="access-filter-query">ค้นหา</label>
+          <input type="search" id="access-filter-query" name="q" placeholder="ชื่ออาจารย์หรือแผนก" maxlength="150">
+        </div>
+        <button type="submit" class="btn btn-primary">ค้นหา</button>
+      </form>
+
+      <table class="data-table" id="access-list-table">
+        <caption class="visually-hidden">ตารางสิทธิ์การเข้าถึงข้ามแผนกทั้งหมด</caption>
+        <thead>
+          <tr>
+            <th scope="col">อาจารย์</th>
+            <th scope="col">แผนกที่มีสิทธิ์</th>
+            <th scope="col">ระดับสิทธิ์</th>
+            <th scope="col">เหตุผล</th>
+            <th scope="col">ผู้ให้สิทธิ์</th>
+            <th scope="col">วันที่</th>
+            <th scope="col">ดำเนินการ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="empty-row">
+            <td colspan="7">ยังไม่มีสิทธิ์ข้ามแผนกใด</td>
+          </tr>
+        </tbody>
+      </table>
+      <nav class="pagination" id="access-pagination" aria-label="การแบ่งหน้าสิทธิ์ข้ามแผนก"></nav>
+    </section>
+
+    <div class="modal-overlay" id="revoke-confirm-modal" hidden>
+      <div class="modal modal-small" role="dialog" aria-modal="true" aria-labelledby="revoke-modal-title">
+        <header class="modal-header">
+          <h2 id="revoke-modal-title">ยืนยันการเพิกถอนสิทธิ์</h2>
+          <button type="button" class="modal-close" id="revoke-modal-close" aria-label="ปิดหน้าต่าง">×</button>
+        </header>
+        <div class="modal-body">
+          <p id="revoke-confirm-text">ต้องการเพิกถอนสิทธิ์นี้ใช่หรือไม่?</p>
+          <div class="form-actions">
+            <button type="button" class="btn btn-danger" id="revoke-confirm-btn">เพิกถอนสิทธิ์</button>
+            <button type="button" class="btn btn-outline" id="revoke-cancel-btn">ยกเลิก</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>ปีการศึกษา 2569 | ระบบคลังจัดเก็บเล่มโครงงานและงานวิจัยในรูปแบบ E-Book</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ตรวจสอบผลงานที่นักศึกษาส่งเข้ามา อนุมัติหรือส่งกลับพร้อมข้อเสนอแนะ">
+  <title>ตรวจผลงาน | คลัง E-Book โครงงานและงานวิจัย</title>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">ข้ามไปยังเนื้อหาหลัก</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">📚</span>
+      <div class="brand-text">
+        <h1 class="site-title">คลัง E-Book โครงงานและงานวิจัย</h1>
+      </div>
+    </div>
+    <div class="user-bar">
+      <span class="user-info" id="user-display-name">อาจารย์</span>
+      <span class="user-role badge badge-teacher">อาจารย์</span>
+      <button type="button" class="btn btn-outline" id="logout-btn">ออกจากระบบ</button>
+    </div>
+  </header>
+
+  <nav class="main-nav" aria-label="เมนูอาจารย์">
+    <ul>
+      <li><a href="/teacher/dashboard.html">หน้าหลัก</a></li>
+      <li><a href="/teacher/students.html">จัดการนักศึกษา</a></li>
+      <li><a href="/teacher/review.html" aria-current="page">ตรวจผลงาน</a></li>
+      <li><a href="/teacher/conversions.html">การแปลง E-Book</a></li>
+      <li><a href="/teacher/group-library.html">คลังของกลุ่ม</a></li>
+    </ul>
+  </nav>
+
+  <main id="main-content">
+    <section class="page-heading" aria-labelledby="review-heading">
+      <h1 id="review-heading">ตรวจผลงาน</h1>
+      <p class="page-description">
+        ผลงานที่นักศึกษาส่งเข้ามาในแผนกที่คุณดูแล เรียงจากส่งใหม่ล่าสุด
+      </p>
+    </section>
+
+    <section class="review-filters" aria-labelledby="review-filters-heading">
+      <h2 id="review-filters-heading" class="visually-hidden">ตัวกรองรายการตรวจ</h2>
+      <form id="review-filter-form" class="search-form" role="search">
+        <div class="form-field">
+          <label for="review-status-filter">สถานะ</label>
+          <select id="review-status-filter" name="status">
+            <option value="submitted">รอตรวจ (ส่งแล้ว)</option>
+            <option value="returned">ส่งกลับแก้ไข</option>
+            <option value="approved">อนุมัติแล้ว</option>
+            <option value="converting">กำลังแปลง</option>
+            <option value="published">เผยแพร่แล้ว</option>
+            <option value="convert_failed">แปลงไม่สำเร็จ</option>
+            <option value="">ทุกสถานะ</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="review-department-filter">แผนก</label>
+          <select id="review-department-filter" name="departmentId">
+            <option value="">ทุกแผนกที่ดูแล</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="review-query">ค้นหา</label>
+          <input type="search" id="review-query" name="q" placeholder="ชื่อโครงงานหรือผู้จัดทำ" maxlength="200">
+        </div>
+        <button type="submit" class="btn btn-primary">แสดงผล</button>
+      </form>
+    </section>
+
+    <section class="review-queue" aria-labelledby="queue-heading">
+      <h2 id="queue-heading" class="visually-hidden">คิวผลงานรอตรวจ</h2>
+      <table class="data-table" id="review-queue-table">
+        <caption class="visually-hidden">ตารางผลงานที่รอการตรวจสอบ</caption>
+        <thead>
+          <tr>
+            <th scope="col">ชื่อโครงงาน</th>
+            <th scope="col">ผู้จัดทำ</th>
+            <th scope="col">แผนก</th>
+            <th scope="col">วันที่ส่ง</th>
+            <th scope="col">รอบที่</th>
+            <th scope="col">สถานะ</th>
+            <th scope="col">ดำเนินการ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="empty-row">
+            <td colspan="7">ไม่มีผลงานตามเงื่อนไขที่เลือก</td>
+          </tr>
+        </tbody>
+      </table>
+      <nav class="pagination" id="review-pagination" aria-label="การแบ่งหน้าคิวตรวจ"></nav>
+    </section>
+
+    <!-- หน้าต่างตรวจผลงานรายเล่ม (จะเชื่อมการทำงานใน Phase 3) -->
+    <div class="modal-overlay modal-wide" id="review-modal" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="review-modal-title">
+        <header class="modal-header">
+          <h2 id="review-modal-title">ตรวจผลงาน</h2>
+          <button type="button" class="modal-close" id="review-modal-close" aria-label="ปิดหน้าต่าง">×</button>
+        </header>
+
+        <div class="modal-body review-modal-body">
+          <section class="review-work-info" aria-labelledby="review-work-info-heading">
+            <h3 id="review-work-info-heading" class="visually-hidden">ข้อมูลผลงาน</h3>
+            <h4 class="review-work-title" id="review-work-title"></h4>
+            <dl class="detail-list">
+              <div><dt>ผู้จัดทำ</dt><dd id="review-work-authors"></dd></div>
+              <div><dt>แผนก</dt><dd id="review-work-department"></dd></div>
+              <div><dt>ปีการศึกษา</dt><dd id="review-work-year"></dd></div>
+              <div><dt>ประเภท</dt><dd id="review-work-type"></dd></div>
+              <div><dt>รอบการส่ง</dt><dd id="review-work-round"></dd></div>
+              <div><dt>ไฟล์ PDF รอบล่าสุด</dt><dd id="review-work-file"></dd></div>
+            </dl>
+            <div class="file-check-report" id="file-check-report" hidden>
+              <h4>ผลตรวจไฟล์โดยระบบ</h4>
+              <ul id="file-check-results">
+                <li>ชนิดไฟล์: PDF จริง</li>
+                <li>จำนวนหน้า: —</li>
+                <li>มีชั้นข้อความ (Text layer): —</li>
+              </ul>
+            </div>
+            <div class="pdf-preview">
+              <h4>ตัวอย่างไฟล์ PDF</h4>
+              <iframe id="pdf-preview-frame" title="ตัวอย่างไฟล์ PDF ของผลงาน" src="about:blank"></iframe>
+              <a href="#" class="btn btn-outline" id="open-pdf-new-tab" target="_blank" rel="noopener">เปิด PDF ในแท็บใหม่</a>
+            </div>
+          </section>
+
+          <section class="review-action-panel" aria-labelledby="review-action-heading">
+            <h3 id="review-action-heading">คำตัดสินของอาจารย์</h3>
+
+            <form id="review-decision-form" novalidate>
+              <fieldset>
+                <legend>ความคิดเห็น / ข้อเสนอแนะถึงนักศึกษา</legend>
+                <div class="form-field">
+                  <label for="review-comment">รายละเอียดความคิดเห็น</label>
+                  <textarea
+                    id="review-comment"
+                    name="comment"
+                    rows="4"
+                    maxlength="1000"
+                    placeholder="เช่น หน้าปกต้องแก้ไขชื่ออาจารย์ที่ปรึกษา เอกสารอ้างอิงรอบที่ 3 ยังไม่ถูกต้อง"
+                    aria-describedby="review-comment-hint"
+                  ></textarea>
+                  <p class="field-hint" id="review-comment-hint">
+                    จำเป็นเมื่อส่งกลับแก้ไข เพื่อให้นักศึกษาทราบสาเหตุ (ไม่บังคับเมื่ออนุมัติ)
+                  </p>
+                </div>
+              </fieldset>
+
+              <div class="review-buttons">
+                <button type="submit" class="btn btn-danger" id="return-work-btn" data-decision="return">ส่งกลับให้แก้ไข</button>
+                <button type="submit" class="btn btn-success" id="approve-work-btn" data-decision="approve">อนุมัติผลงาน</button>
+              </div>
+              <div class="form-message" id="review-decision-message" role="status" aria-live="polite" hidden></div>
+            </form>
+
+            <div class="review-history">
+              <h4>ประวัติการตรวจก่อนหน้า</h4>
+              <ul class="review-list" id="review-history-list">
+                <li class="empty-state">ยังไม่มีประวัติการตรวจ</li>
+              </ul>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>ปีการศึกษา 2569 | ระบบคลังจัดเก็บเล่มโครงงานและงานวิจัยในรูปแบบ E-Book</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ส่งไฟล์ PDF โครงงานหรืองานวิจัยเข้าสู่ระบบคลัง E-Book เพื่อรอการตรวจสอบจากอาจารย์">
+  <title>ส่งผลงาน | คลัง E-Book โครงงานและงานวิจัย</title>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">ข้ามไปยังเนื้อหาหลัก</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">📚</span>
+      <div class="brand-text">
+        <h1 class="site-title">คลัง E-Book โครงงานและงานวิจัย</h1>
+      </div>
+    </div>
+    <div class="user-bar">
+      <span class="user-info" id="user-display-name">นักศึกษา</span>
+      <span class="user-role badge badge-student">นักศึกษา</span>
+      <button type="button" class="btn btn-outline" id="logout-btn">ออกจากระบบ</button>
+    </div>
+  </header>
+
+  <nav class="main-nav" aria-label="เมนูนักศึกษา">
+    <ul>
+      <li><a href="/student/dashboard.html">หน้าหลัก</a></li>
+      <li><a href="/student/submit.html" aria-current="page">ส่งผลงาน (PDF)</a></li>
+      <li><a href="/student/my-works.html">ผลงานของฉัน</a></li>
+      <li><a href="/student/search.html">ค้นหาคลัง E-Book</a></li>
+    </ul>
+  </nav>
+
+  <main id="main-content">
+    <section class="page-heading" aria-labelledby="submit-heading">
+      <h1 id="submit-heading">ส่งผลงานเข้าระบบ</h1>
+      <p class="page-description">
+        กรอกข้อมูลผลงานและแนบไฟล์ PDF เพื่อส่งให้อาจารย์ที่ปรึกษาตรวจสอบ
+      </p>
+    </section>
+
+    <form id="submit-form" class="panel form-panel" action="/api/books" method="post" enctype="multipart/form-data" novalidate>
+      <fieldset>
+        <legend>ข้อมูลผลงาน</legend>
+
+        <div class="form-field">
+          <label for="work-title">ชื่อโครงงาน / งานวิจัย <span class="required-mark" aria-hidden="true">*</span></label>
+          <input
+            type="text"
+            id="work-title"
+            name="title"
+            required
+            minlength="5"
+            maxlength="300"
+            placeholder="ชื่อเต็มของโครงงานตามหน้าปกเล่ม"
+            aria-describedby="work-title-hint work-title-error"
+          >
+          <p class="field-hint" id="work-title-hint">ควรตรงกับชื่อบนหน้าปกเล่มโครงงาน</p>
+          <p class="field-error" id="work-title-error" role="alert" hidden></p>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="work-type">ประเภทเอกสาร</label>
+            <select id="work-type" name="docType" required>
+              <option value="project">โครงงาน</option>
+              <option value="research">งานวิจัย</option>
+              <option value="internship">รายงานสหกิจ/ฝึกงาน</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="academic-year">ปีการศึกษา <span class="required-mark" aria-hidden="true">*</span></label>
+            <select id="academic-year" name="academicYear" required>
+              <option value="2569">2569</option>
+              <option value="2568">2568</option>
+              <option value="2567">2567</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="work-abstract">บทคัดย่อ</label>
+          <textarea
+            id="work-abstract"
+            name="abstract"
+            rows="5"
+            maxlength="2000"
+            placeholder="สรุปสั้น ๆ ของผลงาน เพื่อให้ผู้อ่านในคลังเข้าใจเนื้อหา (ไม่บังคับ แต่แนะนำ)"
+            aria-describedby="work-abstract-counter"
+          ></textarea>
+          <p class="field-hint"><span id="work-abstract-counter">0</span>/2000 ตัวอักษร</p>
+        </div>
+
+        <div class="form-field">
+          <label for="work-keywords">คำสำคัญ (Keywords)</label>
+          <input
+            type="text"
+            id="work-keywords"
+            name="keywords"
+            maxlength="300"
+            placeholder="คั่นด้วยเครื่องหมายจุลภาค เช่น IoT, ความปลอดภัย, ฐานข้อมูล"
+            aria-describedby="work-keywords-hint"
+          >
+          <p class="field-hint" id="work-keywords-hint">ใช้สำหรับการค้นหาในคลัง E-Book</p>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>ผู้จัดทำ (สมาชิกในกลุ่ม)</legend>
+
+        <div class="form-field">
+          <label for="member-1">รหัสนักศึกษาและชื่อผู้จัดทำคนที่ 1 <span class="required-mark" aria-hidden="true">*</span></label>
+          <input type="text" id="member-1" name="members" required placeholder="เช่น 66010001 นายสมชาย ใจดี">
+          <p class="field-error" id="member-1-error" role="alert" hidden></p>
+        </div>
+
+        <!-- ช่องสมาชิกเพิ่มเติมจะถูกเพิ่มโดย JavaScript (Phase 3) -->
+        <div id="additional-members"></div>
+
+        <button type="button" class="btn btn-outline" id="add-member-btn">+ เพิ่มสมาชิก</button>
+        <p class="field-hint">รหัสนักศึกษาของสมาชิกทุกคนต้องมีบัญชีในระบบและอยู่แผนกเดียวกัน</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>ไฟล์เอกสาร (PDF)</legend>
+
+        <div class="form-field">
+          <label for="pdf-file">ไฟล์ PDF ของเล่มโครงงาน <span class="required-mark" aria-hidden="true">*</span></label>
+          <input
+            type="file"
+            id="pdf-file"
+            name="pdfFile"
+            accept="application/pdf,.pdf"
+            required
+            aria-describedby="pdf-file-hint pdf-file-error"
+          >
+          <ul class="field-hint" id="pdf-file-hint">
+            <li>รับเฉพาะไฟล์ PDF เท่านั้น (ระบบตรวจชนิดไฟล์จริง)</li>
+            <li>ขนาดไม่เกิน 100 MB</li>
+            <li>ต้องมีอย่างน้อย 2 หน้า และแนะนำให้เป็น PDF ที่มีข้อความ (ไม่ใช่ภาพสแกนที่ไม่มีข้อความ)</li>
+          </ul>
+          <p class="field-error" id="pdf-file-error" role="alert" hidden></p>
+        </div>
+
+        <div class="file-info-box" id="file-info" hidden>
+          <p><strong>ชื่อไฟล์:</strong> <span id="file-info-name"></span></p>
+          <p><strong>ขนาด:</strong> <span id="file-info-size"></span></p>
+          <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="upload-progress">
+            <div class="progress-fill" id="upload-progress-fill"></div>
+          </div>
+          <p class="progress-text" id="upload-progress-text">กำลังอัปโหลด... 0%</p>
+        </div>
+      </fieldset>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" id="submit-btn">ส่งผลงานให้อาจารย์ตรวจ</button>
+        <button type="reset" class="btn btn-outline" id="reset-btn">ล้างฟอร์ม</button>
+      </div>
+    </form>
+
+    <div class="form-message" id="submit-message" role="status" aria-live="polite" hidden></div>
+
+    <section class="help-panel" aria-labelledby="submit-help-heading">
+      <h2 id="submit-help-heading">สิ่งที่ควรรู้ก่อนส่งผลงาน</h2>
+      <ul>
+        <li>เมื่อส่งแล้ว สถานะจะเป็น <span class="badge badge-submitted">ส่งแล้ว</span> และรออาจารย์ที่ปรึกษาตรวจสอบ</li>
+        <li>หากถูกส่งกลับ (<span class="badge badge-returned">ส่งกลับแก้ไข</span>) ให้แก้ไขแล้วส่งไฟล์ใหม่จากหน้า "ผลงานของฉัน"</li>
+        <li>เมื่ออนุมัติและแปลงเป็น E-Book เรียบร้อย ผลงานจะเปลี่ยนเป็น <span class="badge badge-published">เผยแพร่แล้ว</span> และปรากฏในคลังของแผนก</li>
+        <li>ไฟล์ PDF ต้นฉบับของคุณจะถูกเก็บรักษาไว้ในระบบตลอด เพื่อใช้ในการแปลงใหม่หากจำเป็น</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>ปีการศึกษา 2569 | ระบบคลังจัดเก็บเล่มโครงงานและงานวิจัยในรูปแบบ E-Book</p>
+  </footer>
+</body>
+</html>

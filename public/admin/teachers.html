@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="สร้างบัญชีอาจารย์ มอบหมายแผนกที่ดูแล และจัดการบัญชีผู้ใช้ฝ่ายอาจารย์">
+  <title>บัญชีอาจารย์ | คลัง E-Book โครงงานและงานวิจัย</title>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">ข้ามไปยังเนื้อหาหลัก</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">📚</span>
+      <div class="brand-text">
+        <h1 class="site-title">คลัง E-Book โครงงานและงานวิจัย</h1>
+      </div>
+    </div>
+    <div class="user-bar">
+      <span class="user-info" id="user-display-name">ผู้ดูแลระบบ</span>
+      <span class="user-role badge badge-admin">ผู้ดูแลระบบ</span>
+      <button type="button" class="btn btn-outline" id="logout-btn">ออกจากระบบ</button>
+    </div>
+  </header>
+
+  <nav class="main-nav" aria-label="เมนูผู้ดูแลระบบ">
+    <ul>
+      <li><a href="/admin/dashboard.html">หน้าหลัก</a></li>
+      <li><a href="/admin/departments.html">คณะ/สาขา/แผนก</a></li>
+      <li><a href="/admin/teachers.html" aria-current="page">บัญชีอาจารย์</a></li>
+      <li><a href="/admin/permissions.html">สิทธิ์ข้ามแผนก</a></li>
+      <li><a href="/admin/storage.html">ข้อมูลจัดเก็บ</a></li>
+      <li><a href="/admin/audit-logs.html">บันทึกการใช้งาน</a></li>
+      <li><a href="/admin/backup.html">สำรองข้อมูล</a></li>
+    </ul>
+  </nav>
+
+  <main id="main-content">
+    <section class="page-heading" aria-labelledby="teachers-heading">
+      <h1 id="teachers-heading">บัญชีอาจารย์</h1>
+      <p class="page-description">
+        สร้างบัญชีอาจารย์และมอบหมายแผนกที่รับผิดชอบ อาจารย์หนึ่งท่านดูแลหลายแผนกได้
+        และแผนกหนึ่งมีอาจารย์ผู้ดูแลหลายท่านได้
+      </p>
+    </section>
+
+    <section class="panel" aria-labelledby="create-teacher-heading">
+      <h2 id="create-teacher-heading">สร้างบัญชีอาจารย์</h2>
+      <form id="create-teacher-form" novalidate>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="teacher-username">รหัสผู้ใช้ (Username) <span class="required-mark" aria-hidden="true">*</span></label>
+            <input
+              type="text"
+              id="teacher-username"
+              name="username"
+              required
+              minlength="3"
+              maxlength="50"
+              placeholder="เช่น aj.somchai"
+              aria-describedby="teacher-username-hint teacher-username-error"
+            >
+            <p class="field-hint" id="teacher-username-hint">ภาษาอังกฤษ ตัวเลข จุด และขีดล่างเท่านั้น</p>
+            <p class="field-error" id="teacher-username-error" role="alert" hidden></p>
+          </div>
+
+          <div class="form-field">
+            <label for="teacher-fullname">ชื่อ-นามสกุลพร้อมคำนำหน้า <span class="required-mark" aria-hidden="true">*</span></label>
+            <input
+              type="text"
+              id="teacher-fullname"
+              name="fullname"
+              required
+              minlength="3"
+              maxlength="150"
+              placeholder="เช่น ผศ.สมชาย วิชาการดี"
+              aria-describedby="teacher-fullname-error"
+            >
+            <p class="field-error" id="teacher-fullname-error" role="alert" hidden></p>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="teacher-email">อีเมล <span class="required-mark" aria-hidden="true">*</span></label>
+            <input
+              type="email"
+              id="teacher-email"
+              name="email"
+              required
+              maxlength="100"
+              placeholder="teacher@example.ac.th"
+              aria-describedby="teacher-email-error"
+            >
+            <p class="field-error" id="teacher-email-error" role="alert" hidden></p>
+          </div>
+
+          <div class="form-field">
+            <label for="teacher-temp-password">รหัสผ่านชั่วคราว <span class="required-mark" aria-hidden="true">*</span></label>
+            <div class="input-with-action">
+              <input
+                type="text"
+                id="teacher-temp-password"
+                name="tempPassword"
+                required
+                minlength="8"
+                maxlength="100"
+                autocomplete="off"
+              >
+              <button type="button" class="btn btn-outline" id="generate-teacher-password-btn">สุ่มรหัสผ่าน</button>
+            </div>
+            <p class="field-hint">อาจารย์ต้องเปลี่ยนรหัสผ่านเมื่อเข้าสู่ระบบครั้งแรก</p>
+          </div>
+        </div>
+
+        <fieldset>
+          <legend>มอบหมายแผนกที่ดูแล <span class="required-mark" aria-hidden="true">*</span></legend>
+          <div class="checkbox-group" id="teacher-departments-group" role="group" aria-describedby="teacher-depts-hint teacher-depts-error">
+            <!-- รายการแผนกจะถูกสร้างโดย JavaScript (Phase 3) -->
+          </div>
+          <p class="field-hint" id="teacher-depts-hint">เลือกได้มากกว่าหนึ่งแผนก</p>
+          <p class="field-error" id="teacher-depts-error" role="alert" hidden></p>
+        </fieldset>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="create-teacher-btn">สร้างบัญชีอาจารย์</button>
+        </div>
+      </form>
+      <div class="form-message" id="create-teacher-message" role="status" aria-live="polite" hidden></div>
+    </section>
+
+    <section class="teachers-list" aria-labelledby="teachers-list-heading">
+      <h2 id="teachers-list-heading">รายชื่ออาจารย์</h2>
+
+      <form id="teacher-filter-form" class="search-form" role="search">
+        <div class="form-field">
+          <label for="teacher-filter-query">ค้นหา</label>
+          <input type="search" id="teacher-filter-query" name="q" placeholder="รหัสผู้ใช้หรือชื่อ-นามสกุล" maxlength="150">
+        </div>
+        <div class="form-field">
+          <label for="teacher-filter-department">แผนกที่ดูแล</label>
+          <select id="teacher-filter-department" name="departmentId">
+            <option value="">ทุกแผนก</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">ค้นหา</button>
+      </form>
+
+      <table class="data-table" id="teachers-table">
+        <caption class="visually-hidden">ตารางรายชื่ออาจารย์ทั้งหมด</caption>
+        <thead>
+          <tr>
+            <th scope="col">รหัสผู้ใช้</th>
+            <th scope="col">ชื่อ-นามสกุล</th>
+            <th scope="col">อีเมล</th>
+            <th scope="col">แผนกที่ดูแล</th>
+            <th scope="col">สถานะบัญชี</th>
+            <th scope="col">ดำเนินการ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="empty-row">
+            <td colspan="6">รอโหลดข้อมูล</td>
+          </tr>
+        </tbody>
+      </table>
+      <nav class="pagination" id="teachers-pagination" aria-label="การแบ่งหน้ารายชื่ออาจารย์"></nav>
+    </section>
+
+    <!-- แก้ไขการมอบหมายของอาจารย์รายท่าน (จะเชื่อมการทำงานใน Phase 3) -->
+    <div class="modal-overlay" id="teacher-modal" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="teacher-modal-title">
+        <header class="modal-header">
+          <h2 id="teacher-modal-title">จัดการบัญชีอาจารย์</h2>
+          <button type="button" class="modal-close" id="teacher-modal-close" aria-label="ปิดหน้าต่าง">×</button>
+        </header>
+        <div class="modal-body">
+          <p class="modal-teacher-name" id="modal-teacher-name"></p>
+
+          <form id="assign-departments-form">
+            <fieldset>
+              <legend>แผนกที่ดูแล</legend>
+              <div class="checkbox-group" id="teacher-modal-departments"></div>
+            </fieldset>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">บันทึกการมอบหมาย</button>
+            </div>
+          </form>
+
+          <div class="form-actions modal-actions-row">
+            <button type="button" class="btn btn-outline" id="reset-teacher-password-btn">รีเซ็ตรหัสผ่าน</button>
+            <button type="button" class="btn btn-outline" id="toggle-teacher-account-btn">ปิด/เปิดใช้งานบัญชี</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>ปีการศึกษา 2569 | ระบบคลังจัดเก็บเล่มโครงงานและงานวิจัยในรูปแบบ E-Book</p>
+  </footer>
+</body>
+</html>

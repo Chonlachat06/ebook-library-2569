@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="สร้างบัญชีนักศึกษา ค้นหา และจัดการรายชื่อนักศึกษาในกลุ่มที่อาจารย์ดูแล">
+  <title>จัดการนักศึกษา | คลัง E-Book โครงงานและงานวิจัย</title>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">ข้ามไปยังเนื้อหาหลัก</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">📚</span>
+      <div class="brand-text">
+        <h1 class="site-title">คลัง E-Book โครงงานและงานวิจัย</h1>
+      </div>
+    </div>
+    <div class="user-bar">
+      <span class="user-info" id="user-display-name">อาจารย์</span>
+      <span class="user-role badge badge-teacher">อาจารย์</span>
+      <button type="button" class="btn btn-outline" id="logout-btn">ออกจากระบบ</button>
+    </div>
+  </header>
+
+  <nav class="main-nav" aria-label="เมนูอาจารย์">
+    <ul>
+      <li><a href="/teacher/dashboard.html">หน้าหลัก</a></li>
+      <li><a href="/teacher/students.html" aria-current="page">จัดการนักศึกษา</a></li>
+      <li><a href="/teacher/review.html">ตรวจผลงาน</a></li>
+      <li><a href="/teacher/conversions.html">การแปลง E-Book</a></li>
+      <li><a href="/teacher/group-library.html">คลังของกลุ่ม</a></li>
+    </ul>
+  </nav>
+
+  <main id="main-content">
+    <section class="page-heading" aria-labelledby="students-heading">
+      <h1 id="students-heading">จัดการนักศึกษา</h1>
+      <p class="page-description">
+        สร้างบัญชีนักศึกษาใหม่ และจัดการรายชื่อในแผนกที่คุณได้รับมอบหมายดูแล
+      </p>
+    </section>
+
+    <section class="panel" aria-labelledby="create-student-heading">
+      <h2 id="create-student-heading">สร้างบัญชีนักศึกษาใหม่</h2>
+      <form id="create-student-form" novalidate>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="student-id">รหัสนักศึกษา <span class="required-mark" aria-hidden="true">*</span></label>
+            <input
+              type="text"
+              id="student-id"
+              name="username"
+              required
+              minlength="5"
+              maxlength="20"
+              pattern="[0-9]+"
+              placeholder="เช่น 66010001"
+              aria-describedby="student-id-hint student-id-error"
+            >
+            <p class="field-hint" id="student-id-hint">ตัวเลขเท่านั้น ใช้เป็น Username ในการเข้าสู่ระบบ</p>
+            <p class="field-error" id="student-id-error" role="alert" hidden></p>
+          </div>
+
+          <div class="form-field">
+            <label for="student-fullname">ชื่อ-นามสกุล <span class="required-mark" aria-hidden="true">*</span></label>
+            <input
+              type="text"
+              id="student-fullname"
+              name="fullname"
+              required
+              minlength="3"
+              maxlength="150"
+              placeholder="เช่น นายสมชาย ใจดี"
+              aria-describedby="student-fullname-error"
+            >
+            <p class="field-error" id="student-fullname-error" role="alert" hidden></p>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="student-department">แผนก / สาขา <span class="required-mark" aria-hidden="true">*</span></label>
+            <select id="student-department" name="departmentId" required>
+              <option value="">— เลือกแผนกที่คุณดูแล —</option>
+            </select>
+            <p class="field-error" id="student-department-error" role="alert" hidden></p>
+          </div>
+
+          <div class="form-field">
+            <label for="student-email">อีเมล (ไม่บังคับ)</label>
+            <input
+              type="email"
+              id="student-email"
+              name="email"
+              maxlength="100"
+              placeholder="student@example.ac.th"
+              aria-describedby="student-email-error"
+            >
+            <p class="field-error" id="student-email-error" role="alert" hidden></p>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="student-temp-password">รหัสผ่านชั่วคราว <span class="required-mark" aria-hidden="true">*</span></label>
+          <div class="input-with-action">
+            <input
+              type="text"
+              id="student-temp-password"
+              name="tempPassword"
+              required
+              minlength="8"
+              maxlength="100"
+              autocomplete="off"
+              aria-describedby="student-temp-password-hint"
+            >
+            <button type="button" class="btn btn-outline" id="generate-password-btn">สุ่มรหัสผ่าน</button>
+          </div>
+          <p class="field-hint" id="student-temp-password-hint">
+            นักศึกษาจะต้องเปลี่ยนรหัสผ่านเองเมื่อเข้าสู่ระบบครั้งแรก
+          </p>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="create-student-btn">สร้างบัญชีนักศึกษา</button>
+        </div>
+      </form>
+      <div class="form-message" id="create-student-message" role="status" aria-live="polite" hidden></div>
+    </section>
+
+    <section class="students-list" aria-labelledby="students-list-heading">
+      <h2 id="students-list-heading">รายชื่อนักศึกษา</h2>
+
+      <form id="student-filter-form" class="search-form" role="search">
+        <div class="form-field">
+          <label for="student-filter-query">ค้นหา</label>
+          <input type="search" id="student-filter-query" name="q" placeholder="รหัสนักศึกษาหรือชื่อ-นามสกุล" maxlength="150">
+        </div>
+        <div class="form-field">
+          <label for="student-filter-department">แผนก</label>
+          <select id="student-filter-department" name="departmentId">
+            <option value="">ทุกแผนกที่ดูแล</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">ค้นหา</button>
+      </form>
+
+      <table class="data-table" id="students-table">
+        <caption class="visually-hidden">ตารางรายชื่อนักศึกษาในกลุ่มที่ดูแล</caption>
+        <thead>
+          <tr>
+            <th scope="col">รหัสนักศึกษา</th>
+            <th scope="col">ชื่อ-นามสกุล</th>
+            <th scope="col">แผนก</th>
+            <th scope="col">ผลงานที่ส่ง</th>
+            <th scope="col">สถานะบัญชี</th>
+            <th scope="col">ดำเนินการ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="empty-row">
+            <td colspan="6">รอโหลดข้อมูล</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <nav class="pagination" id="students-pagination" aria-label="การแบ่งหน้ารายชื่อนักศึกษา"></nav>
+    </section>
+
+    <!-- ตัวเลือกจัดการรายคน (modal ที่เตรียมไว้ จะเชื่อมการทำงานใน Phase 3) -->
+    <div class="modal-overlay" id="student-action-modal" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="student-modal-title">
+        <header class="modal-header">
+          <h2 id="student-modal-title">จัดการบัญชีนักศึกษา</h2>
+          <button type="button" class="modal-close" id="student-modal-close" aria-label="ปิดหน้าต่าง">×</button>
+        </header>
+        <div class="modal-body">
+          <p class="modal-student-name" id="modal-student-name"></p>
+          <div class="form-actions modal-actions-column">
+            <button type="button" class="btn btn-outline" id="reset-password-btn">รีเซ็ตรหัสผ่าน</button>
+            <button type="button" class="btn btn-outline" id="toggle-account-btn">ปิด/เปิดใช้งานบัญชี</button>
+          </div>
+          <p class="field-hint">
+            การรีเซ็ตรหัสผ่านจะออกรหัสผ่านชั่วคราวใหม่ และนักศึกษาต้องเปลี่ยนรหัสผ่านเมื่อเข้าสู่ระบบครั้งถัดไป
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>ปีการศึกษา 2569 | ระบบคลังจัดเก็บเล่มโครงงานและงานวิจัยในรูปแบบ E-Book</p>
+  </footer>
+</body>
+</html>

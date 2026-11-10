@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ชั้นหนังสือคลัง E-Book โครงงานและงานวิจัยที่ได้รับการเผยแพร่แล้ว ค้นหาได้ตามปีการศึกษาและแผนก">
+  <title>คลัง E-Book | โครงงานและงานวิจัยที่เผยแพร่แล้ว</title>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">ข้ามไปยังเนื้อหาหลัก</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">📚</span>
+      <div class="brand-text">
+        <h1 class="site-title">คลัง E-Book โครงงานและงานวิจัย</h1>
+        <p class="site-subtitle">ระบบจัดเก็บเล่มโครงงานและงานวิจัยในรูปแบบหนังสืออิเล็กทรอนิกส์</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="main-nav" aria-label="เมนูหลัก">
+    <ul>
+      <li><a href="/library/" aria-current="page">คลัง E-Book</a></li>
+      <li><a href="/student/dashboard.html">พื้นที่นักศึกษา</a></li>
+      <li><a href="/teacher/dashboard.html">พื้นที่อาจารย์</a></li>
+      <li><a href="/admin/dashboard.html">พื้นที่ผู้ดูแลระบบ</a></li>
+      <li class="nav-auth"><a href="/" class="btn btn-outline">เข้าสู่ระบบ</a></li>
+    </ul>
+  </nav>
+
+  <main id="main-content">
+    <section class="page-heading" aria-labelledby="library-heading">
+      <h1 id="library-heading">ชั้นหนังสือคลัง E-Book</h1>
+      <p class="page-description">
+        ผลงานโครงงานและงานวิจัยที่ได้รับการอนุมัติและเผยแพร่แล้วเท่านั้น
+        ที่จะแสดงในคลังนี้ ปกสีกรมท่าคือผลงานที่เผยแพร่เรียบร้อย
+      </p>
+    </section>
+
+    <section class="search-filter-bar" aria-labelledby="search-heading">
+      <h2 id="search-heading" class="visually-hidden">ค้นหาและกรองผลงาน</h2>
+      <form id="library-search-form" class="search-form" action="/library/" method="get" role="search">
+        <div class="form-field">
+          <label for="search-query">คำค้นหา</label>
+          <input
+            type="search"
+            id="search-query"
+            name="q"
+            placeholder="ชื่อโครงงาน ชื่อผู้จัดทำ หรือคำสำคัญ"
+            maxlength="200"
+          >
+        </div>
+
+        <div class="form-field">
+          <label for="filter-year">ปีการศึกษา</label>
+          <select id="filter-year" name="year">
+            <option value="">ทุกปีการศึกษา</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="filter-department">แผนก / สาขา</label>
+          <select id="filter-department" name="department">
+            <option value="">ทุกแผนก</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="search-submit">ค้นหา</button>
+        <button type="button" class="btn btn-outline" id="reset-filters">ล้างตัวกรอง</button>
+      </form>
+      <p class="search-summary" id="search-summary" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="bookshelf" id="bookshelf" aria-labelledby="bookshelf-heading">
+      <h2 id="bookshelf-heading" class="visually-hidden">รายการหนังสือ</h2>
+
+      <!-- หมายเหตุ: รายการหนังสือจะถูกแสดงโดย JavaScript (Phase 3) -->
+      <!-- โครงสร้างตัวอย่างการ์ดหนังสือหนึ่งใบ (template) -->
+      <template id="book-card-template">
+        <article class="book-card">
+          <a href="" class="book-cover-link">
+            <div class="book-cover cover-published">
+              <span class="book-cover-year">ปีการศึกษา</span>
+            </div>
+          </a>
+          <div class="book-card-info">
+            <h3 class="book-title"><a href=""></a></h3>
+            <p class="book-authors"></p>
+            <p class="book-meta"></p>
+          </div>
+        </article>
+      </template>
+
+      <div class="empty-state" id="bookshelf-empty" hidden>
+        <p>ไม่พบผลงานที่ตรงกับเงื่อนไขการค้นหา</p>
+      </div>
+    </section>
+
+    <nav class="pagination" id="library-pagination" aria-label="การแบ่งหน้าคลังหนังสือ">
+      <!-- ปุ่มแบ่งหน้าจะถูกสร้างโดย JavaScript (Phase 3) -->
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <p>ปีการศึกษา 2569 | ระบบคลังจัดเก็บเล่มโครงงานและงานวิจัยในรูปแบบ E-Book</p>
+  </footer>
+</body>
+</html>

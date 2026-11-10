@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="หน้าหลักของอาจารย์ ภาพรวมกลุ่มที่ดูแล ผลงานรอตรวจ และสถานะการแปลง E-Book">
+  <title>หน้าหลักอาจารย์ | คลัง E-Book โครงงานและงานวิจัย</title>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">ข้ามไปยังเนื้อหาหลัก</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">📚</span>
+      <div class="brand-text">
+        <h1 class="site-title">คลัง E-Book โครงงานและงานวิจัย</h1>
+      </div>
+    </div>
+    <div class="user-bar">
+      <span class="user-info" id="user-display-name">อาจารย์</span>
+      <span class="user-role badge badge-teacher">อาจารย์</span>
+      <button type="button" class="btn btn-outline" id="logout-btn">ออกจากระบบ</button>
+    </div>
+  </header>
+
+  <nav class="main-nav" aria-label="เมนูอาจารย์">
+    <ul>
+      <li><a href="/teacher/dashboard.html" aria-current="page">หน้าหลัก</a></li>
+      <li><a href="/teacher/students.html">จัดการนักศึกษา</a></li>
+      <li><a href="/teacher/review.html">ตรวจผลงาน</a></li>
+      <li><a href="/teacher/conversions.html">การแปลง E-Book</a></li>
+      <li><a href="/teacher/group-library.html">คลังของกลุ่ม</a></li>
+    </ul>
+  </nav>
+
+  <main id="main-content">
+    <section class="page-heading" aria-labelledby="teacher-dashboard-heading">
+      <h1 id="teacher-dashboard-heading">หน้าหลักอาจารย์</h1>
+      <p class="page-description" id="welcome-text">ภาพรวมกลุ่มที่ดูแลและงานที่รอดำเนินการ</p>
+    </section>
+
+    <section class="stat-grid" aria-labelledby="teacher-stats-heading">
+      <h2 id="teacher-stats-heading" class="visually-hidden">สรุปงานรอดำเนินการ</h2>
+      <div class="stat-card stat-warning">
+        <span class="stat-number" id="stat-pending-review">0</span>
+        <span class="stat-label">ผลงานรอตรวจ</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number" id="stat-my-students">0</span>
+        <span class="stat-label">นักศึกษาในกลุ่มที่ดูแล</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number" id="stat-converting">0</span>
+        <span class="stat-label">กำลังแปลง E-Book</span>
+      </div>
+      <div class="stat-card stat-danger">
+        <span class="stat-number" id="stat-convert-failed">0</span>
+        <span class="stat-label">แปลงไม่สำเร็จ (ต้องสั่งใหม่)</span>
+      </div>
+    </section>
+
+    <section class="assigned-groups" aria-labelledby="groups-heading">
+      <h2 id="groups-heading">กลุ่มที่ได้รับมอบหมายดูแล</h2>
+      <table class="data-table" id="assigned-groups-table">
+        <caption class="visually-hidden">ตารางกลุ่ม/แผนกที่อาจารย์ได้รับมอบหมาย</caption>
+        <thead>
+          <tr>
+            <th scope="col">แผนก / สาขา</th>
+            <th scope="col">บทบาท</th>
+            <th scope="col">นักศึกษา</th>
+            <th scope="col">ผลงานรอตรวจ</th>
+            <th scope="col">เผยแพร่แล้ว</th>
+            <th scope="col">ดำเนินการ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="empty-row">
+            <td colspan="6">รอโหลดข้อมูล</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="pending-reviews" aria-labelledby="pending-heading">
+      <h2 id="pending-heading">ผลงานที่รอตรวจล่าสุด</h2>
+      <table class="data-table" id="pending-works-table">
+        <caption class="visually-hidden">ตารางผลงานที่ส่งเข้ามาใหม่รอการตรวจสอบ</caption>
+        <thead>
+          <tr>
+            <th scope="col">ชื่อโครงงาน</th>
+            <th scope="col">ผู้จัดทำ</th>
+            <th scope="col">แผนก</th>
+            <th scope="col">วันที่ส่ง</th>
+            <th scope="col">รอบที่</th>
+            <th scope="col">ดำเนินการ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="empty-row">
+            <td colspan="6">ไม่มีผลงานรอตรวจ</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="quick-actions" aria-labelledby="teacher-quick-heading">
+      <h2 id="teacher-quick-heading" class="visually-hidden">ทางลัด</h2>
+      <div class="action-grid">
+        <a href="/teacher/students.html" class="action-card">
+          <span class="action-icon" aria-hidden="true">👥</span>
+          <span class="action-title">สร้างบัญชีนักศึกษา</span>
+          <span class="action-desc">เพิ่มนักศึกษาใหม่เข้ากลุ่มที่ดูแล</span>
+        </a>
+        <a href="/teacher/review.html" class="action-card">
+          <span class="action-icon" aria-hidden="true">✅</span>
+          <span class="action-title">ตรวจผลงาน</span>
+          <span class="action-desc">อนุมัติหรือส่งกลับพร้อมข้อเสนอแนะ</span>
+        </a>
+        <a href="/teacher/conversions.html" class="action-card">
+          <span class="action-icon" aria-hidden="true">🔄</span>
+          <span class="action-title">สั่งแปลง E-Book</span>
+          <span class="action-desc">แปลง PDF ที่อนุมัติแล้วเป็น EPUB</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>ปีการศึกษา 2569 | ระบบคลังจัดเก็บเล่มโครงงานและงานวิจัยในรูปแบบ E-Book</p>
+  </footer>
+</body>
+</html>

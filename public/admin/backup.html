@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="สำรองและกู้คืนข้อมูลระบบคลัง E-Book ทั้งฐานข้อมูล PostgreSQL และไฟล์ PDF/EPUB">
+  <title>สำรองข้อมูล | คลัง E-Book โครงงานและงานวิจัย</title>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">ข้ามไปยังเนื้อหาหลัก</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">📚</span>
+      <div class="brand-text">
+        <h1 class="site-title">คลัง E-Book โครงงานและงานวิจัย</h1>
+      </div>
+    </div>
+    <div class="user-bar">
+      <span class="user-info" id="user-display-name">ผู้ดูแลระบบ</span>
+      <span class="user-role badge badge-admin">ผู้ดูแลระบบ</span>
+      <button type="button" class="btn btn-outline" id="logout-btn">ออกจากระบบ</button>
+    </div>
+  </header>
+
+  <nav class="main-nav" aria-label="เมนูผู้ดูแลระบบ">
+    <ul>
+      <li><a href="/admin/dashboard.html">หน้าหลัก</a></li>
+      <li><a href="/admin/departments.html">คณะ/สาขา/แผนก</a></li>
+      <li><a href="/admin/teachers.html">บัญชีอาจารย์</a></li>
+      <li><a href="/admin/permissions.html">สิทธิ์ข้ามแผนก</a></li>
+      <li><a href="/admin/storage.html">ข้อมูลจัดเก็บ</a></li>
+      <li><a href="/admin/audit-logs.html">บันทึกการใช้งาน</a></li>
+      <li><a href="/admin/backup.html" aria-current="page">สำรองข้อมูล</a></li>
+    </ul>
+  </nav>
+
+  <main id="main-content">
+    <section class="page-heading" aria-labelledby="backup-heading">
+      <h1 id="backup-heading">สำรองและกู้คืนข้อมูล</h1>
+      <p class="page-description">
+        สำรองข้อมูลครบทั้ง 2 ส่วน: ฐานข้อมูล PostgreSQL และไฟล์ PDF/EPUB ทั้งหมด
+        ข้อมูลสำรองถูกเก็บภายในเครื่องเท่านั้น แนะนำให้คัดลอกไปฮาร์ดดิสก์สำรองภายนอกด้วย
+      </p>
+    </section>
+
+    <section class="panel" aria-labelledby="backup-actions-heading">
+      <h2 id="backup-actions-heading">สำรองข้อมูล</h2>
+      <form id="backup-form" novalidate>
+        <fieldset>
+          <legend>ส่วนที่จะสำรอง</legend>
+          <div class="checkbox-group" role="group">
+            <div class="checkbox-option">
+              <input type="checkbox" id="backup-db" name="parts" value="database" checked>
+              <label for="backup-db">ฐานข้อมูล PostgreSQL (ผู้ใช้ แผนก ผลงาน ประวัติทั้งหมด)</label>
+            </div>
+            <div class="checkbox-option">
+              <input type="checkbox" id="backup-files" name="parts" value="files" checked>
+              <label for="backup-files">ไฟล์ PDF ต้นฉบับและ EPUB ทั้งหมด</label>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="form-field">
+          <label for="backup-note">หมายเหตุประกอบการสำรอง (ไม่บังคับ)</label>
+          <input type="text" id="backup-note" name="note" maxlength="200" placeholder="เช่น สำรองก่อนปิดภาคเรียน 2569/1">
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="run-backup-btn">เริ่มสำรองข้อมูล</button>
+        </div>
+      </form>
+
+      <div class="backup-progress" id="backup-progress" hidden>
+        <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="backup-progress-bar">
+          <div class="progress-fill" id="backup-progress-fill"></div>
+        </div>
+        <p class="progress-text" id="backup-progress-text">กำลังเตรียมการ...</p>
+      </div>
+
+      <div class="form-message" id="backup-message" role="status" aria-live="polite" hidden></div>
+    </section>
+
+    <section class="backup-history" aria-labelledby="backup-history-heading">
+      <h2 id="backup-history-heading">ไฟล์สำรองที่มีอยู่</h2>
+      <table class="data-table" id="backup-history-table">
+        <caption class="visually-hidden">ตารางไฟล์สำรองข้อมูลทั้งหมด</caption>
+        <thead>
+          <tr>
+            <th scope="col">ชื่อไฟล์สำรอง</th>
+            <th scope="col">วันที่สร้าง</th>
+            <th scope="col">ขนาด</th>
+            <th scope="col">ส่วนที่สำรอง</th>
+            <th scope="col">หมายเหตุ</th>
+            <th scope="col">ดำเนินการ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="empty-row">
+            <td colspan="6">ยังไม่มีไฟล์สำรอง</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="restore-section" aria-labelledby="restore-heading">
+      <h2 id="restore-heading">กู้คืนข้อมูล</h2>
+
+      <div class="notice notice-danger" role="alert">
+        <p>
+          <strong>คำเตือน:</strong> การกู้คืนข้อมูลจะเขียนทับข้อมูลปัจจุบันทั้งหมดด้วยข้อมูลจากไฟล์สำรอง
+          การกระทำนี้ไม่สามารถย้อนกลับได้ ควรสำรองข้อมูลปัจจุบันก่อนกู้คืนเสมอ
+          ทุกการกู้คืนจะถูกบันทึกใน Audit Log
+        </p>
+      </div>
+
+      <form id="restore-form" novalidate>
+        <div class="form-field">
+          <label for="restore-file">เลือกไฟล์สำรองที่จะกู้คืน <span class="required-mark" aria-hidden="true">*</span></label>
+          <select id="restore-file" name="backupFile" required>
+            <option value="">— เลือกไฟล์สำรอง —</option>
+          </select>
+        </div>
+
+        <fieldset>
+          <legend>ยืนยันการกู้คืน</legend>
+          <div class="form-field">
+            <label for="restore-confirm-text">พิมพ์คำว่า "กู้คืน" เพื่อยืนยัน <span class="required-mark" aria-hidden="true">*</span></label>
+            <input
+              type="text"
+              id="restore-confirm-text"
+              name="confirmText"
+              required
+              placeholder="กู้คืน"
+              autocomplete="off"
+            >
+          </div>
+        </fieldset>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-danger" id="run-restore-btn">กู้คืนข้อมูลจากไฟล์สำรอง</button>
+        </div>
+      </form>
+      <div class="form-message" id="restore-message" role="status" aria-live="polite" hidden></div>
+    </section>
+
+    <section class="backup-schedule" aria-labelledby="schedule-heading">
+      <h2 id="schedule-heading">คำแนะนำการสำรองข้อมูลประจำ</h2>
+      <ul>
+        <li>สำรองข้อมูลอย่างน้อยสัปดาห์ละครั้งในช่วงภาคเรียน และก่อนปิดภาคเรียนทุกครั้ง</li>
+        <li>คัดลอกไฟล์สำรองไปยังฮาร์ดดิสก์สำรองแยกต่างหาก (ควรเก็บนอกเครื่องเซิร์ฟเวอร์)</li>
+        <li>ทดสอบการกู้คืนอย่างน้อยไตรมาสละครั้ง เพื่อให้แน่ใจว่าไฟล์สำรองใช้งานได้จริง</li>
+        <li>ดูวิธีสำรองด้วยคำสั่งด้วยตนเองในคู่มือผู้ดูแลระบบ (docs/admin-guide.md)</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>ปีการศึกษา 2569 | ระบบคลังจัดเก็บเล่มโครงงานและงานวิจัยในรูปแบบ E-Book</p>
+  </footer>
+</body>
+</html>

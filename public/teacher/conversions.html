@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="สั่งแปลงผลงานที่อนุมัติแล้วเป็น E-Book (EPUB) และติดตามประวัติการแปลง">
+  <title>การแปลง E-Book | คลัง E-Book โครงงานและงานวิจัย</title>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">ข้ามไปยังเนื้อหาหลัก</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">📚</span>
+      <div class="brand-text">
+        <h1 class="site-title">คลัง E-Book โครงงานและงานวิจัย</h1>
+      </div>
+    </div>
+    <div class="user-bar">
+      <span class="user-info" id="user-display-name">อาจารย์</span>
+      <span class="user-role badge badge-teacher">อาจารย์</span>
+      <button type="button" class="btn btn-outline" id="logout-btn">ออกจากระบบ</button>
+    </div>
+  </header>
+
+  <nav class="main-nav" aria-label="เมนูอาจารย์">
+    <ul>
+      <li><a href="/teacher/dashboard.html">หน้าหลัก</a></li>
+      <li><a href="/teacher/students.html">จัดการนักศึกษา</a></li>
+      <li><a href="/teacher/review.html">ตรวจผลงาน</a></li>
+      <li><a href="/teacher/conversions.html" aria-current="page">การแปลง E-Book</a></li>
+      <li><a href="/teacher/group-library.html">คลังของกลุ่ม</a></li>
+    </ul>
+  </nav>
+
+  <main id="main-content">
+    <section class="page-heading" aria-labelledby="conversion-heading">
+      <h1 id="conversion-heading">การแปลง E-Book</h1>
+      <p class="page-description">
+        สั่งแปลงผลงานที่อนุมัติแล้ว (PDF) เป็น EPUB พร้อมการตรวจสอบคุณภาพอัตโนมัติก่อนเผยแพร่
+      </p>
+    </section>
+
+    <section class="pipeline-steps" aria-labelledby="pipeline-heading">
+      <h2 id="pipeline-heading" class="visually-hidden">ขั้นตอนการแปลงอัตโนมัติของระบบ</h2>
+      <ol class="pipeline">
+        <li class="pipeline-step">ตรวจไฟล์ PDF</li>
+        <li class="pipeline-step">เพิ่มชั้นข้อความ (OCR) หากเป็นไฟล์สแกน</li>
+        <li class="pipeline-step">แปลงเป็น EPUB 3 Fixed Layout</li>
+        <li class="pipeline-step">ตรวจสอบด้วย EPUBCheck</li>
+        <li class="pipeline-step">เผยแพร่ในคลัง</li>
+      </ol>
+    </section>
+
+    <section class="approved-works" aria-labelledby="approved-heading">
+      <h2 id="approved-heading">ผลงานที่อนุมัติแล้ว พร้อมสั่งแปลง</h2>
+      <table class="data-table" id="approved-works-table">
+        <caption class="visually-hidden">ตารางผลงานที่อนุมัติแล้วรอการสั่งแปลงเป็น E-Book</caption>
+        <thead>
+          <tr>
+            <th scope="col">ชื่อโครงงาน</th>
+            <th scope="col">ผู้จัดทำ</th>
+            <th scope="col">แผนก</th>
+            <th scope="col">วันที่อนุมัติ</th>
+            <th scope="col">สถานะปัจจุบัน</th>
+            <th scope="col">ดำเนินการ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="empty-row">
+            <td colspan="6">ไม่มีผลงานที่รอสั่งแปลง</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="conversion-history" aria-labelledby="history-heading">
+      <h2 id="history-heading">ประวัติการแปลง</h2>
+
+      <form id="conversion-filter-form" class="search-form" role="search">
+        <div class="form-field">
+          <label for="conversion-status-filter">สถานะการแปลง</label>
+          <select id="conversion-status-filter" name="status">
+            <option value="">ทุกสถานะ</option>
+            <option value="queued">อยู่ในคิว</option>
+            <option value="processing">กำลังแปลง</option>
+            <option value="ocr">กำลัง OCR</option>
+            <option value="success">สำเร็จ</option>
+            <option value="failed">ล้มเหลว</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="conversion-query">ค้นหา</label>
+          <input type="search" id="conversion-query" name="q" placeholder="ชื่อโครงงาน" maxlength="200">
+        </div>
+        <button type="submit" class="btn btn-primary">แสดงผล</button>
+      </form>
+
+      <table class="data-table" id="conversion-history-table">
+        <caption class="visually-hidden">ตารางประวัติการแปลงไฟล์เป็น E-Book</caption>
+        <thead>
+          <tr>
+            <th scope="col">งานแปลงที่</th>
+            <th scope="col">ชื่อโครงงาน</th>
+            <th scope="col">สถานะ</th>
+            <th scope="col">ขั้นตอนที่ทำ</th>
+            <th scope="col">เวลาที่เริ่ม</th>
+            <th scope="col">เวลาที่ใช้</th>
+            <th scope="col">รายละเอียด</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="empty-row">
+            <td colspan="7">ยังไม่มีประวัติการแปลง</td>
+          </tr>
+        </tbody>
+      </table>
+      <nav class="pagination" id="conversion-pagination" aria-label="การแบ่งหน้าประวัติการแปลง"></nav>
+    </section>
+
+    <!-- รายละเอียดงานแปลง + สั่งแปลงใหม่ (จะเชื่อมการทำงานใน Phase 3) -->
+    <div class="modal-overlay" id="conversion-detail-modal" hidden>
+      <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="conversion-modal-title">
+        <header class="modal-header">
+          <h2 id="conversion-modal-title">รายละเอียดงานแปลง</h2>
+          <button type="button" class="modal-close" id="conversion-modal-close" aria-label="ปิดหน้าต่าง">×</button>
+        </header>
+        <div class="modal-body">
+          <h3 class="conversion-work-title" id="conversion-work-title"></h3>
+          <dl class="detail-list">
+            <div><dt>สถานะ</dt><dd id="conversion-detail-status"></dd></div>
+            <div><dt>ผลตรวจ EPUBCheck</dt><dd id="conversion-detail-epubcheck"></dd></div>
+            <div><dt>ต้องใช้ OCR</dt><dd id="conversion-detail-ocr"></dd></div>
+            <div><dt>ข้อผิดพลาดล่าสุด</dt><dd id="conversion-detail-error"></dd></div>
+          </dl>
+          <div class="conversion-log">
+            <h4>บันทึกการทำงาน (Log)</h4>
+            <pre id="conversion-log-output" aria-label="บันทึกการทำงานของงานแปลง"></pre>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-primary" id="retry-conversion-btn">สั่งแปลงใหม่</button>
+          </div>
+          <p class="field-hint">
+            การสั่งแปลงใหม่จะไม่ลบไฟล์ PDF ต้นฉบับ ระบบจะใช้ไฟล์ล่าสุดที่อนุมัติไว้แปลงซ้ำ
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>ปีการศึกษา 2569 | ระบบคลังจัดเก็บเล่มโครงงานและงานวิจัยในรูปแบบ E-Book</p>
+  </footer>
+</body>
+</html>
