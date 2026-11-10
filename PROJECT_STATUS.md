@@ -15,16 +15,36 @@
 |---|---|---|
 | 0 | Project Initialization | 🔄 95% (ค้างติดตั้งแพ็กเกจระบบโดยผู้ใช้) |
 | 1 | HTML Development (20 หน้า) | ✅ เสร็จสมบูรณ์ — ตรวจรับผ่านแล้ว |
-| 2 | CSS Development | ✅ เสร็จสมบูรณ์ — รอตรวจรับ |
-| 3 | JavaScript Development | ⬜ ยังไม่เริ่ม |
-| 4 | PostgreSQL Database | ⬜ ยังไม่เริ่ม |
-| 5 | Backend (Node.js + Express) | ⬜ ยังไม่เริ่ม |
+| 2 | CSS Development | ✅ เสร็จสมบูรณ์ — ตรวจรับผ่านแล้ว |
+| 3 | JavaScript Development | ✅ เสร็จสมบูรณ์ — รอตรวจรับ |
+| 4 | PostgreSQL Database | ⬜ ยังไม่เริ่ม (ติดตั้งแพ็กเกจก่อน) |
+| 5 | Backend (Node.js + Express) | ⬜ ยังไม่เริ่ม (ติดตั้งแพ็กเกจก่อน) |
 | 6 | PDF → EPUB System | ⬜ ยังไม่เริ่ม |
 | 7 | E-Book Library | ⬜ ยังไม่เริ่ม |
 | 8 | Integration & Testing | ⬜ ยังไม่เริ่ม |
 | 9 | Documentation | ⬜ ยังไม่เริ่ม |
 
 ## บันทึกความคืบหน้า (ล่าสุดอยู่บนสุด)
+
+### 2026-11-10 — PHASE 3 เสร็จสมบูรณ์ (JAVASCRIPT DEVELOPMENT)
+- ✅ JavaScript ครบ 23 ไฟล์ (Vanilla JS ล้วน — IIFE + `defer`, ไม่มี framework ตามข้อกำหนด):
+  - **Shared 5 ไฟล์** `public/js/`:
+    - `demo-data.js` (~1750 บรรทัด) — Mock backend โหมดสาธิต: seed ผู้ใช้ 19 บัญชี/ผลงาน 12 เล่ม/หน่วยงาน 9/สิทธิ์ข้ามแผนก/backup 2/audit log 30+; ตอบ `{status, body}` เลียนแบบ HTTP ครบทุก endpoint ที่หน้าเว็บใช้ (≈60 route); state เก็บใน localStorage (`ebook-demo-state-v1`), session (`ebook-demo-session-v1`); จำลอง tickConversion (converting→published ~4 วิ/ขั้น)
+    - `api.js` — ชั้นขนส่ง: `fetch('/api/*')` จริงก่อน → ล้ม = fallback `DemoData.request()` อัตโนมัติ (Backend Phase 5 มาแทนที่เอง ไม่ต้องแก้หน้าเว็บ) + API.download (โหมดสาธิตสร้างไฟล์ .txt แจ้ง)
+    - `ui.js` — esc(), fmtDate/fmtDateTime/fmtBytes (ไทย), badge สถานะ/บทบาท, modal, pagination, emptyRow, formMessage
+    - `validation.js` — ตรวจฟอร์มไทยครบ (รหัสผ่าน 8+ ตัว/มีตัวเลข, รหัสนักศึกษา, อีเมล, เบอร์โทร, ชื่อไฟล์ PDF, ขนาดไฟล์ 50MB)
+    - `auth.js` — login/logout/เปลี่ยนรหัสผ่านครั้งแรก (mustChangePassword บังคับ), Auth.require(roles) ป้องกันหน้า, แสดงชื่อ/ป้ายบทบาท/ลิงก์เมนูตาม role
+  - **Page 18 ไฟล์** `public/js/pages/`: library (index/book), student (dashboard/submit/my-works/search), teacher (dashboard/students/review/conversions/group-library), admin (dashboard/departments/teachers/permissions/storage/audit-logs/backup) — login/change-password อยู่ใน auth.js
+- ✅ เพิ่ม `<script defer>` เข้า HTML ทั้ง 20 หน้า (การแก้ HTML เท่าที่จำเป็น: shared 5 ไฟล์ทุกหน้า + page script 18 หน้า, ไม่แตะโครงสร้างอื่น)
+- ✅ ฟีเจอร์ครบตามข้อกำหนด: สถานะ 6 แบบ, ปกกรมท่า=เผยแพร่/ขาว=ยังไม่สมบูรณ์, สิทธิ์ 3 บทบาท, ป้องกันข้ามแผนก (ผลงาน/นักศึกษา/คิวตรวจกรองตาม departmentIds + grants), ส่งออก CSV audit (UTF-8 BOM), backup/restore, สแกน/ลบไฟล์ orphan (เลือกเฉพาะไฟล์), ตรวจ SHA-256, ให้/เพิกถอนสิทธิ์ข้ามแผนก (View/Review + เหตุผลลง audit log)
+- ✅ modal/กล่องที่ HTML ไม่มี (resubmit, ตรวจผลงาน, ผล verify) — สร้าง element ด้วย JS ล้วน
+- ✅ **ทดสอบจริงทุกหน้าด้วย Chrome headless** (โหลดหน้าจริงผ่าน iframe + ตั้ง session + เช็ค DOM ที่ render แล้ว): **25 รอบ / 64 PASS / 0 FAIL** — `tests/phase3-smoke-results.txt`
+  - ทุกหน้า×บทบาทเจ้าของงาน (20), guard บทบาทผิด (student→admin, teacher→student = ปฏิเสธ), ไม่ล็อกอิน→redirect, แยกแผนก (teacher3 เห็นเฉพาะงาน 103), grant ข้ามแผนก (teacher1 เห็น 101)
+  - ภาพหลักฐาน: `tests/screenshots/phase3/` (9 ภาพ)
+- 🐛 บั๊กที่พบระหว่างเทสต์และแก้แล้ว: `admin-departments.js` ใช้ selector `.summary` แต่ template มีแท็ก `<summary>` (ไม่มี class) → render ต้นไม้ตาย → แก้เป็น tag selector `summary`
+- 📝 ไฟล์ทดสอบชั่วคราว (`__page-smoke.html`, `__debug-api.html`) **ลบออกแล้วก่อน commit** — เซิร์ฟเวอร์ทดสอบ (python http.server :8123) หยุดแล้ว
+- บัญชีทดสอบ (รหัส demo1234): `66010001` นักศึกษา 4 ผลงานหลายสถานะ | `66010002` ต้องเปลี่ยนรหัสผ่านครั้งแรก | `teacher1` แผนก 100+grant 101 | `teacher3` แผนก 103 | `admin`
+- ⚠️ ข้อจำกัดโหมดสาธิต: ข้อมูลเก็บใน localStorage (รีเซ็ต browser คืน seed), อัปโหลดไฟล์/แปลงจริงยังเป็นการจำลอง — จะเป็นจริงเมื่อ Phase 5-6 เชื่อ Backend
 
 ### 2026-11-10 — PHASE 2 เสร็จสมบูรณ์ (CSS DEVELOPMENT)
 - ✅ สร้าง CSS 6 ไฟล์ตามหน้าที่ (เฉพาะ CSS ล้วน — ไม่มี JS แทรกตามข้อกำหนด):

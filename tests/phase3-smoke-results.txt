@@ -1,0 +1,121 @@
+ผลทดสอบ Phase 3 — JavaScript smoke test ทุกหน้า (โหมดสาธิต)
+วันที่: 2026-11-10 15:34 | Chrome headless + โหลดหน้าจริงผ่าน iframe
+================================================================
+หน้า: /index.html (as: บุคคลทั่วไป)
+PASS | มีฟอร์มเข้าสู่ระบบ
+PASS | ยังอยู่หน้าล็อกอิน (ไม่เด้งไปไหน)
+SUMMARY: ALL PASS
+หน้า: /library/index.html (as: บุคคลทั่วไป)
+PASS | การ์ดหนังสือเผยแพร่แล้ว = 4 | ได้ 4
+PASS | สรุปผลบอก 4 เรื่อง | พบผลงานที่เผยแพร่แล้ว 4 เรื่อง (หน้า 1/1)
+PASS | ปกกรมท่า (เผยแพร่)
+SUMMARY: ALL PASS
+หน้า: /library/book.html?id=101 (as: บุคคลทั่วไป)
+PASS | โหลดชื่อเรื่องแล้ว | การพัฒนาระบบสั่งอาหารออนไลน์สำหรับร้านอาหารในวิทยาลัย
+PASS | รายชื่อผู้จัดทำ
+PASS | บทคัดย่อไม่ใช่ placeholder
+PASS | ผลงานอื่นในแผนก
+SUMMARY: ALL PASS
+หน้า: /change-password.html (as: mustchange)
+PASS | ฟอร์มเปลี่ยนรหัสโหลด
+PASS | แจ้งเตือนเข้าครั้งแรกแสดง
+SUMMARY: ALL PASS
+หน้า: /student/dashboard.html (as: student)
+PASS | ชื่อผู้ใช้ในหัว
+PASS | ผลงานทั้งหมด = 4 | 4
+PASS | รอตรวจ/รอแก้ไข = 2 | 2
+PASS | ตารางผลงานล่าสุดมีแถว
+PASS | badge สถานะแสดง
+SUMMARY: ALL PASS
+หน้า: /student/submit.html (as: student)
+PASS | ฟอร์มส่งผลงานโหลด
+PASS | ปุ่มเพิ่มสมาชิก
+PASS | ช่องไฟล์ PDF
+SUMMARY: ALL PASS
+หน้า: /student/my-works.html (as: student)
+PASS | ผลงานของฉัน = 4 เล่ม | ได้ 4
+PASS | ประวัติการส่งมีแถว
+PASS | ปุ่มส่งแก้ไขปรากฏ (งานถูกส่งกลับ)
+SUMMARY: ALL PASS
+หน้า: /student/search.html (as: student)
+PASS | ผลค้นหาแสดงผลงาน | ได้ 4
+PASS | ไม่มี placeholder ค้าง
+SUMMARY: ALL PASS
+หน้า: /teacher/dashboard.html (as: teacher1)
+PASS | รอตรวจ >= 2 | 3
+PASS | ตารางกลุ่มที่ดูแลมีแถว
+PASS | ตารางรอตรวจล่าสุดมีแถว
+PASS | แถว grant แผนก 101 แสดง (ข้ามแผนก)
+SUMMARY: ALL PASS
+หน้า: /teacher/students.html (as: teacher1)
+PASS | นักศึกษาแผนก 100 = 4 คน | ได้ 4
+PASS | dropdown แผนกเต็ม
+SUMMARY: ALL PASS
+หน้า: /teacher/review.html (as: teacher1)
+PASS | คิวตรวจมีแถว | ได้ 2
+PASS | ไม่มี placeholder ค้าง
+SUMMARY: ALL PASS
+หน้า: /teacher/conversions.html (as: teacher1)
+PASS | ตารางพร้อมสั่งแปลงมีแถว | ได้ 6
+PASS | ประวัติการแปลงมีแถว | ได้ 4
+PASS | มีปุ่มสั่งแปลงอย่างน้อย 1
+SUMMARY: ALL PASS
+หน้า: /teacher/group-library.html (as: teacher1)
+PASS | การ์ดคลังกลุ่ม >= 7 (รวม grant) | ได้ 9
+PASS | มีปกขาว (ยังไม่สมบูรณ์)
+PASS | มีปกกรมท่า (เผยแพร่)
+SUMMARY: ALL PASS
+หน้า: /admin/dashboard.html (as: admin)
+PASS | ผลงานทั้งหมด = 12 | 12
+PASS | ตารางสรุปรายแผนก 4 แถว
+PASS | สถานะระบบแสดงแล้ว | โหมดสาธิต — ยังไม่เชื่อม PostgreSQL (จะเชื่อมใน Phase 5)
+SUMMARY: ALL PASS
+หน้า: /admin/departments.html (as: admin)
+PASS | แผนผังต้นไม้ 9 หน่วยงาน | ได้ 9
+PASS | ตารางสรุปมีแถว
+SUMMARY: ALL PASS
+หน้า: /admin/teachers.html (as: admin)
+PASS | ตารางอาจารย์ 3 คน | ได้ 3
+PASS | checkbox แผนกเต็ม
+SUMMARY: ALL PASS
+หน้า: /admin/permissions.html (as: admin)
+PASS | สิทธิ์ข้ามแผนก seed = 1 | ได้ 1
+PASS | dropdown อาจารย์เต็ม
+PASS | dropdown แผนกเต็ม
+SUMMARY: ALL PASS
+หน้า: /admin/storage.html (as: admin)
+PASS | ขนาดรวมแสดงแล้ว | 51.5 MB
+PASS | สรุปรายแผนก 4 แถว
+PASS | ไฟล์ใหญ่สุดมีแถว
+SUMMARY: ALL PASS
+หน้า: /admin/audit-logs.html (as: admin)
+PASS | บันทึกแสดง >= 1 แถว | ได้ 10
+PASS | dropdown ผู้ใช้เต็ม
+PASS | badge บทบาทแสดง
+SUMMARY: ALL PASS
+หน้า: /admin/backup.html (as: admin)
+PASS | ประวัติสำรอง seed = 2 | ได้ 2
+PASS | dropdown กู้คืนมีไฟล์สำรอง
+SUMMARY: ALL PASS
+หน้า: /admin/dashboard.html (as: student)
+PASS | นักศึกษาโดนปฏิเสธหน้าแอดมิน
+PASS | ตารางแอดมินไม่ถูกโหลด
+SUMMARY: ALL PASS
+หน้า: /student/my-works.html (as: teacher1)
+PASS | อาจารย์โดนปฏิเสธหน้านักศึกษา
+SUMMARY: ALL PASS
+หน้า: /student/dashboard.html (as: guest)
+PASS | ไม่ล็อกอินโดน redirect ไปหน้าล็อกอิน
+SUMMARY: ALL PASS
+หน้า: /student/dashboard.html (as: guest)
+PASS | ไม่ล็อกอินโดน redirect ไปหน้าล็อกอิน
+SUMMARY: ALL PASS
+หน้า: /teacher/review.html (as: teacher3)
+PASS | คิวตรวจเฉพาะแผนก 103 = 1 (งาน 110) | ได้ 1
+PASS | ไม่เห็นงานแผนกอื่น
+SUMMARY: ALL PASS
+หน้า: /teacher/students.html (as: teacher3)
+PASS | นักศึกษาแผนก 103 = 1 คน (ไม่มีของแผนกอื่น) | ได้ 1
+SUMMARY: ALL PASS
+================================================================
+จำนวน FAIL รวม: 0 | จำนวน PASS รวม: 64
