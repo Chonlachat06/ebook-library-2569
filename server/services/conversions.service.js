@@ -17,8 +17,10 @@
 const { query, withTx } = require('../db');
 const { ApiError } = require('../api-error');
 const { addLog } = require('./audit.service');
-const { CONV_LABEL } = require('../config');
+const { CONV_LABEL, config } = require('../config');
 const { canSeeDept } = require('../middleware/auth');
+const path = require('path');
+const runner = require('./conversion-runner.service');
 const works = require('./works.service');
 
 function convLabel(status) {
@@ -48,7 +50,7 @@ async function conversionHistory(user, params) {
   const r = await query(
     `SELECT c.id, c.work_id AS "workId", w.title AS "workTitle",
             d.name AS "departmentName", w.department_id AS "departmentId",
-            c.status, c.steps_done AS "stepsDone", c.needed_ocr AS "neededOcr",
+            c.status, c.steps_done AS "stepsDone", c.progress, c.needed_ocr AS "neededOcr",
             c.started_at AS "startedAt", c.finished_at AS "finishedAt",
             c.duration_text AS "durationText"
      FROM conversions c
@@ -67,8 +69,8 @@ async function conversionHistory(user, params) {
 /* ---------- รายละเอียดงานแปลงหนึ่งรายการ ---------- */
 async function conversionDetail(user, conversionId) {
   const cr = await query(
-    `SELECT c.id, c.work_id AS "workId", c.status, c.needed_ocr AS "neededOcr",
-            c.started_at AS "startedAt", c.finished_at AS "finishedAt",
+    `SELECT c.id, c.work_id AS "workId", c.status, c.steps_done AS "stepsDone", c.progress,
+            c.needed_ocr AS "neededOcr", c.started_at AS "startedAt", c.finished_at AS "finishedAt",
             c.duration_text AS "durationText", c.epubcheck_errors, c.epubcheck_warnings,
             c.error_message AS "errorMessage", c.log_text
      FROM conversions c WHERE c.id = $1`, [conversionId]);
@@ -87,6 +89,8 @@ async function conversionDetail(user, conversionId) {
     workTitle: m.title,
     status: c.status,
     statusLabel: convLabel(c.status),
+    stepsDone: c.stepsDone,
+    progress: c.progress,
     neededOcr: c.neededOcr,
     startedAt: c.startedAt,
     finishedAt: c.finishedAt,
@@ -103,7 +107,9 @@ async function conversionDetail(user, conversionId) {
 
 /* ---------- สั่งแปลงผลงานเป็น E-Book ----------
    เงื่อนไขตรงโหมดสาธิต: สถานะต้องเป็น approved / convert_failed
-   และต้องเป็นแผนกที่ผู้สั่งมองเห็น (ดูแลเองหรือได้รับสิทธิ์) */
+   และต้องเป็นแผนกที่ผู้สั่งมองเห็น (ดูแลเองหรือได้รับสิทธิ์)
+   Phase 6: ตรวจ PDF จริงก่อน (จำนวนหน้า/ชั้นข้อความ) แล้วส่งงาน
+   เข้าคิวแปลงจริง (OCRmyPDF → pdf2epubEX → EPUBCheck → เผยแพร่) */
 async function startConversion(user, workId, ip) {
   const m = await works.getWorkForApi(workId);
   if (!m) throw new ApiError(404, 'ไม่พบผลงานนี้');
@@ -116,22 +122,44 @@ async function startConversion(user, workId, ip) {
   if (!m.file) {
     throw new ApiError(400, 'ผลงานนี้ไม่มีไฟล์ PDF ต้นฉบับในระบบ ไม่สามารถสั่งแปลงได้');
   }
+  if (!m.pdfStoredName) {
+    throw new ApiError(400, 'ไม่พบไฟล์ PDF ต้นฉบับในที่จัดเก็บ ไม่สามารถสั่งแปลงได้');
+  }
 
-  /* ไฟล์ PDF สแกน (ไม่มีชั้นข้อความ) ต้องผ่าน OCR ก่อน — ถ้ายังไม่รู้ผลให้สันษฐานว่าต้อง OCR */
-  const neededOcr = m.fileChecks.hasTextLayer !== true;
+  /* ตรวจไฟล์จริงด้วยเครื่องมือสำเร็จรูป (pdfinfo/pdftotext) —
+     ปฏิเสธก่อนเริ่มงานถ้าไฟล์เสีย/มี 1 หน้า (pdf2epubEX ไม่รองรับ) */
+  const inspected = await runner.inspectPdf(
+    path.join(config.storageDirs.originals, m.pdfStoredName));
+  if (inspected.pages < runner.MIN_PAGES) {
+    throw new ApiError(400, 'ไฟล์ PDF มี ' + inspected.pages +
+      ' หน้า ไม่สามารถแปลงเป็น E-Book ได้ (ต้องมีอย่างน้อย 2 หน้า)');
+  }
+
+  const neededOcr = inspected.hasTextLayer !== true;
 
   const logText = [
     '[ระบบ] เริ่มงานแปลงงาน #' + workId,
-    '[ตรวจ PDF] ' + (neededOcr
+    '[ตรวจ PDF] ' + inspected.pages + ' หน้า — ' + (neededOcr
       ? 'เป็นไฟล์สแกน ไม่มีชั้นข้อความ ต้องใช้ OCR'
-      : 'พบชั้นข้อความ — ไม่ต้องใช้ OCR')
+      : 'มีชั้นข้อความ ไม่ต้องใช้ OCR')
   ];
 
   const convId = await withTx(async (client) => {
     /* รอบปัจจุบันของผลงาน (สำหรับอ้างอิงไฟล์ที่แปลง) */
     const roundR = await client.query(
-      'SELECT id FROM work_rounds WHERE work_id = $1 ORDER BY round_no DESC LIMIT 1', [workId]);
+      `SELECT r.id, r.pdf_file_id
+         FROM work_rounds r
+        WHERE r.work_id = $1
+        ORDER BY r.round_no DESC LIMIT 1`, [workId]);
     const roundId = roundR.rows.length ? roundR.rows[0].id : null;
+    const pdfFileId = roundR.rows.length ? roundR.rows[0].pdf_file_id : null;
+
+    /* บันทึกผลตรวจจริงลงทะเบียนไฟล์ (จำนวนหน้า + ชั้นข้อความ) */
+    if (pdfFileId) {
+      await client.query(
+        'UPDATE files SET pages = $2, has_text_layer = $3 WHERE id = $1',
+        [pdfFileId, inspected.pages, inspected.hasTextLayer]);
+    }
 
     const ins = await client.query(
       `INSERT INTO conversions (work_id, round_id, requested_by, status, progress,
@@ -148,7 +176,10 @@ async function startConversion(user, workId, ip) {
     return id;
   });
 
-  return conversionDetail(user, convId);
+  const detail = await conversionDetail(user, convId);
+  /* ส่งเข้าคิวหลังเตรียมคำตอบแล้ว — งานแปลงเริ่มทำงานเบื้องหลัง */
+  runner.enqueue(convId);
+  return detail;
 }
 
 /* ---------- สั่งแปลงใหม่ (เฉพาะงานที่ล้มเหลว) ---------- */

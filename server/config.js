@@ -73,6 +73,37 @@ const config = {
   apiRateLimit: {
     windowMs: 60 * 1000,
     max: parseInt(process.env.API_RATE_LIMIT_MAX || '500', 10) || 500
+  },
+
+  /* ---------- ระบบแปลง PDF → EPUB (Phase 6) ----------
+     ใช้เฉพาะโปรแกรมสำเร็จรูป: OCRmyPDF/Tesseract, pdf2epubEX (Podman), EPUBCheck
+     - OCR_MODE = auto (ใช้ ocrmypdf ในเครื่องถ้ามี / ไม่มีใช้ Podman)
+                  native (บังคับใช้ ocrmypdf ในเครื่อง)
+                  podman (บังคับใช้ Podman)
+     - ไม่มีขั้นตอนแปลงที่เขียนเองทั้งหมด — เป็นการเรียกเครื่องมือผ่าน spawn */
+  conversion: {
+    concurrency: Math.max(1, parseInt(process.env.CONVERSION_CONCURRENCY || '1', 10) || 1),
+    toolTimeoutMs: Math.max(60000, parseInt(process.env.CONVERSION_TIMEOUT_MS || '1800000', 10) || 1800000),
+
+    pdfinfoBin: process.env.PDFINFO_BIN || 'pdfinfo',
+    pdftotextBin: process.env.PDFTOTEXT_BIN || 'pdftotext',
+    javaBin: process.env.JAVA_BIN || 'java',
+    epubcheckJar: process.env.EPUBCHECK_JAR
+      ? path.resolve(ROOT_DIR, process.env.EPUBCHECK_JAR)
+      : path.join(ROOT_DIR, 'tools', 'epubcheck', 'epubcheck.jar'),
+
+    pdf2epubImage: process.env.PDF2EPUB_IMAGE || 'docker.io/dodeeric/pdf2epubex',
+    pdf2epubEntrypoint: process.env.PDF2EPUB_ENTRYPOINT || '/usr/bin/pdf2epubEX',
+
+    ocrMode: (process.env.OCR_MODE || 'auto').toLowerCase(),
+    ocrBin: process.env.OCRMYPDF_BIN || 'ocrmypdf',
+    ocrImage: process.env.OCR_IMAGE || 'localhost/ebook-ocrmypdf-tha:latest',
+    ocrLanguages: process.env.OCR_LANGUAGES || 'tha+eng',
+
+    /* จำนวนอักขระที่ไม่ใช่ช่องว่างขั้นต่ำที่ถือว่า PDF มีชั้นข้อความ */
+    minTextChars: parseInt(process.env.PDF_MIN_TEXT_CHARS || '20', 10) || 20,
+    /* PDF 1 หน้าไม่สามารถแปลงได้ (nav.xhtml ของ pdf2epubEX อ้างหน้าที่ 2 ที่ไม่มี) */
+    minPages: 2
   }
 };
 
@@ -113,7 +144,7 @@ const ACTION_LABELS = {
   login: 'เข้าสู่ระบบ', login_failed: 'เข้าสู่ระบบไม่สำเร็จ', logout: 'ออกจากระบบ',
   password_change: 'เปลี่ยนรหัสผ่าน', password_reset: 'ตั้งรหัสผ่านใหม่',
   book_submit: 'ส่งผลงาน', book_resubmit: 'ส่งผลงานแก้ไข', book_approve: 'อนุมัติผลงาน', book_return: 'ส่งกลับผลงาน',
-  convert_start: 'เริ่มแปลง E-Book', convert_fail: 'แปลงไม่สำเร็จ',
+  convert_start: 'เริ่มแปลง E-Book', convert_success: 'แปลง E-Book สำเร็จ', convert_fail: 'แปลงไม่สำเร็จ',
   user_create: 'สร้างบัญชีผู้ใช้', user_update: 'แก้ไขบัญชีผู้ใช้',
   dept_create: 'สร้างหน่วยงาน', access_grant: 'ให้สิทธิ์ข้ามแผนก', access_revoke: 'เพิกถอนสิทธิ์',
   backup: 'สำรองข้อมูล', restore: 'กู้คืนข้อมูล',

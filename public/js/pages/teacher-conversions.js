@@ -82,7 +82,9 @@
               '<td>#' + c.id + '</td>' +
               '<td>' + UI.esc(c.workTitle) + '</td>' +
               '<td>' + UI.convBadge(c.status) + '</td>' +
-              '<td>' + (c.stepsDone || 0) + '/5 ขั้น' + (c.neededOcr ? ' (OCR)' : '') + '</td>' +
+              '<td>' + (c.status === 'processing'
+                ? ((c.progress || 0) + '% — ' + (c.stepsDone || 0) + '/5 ขั้น' + (c.neededOcr ? ' (OCR)' : ''))
+                : ((c.stepsDone || 0) + '/5 ขั้น' + (c.neededOcr ? ' (OCR)' : ''))) + '</td>' +
               '<td>' + UI.fmtDateTime(c.startedAt) + '</td>' +
               '<td>' + (c.durationText || 'กำลังดำเนินการ...') + '</td>' +
               '<td><button type="button" class="btn btn-outline btn-sm conv-detail" data-id="' + c.id + '">ดูรายละเอียด</button></td>';
@@ -118,6 +120,10 @@
       activeConversion = c;
       document.getElementById('conversion-work-title').textContent = c.workTitle;
       document.getElementById('conversion-detail-status').innerHTML = UI.convBadge(c.status);
+      var prog = document.getElementById('conversion-detail-progress');
+      prog.textContent = c.status === 'processing'
+        ? ((c.progress || 0) + '% — ' + (c.stepsDone || 0) + '/5 ขั้น (กำลังแปลง...)')
+        : ((c.progress || 0) + '% (' + (c.stepsDone || 0) + '/5 ขั้น)');
       document.getElementById('conversion-detail-epubcheck').textContent = c.epubcheck
         ? ('ผ่าน: ' + c.epubcheck.errors + ' errors, ' + c.epubcheck.warnings + ' warnings')
         : 'ยังไม่ได้ตรวจ';
@@ -146,19 +152,26 @@
       });
     });
 
-    /* ---------- รีเฟรชอัตโนมัติเมื่อมีงานกำลังแปลง (โหมดสาธิต) ---------- */
-    var hasProcessing = false;
+    /* ---------- รีเฟรชอัตโนมัติเมื่อมีงานกำลังแปลง (โหมดสาธิต) ----------
+       ทุก 3 วินาที: ถ้ามีงานกำลังแปลง → รีเฟรชตารางและโมดัลที่เปิดดูอยู่
+       และเมื่องานเพิ่งจบ (จากมี processing → ไม่มี) → รีเฟรชอีกรอบให้เห็นผลลัพธ์สุดท้าย */
+    var wasProcessing = false;
+    function refreshModalIfWatching() {
+      if (!activeConversion || activeConversion.status !== 'processing') return;
+      API.get('/api/teacher/conversions/' + activeConversion.id).then(function (r) {
+        if (r.status === 200) fillModal(r.body);
+      });
+    }
     function watch() {
       API.get('/api/teacher/conversions', { status: 'all' }).then(function (res) {
         if (res.status !== 200) return;
         var processing = res.body.some(function (c) { return c.status === 'processing'; });
-        if (processing && !hasProcessing) {
-          hasProcessing = true;
+        if (processing || wasProcessing) {
           loadApproved();
           loadHistory();
-        } else if (!processing) {
-          hasProcessing = false;
+          refreshModalIfWatching();
         }
+        wasProcessing = processing;
       });
     }
     setInterval(watch, 3000);

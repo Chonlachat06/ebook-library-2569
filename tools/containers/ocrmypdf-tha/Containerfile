@@ -1,0 +1,18 @@
+# ============================================================
+# OCRmyPDF + Tesseract ภาษาไทย (tha) และอังกฤษ (eng)
+# ------------------------------------------------------------
+# ต่อยอดจากอิมเมจ OCRmyPDF ทางการ (ไม่เขียนขั้นตอน OCR เอง)
+# ใช้เมื่อเครื่องยังไม่ได้ติดตั้ง ocrmypdf/tesseract ระดับระบบ:
+#   podman build -t localhost/ebook-ocrmypdf-tha:latest \
+#     tools/containers/ocrmypdf-tha
+# ระบบจะเรียกผ่าน Podman โดยอัตโนมัติ (ดู OCR_MODE ใน .env)
+# ============================================================
+FROM docker.io/jbarlow83/ocrmypdf:latest
+
+USER root
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      tesseract-ocr-tha \
+ && rm -rf /var/lib/apt/lists/*
+
+USER app

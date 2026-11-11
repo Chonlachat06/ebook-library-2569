@@ -3,14 +3,13 @@
 > ไฟล์นี้ใช้บันทึกสถานะโครงการเพื่อความต่อเนื่องเมื่อเริ่ม Session ใหม่
 > อัปเดตทุกครั้งเมื่อจบแต่ละ Phase
 
-## ▶️ แผน Session ถัดไป (Phase 6)
-- **นัดหมาย: พรุ่งนี้ 08:30–09:00** — เริ่ม Phase 6: ระบบแปลง PDF → EPUB จริง
+## ▶️ แผน Session ถัดไป (Phase 7)
+- **Phase 7: E-Book Library** — ต่อยอดคลังสาธารณะเต็มรูปแบบ (ข้อมูลจริงจาก Phase 5-6 พร้อมใช้ทั้งระบบแล้ว)
 - สิ่งที่ต้องเตรียม/ทราบก่อนเริ่ม:
-  1. แปลงจริงด้วยโปรแกรมสำเร็จรูปเท่านั้น (ตามข้อกำหนด): **pdf2epubEX ผ่าน Podman**, OCRmyPDF, Tesseract (tha+eng), EPUBcheck, Calibre — ห้ามเขียนสคริปต์แปลงเอง
-  2. ขั้นตอนที่ backend รอทำต่อ: ตอนนี้ `conversions.service.js` สั่งงานแล้วบันทึกสถานะ/ปูมเป็น "processing/ocr" อยู่ใน DB — Phase 6 ต้องเชื่อขั้นตอนแปลงจริงเข้ากับ steps_done/progress ที่ทดสอบไว้แล้ว
-  3. ข้อมูลทดสอบพร้อมใช้: `tests/fixtures/thai-multipage.pdf` (ไฟล์ทดสอบไทยหลายหน้า) — อัปโหลดเป็นผลงานแล้วในรอบทดสอบ #113
-  4. สภาพแวดล้อมทดสอบที่ยังรันอยู่ (เปิดค้างไว้ได้): `ebook-pg` + `ebook-server` เครือข่าย `ebook-test` — หลังเปิดเครื่องใหม่ต้อง `podman start ebook-pg ebook-server` แล้วเช็ค `curl -s http://127.0.0.1:3000/api/health`
-  5. node/npm native ยังไม่จำเป็นสำหรับพัฒนา Phase 6 (ใช้ Podman ได้ทั้งหมด) — ติดตั้งเมื่อถึงขั้นทดสอบรับ
+  1. สภาพแวดล้อมทดสอบ (เปิดค้างไว้ได้): `ebook-pg` (Postgres, publish 127.0.0.1:5432) + **เซิร์ฟเวอร์รัน native** (`npm start` — ต้องรัน native เพราะต้อง spawn podman แปลงไฟล์) + อิมเมจ OCR `localhost/ebook-ocrmypdf-tha:latest` — หลังเปิดเครื่องใหม่: `podman start ebook-pg` → `npm start` → `curl -s http://127.0.0.1:3000/api/health`
+  2. บัญชีทดสอบ (demo1234): student `66010001`, teacher `teacher1`, admin `admin` — DB ปัจจุบันคือ seed สด + ผลงานทดสอบ Phase 6 (#113-116)
+  3. Calibre ยังไม่ได้ติดตั้ง — ถ้า Phase 7 ต้องทดสอบ "เปิดอ่าน EPUB" ด้วย ebook-viewer ให้ผู้ใช้ติดตั้งก่อน: `sudo dnf install -y calibre`
+  4. ทิศทางตามที่เจ้าของโครงการอนุมัต์: เริ่มด้วยดาวน์โหลด + Calibre แล้วค่อยพิจารณาตัวอ่านในเบราว์เซอร์ (epub.js) ภายหลังเมื่อทดสอบผ่าน
 
 ## ข้อมูลโครงการ
 - ชื่อ: ระบบคลังจัดเก็บเล่มโครงงานและงานวิจัยในรูปแบบ E-Book
@@ -22,18 +21,40 @@
 
 | Phase | งาน | สถานะ |
 |---|---|---|
-| 0 | Project Initialization | 🔄 95% (ค้างติดตั้งแพ็กเกจระบบโดยผู้ใช้) |
+| 0 | Project Initialization | ✅ เสร็จสมบูรณ์ — เครื่องมือพร้อม (native node/poppler/java/chrome + Podman postgres/OCR/แปลงไฟล์) |
 | 1 | HTML Development (20 หน้า) | ✅ เสร็จสมบูรณ์ — ตรวจรับผ่านแล้ว |
 | 2 | CSS Development | ✅ เสร็จสมบูรณ์ — ตรวจรับผ่านแล้ว |
 | 3 | JavaScript Development | ✅ เสร็จสมบูรณ์ — ตรวจรับผ่านแล้ว |
 | 4 | PostgreSQL Database | ✅ เสร็จสมบูรณ์ — ตรวจรับผ่านแล้ว |
 | 5 | Backend (Node.js + Express) | ✅ เสร็จสมบูรณ์ — ทดสอบจริงผ่าน 171/171 — ตรวจรับผ่านแล้ว |
-| 6 | PDF → EPUB System | ⬜ ยังไม่เริ่ม |
+| 6 | PDF → EPUB System | ✅ เสร็จสมบูรณ์ — ทดสอบจริงผ่าน 71/71 — ตรวจรับผ่านแล้ว |
 | 7 | E-Book Library | ⬜ ยังไม่เริ่ม |
 | 8 | Integration & Testing | ⬜ ยังไม่เริ่ม |
 | 9 | Documentation | ⬜ ยังไม่เริ่ม |
 
 ## บันทึกความคืบหน้า (ล่าสุดอยู่บนสุด)
+
+### 2026-11-11 — PHASE 6 เสร็จสมบูรณ์ (ระบบแปลง PDF → EPUB จริง) — ทดสอบจริงผ่าน 71/71
+- ✅ **ทดสอบจริงผ่าน 71/71 (PASS ทั้งหมด)** — หลักฐาน: `tests/phase6-conversion-test-results.txt` (สคริปต์ `tests/phase6-conversion-test.sh`) — แปลงไฟล์จริง 4 สาย: ไทยทั่วไป (ไม่ OCR) / สแกนไม่มีชั้นข้อความ (OCR) / ตาราง+รูปภาพ / ปฏิเสธ PDF 1 หน้า
+- ✅ **ใช้โปรแกรมสำเร็จรูปเท่านั้นตลอดสาย** (ตามข้อกำหนด — ไม่มีสคริปต์แปลงที่เขียนเอง):
+  1. **ตรวจ PDF ก่อนแปลง** (native poppler-utils): `pdfinfo` จำนวนหน้า + `pdftotext` ตรวจชั้นข้อความ → PDF 1 หน้าถูกปฏิเสธ 400 "ไม่สามารถแปลงเป็น E-Book ได้ (ต้องมีอย่างน้อย 2 หน้า)" (ข้อจำกัด pdf2epubEX จาก Phase 0) โดย work ยัง approved
+  2. **OCRmyPDF** ผ่าน Podman อิมเมจ `localhost/ebook-ocrmypdf-tha:latest` (สร้างจาก Containerfile `tools/containers/ocrmypdf-tha/` — OCRmyPDF 17.14.1 + Tesseract 5.5.0 + ภาษาไทย เพราะอิมเมจทางการไม่มี tha) — ใช้เมื่อไม่มีชั้นข้อความ: `--force-ocr --language tha+eng` (จำเป็น เพราะ PDF จาก Chrome เป็น Tagged PDF แม้ไม่มีข้อความ)
+  3. **pdf2epubEX** ผ่าน Podman (`docker.io/dodeeric/pdf2epubex`): ขับเคลื่อนแบบ non-interactive ผ่าน stdin 10 บรรทัด (n/png/150/title/author/publisher/year/th/identifier/tags) — ค่าที่เป็น XML escape ก่อนส่ง; volume mount ใช้ `:Z` (SELinux); ผลลัพธ์ EPUB 3 Fixed Layout (ภาพ png 150dpi + ข้อความเป็น text layer จริง + ฟอนต์ไทย woff ฝังในไฟล์)
+  4. **EPUBCheck 5.4.0** (native Java): `--json` แล้ว parse `messages[].severity` — ผ่านเมื่อ fatal+errors=0 (บันทึก warnings ได้) — ผลจริงทุกงาน 0/0
+  5. **เผยแพร่อัตโนมัติ**: บันทึกไฟล์ `storage/epub/<workId>.epub` (original_name `<workId>.epub`, dc:identifier `ebook-library-<workId>`) + ตาราง files/conversions + `works.status = published` → ปรากฏในคลังสาธารณะทันที ดาวน์โหลดได้
+- ✅ **โค้ดใหม่หลัก 1 ไฟล์**: `server/services/conversion-runner.service.js` — คิวแปลงเบื้องหลัง (concurrency 1), `runCommand` เรียก **spawn แบบ argument array ไม่มี shell** (กัน Command Injection), อัปเดต steps_done/progress/log_text ลงตาราง conversions ตลอดสาย, temp dir ต่องาน (ล้างเสมอ แม้ล้มเหลว), markFailed บันทึก error_message ตาม constraint
+- ✅ ปรับ `server/services/conversions.service.js` — startConversion ตรวจ PDF จริง (pages/has_text_layer บันทึกลง files) + enqueue; list เพิ่ม `progress`; detail เพิ่ม `stepsDone`/`progress` (เพื่อ UI แสดงความคืบหน้า)
+- ✅ **Frontend แก้ 1 ไฟล์ + 1 หน้า**: `public/js/pages/teacher-conversions.js` — watch() รีเฟรชตาราง**ตลอดช่วงกำลังแปลง** (เดิม refresh ครั้งเดียวแล้วค้าง) + รีเฟรชรอบสุดท้ายเมื่องานจบ + โมดัลรายละเอียดที่เปิดดูอยู่อัปเดตปูมสด; ตาราง/โมดัลแสดง `progress %` ระหว่างแปลง; `public/teacher/conversions.html` เพิ่มช่อง "ความคืบหน้า" ในโมดัล
+- ✅ **ไฟล์ทดสอบสร้างด้วยเครื่องมือสำเร็จรูป** `tests/fixtures/make-phase6-fixtures.sh` (Chrome headless print-to-pdf + pdftoppm + magick rasterize): `thai-normal.pdf` (3 หน้า มี text layer), `thai-tables-images.pdf` (3 หน้า), `thai-scanned.pdf` (ภาพล้วน ไม่มี text layer → บังคับเส้นทาง OCR), `one-page.pdf` (ทดสอบปฏิเสธ)
+- ✅ ผลการแปลงจริง (ตัวอย่างจากการทดสอบ): ไทยทั่วไป 3 หน้า ~6 วิ (~93KB), สแกน 6 หน้า OCR ~11 วิ (~402KB), EPUBCheck 0 errors 0 warnings ทุกเล่ม, ข้อความไทยที่ OCR ได้ฝังในไฟล์จริง (ค้นหาได้), ฟอนต์ไทย woff ครบ, metadata ไทยถูกต้อง (dc:title/creator/language=th)
+- 🔧 **สภาพแวดล้อมเปลี่ยนจาก Phase 5**:
+  - เซิร์ฟเวอร์รัน **native** (`npm start`) แทน container `ebook-server` เดิม — เพราะต้อง spawn podman/เครื่องมือ native; ลบ container ebook-server ทิ้งแล้ว
+  - `ebook-pg` สร้างใหม่: volume `ebook-pg-data`, เครือข่าย `ebook-test`, **publish 127.0.0.1:5432:5432** — `.env` ใช้ `DB_HOST=127.0.0.1`, `OCR_MODE=podman`
+  - อิมเมจ OCR: `podman build -t localhost/ebook-ocrmypdf-tha:latest tools/containers/ocrmypdf-tha/` (สร้างครั้งเดียว)
+  - เครื่องมือ native ที่ใช้: node 22.23.1, poppler-utils (pdfinfo/pdftotext), Java (EPUBCheck), Google Chrome (fixtures) — ไม่มี ocrmypdf/tesseract/calibre native (ใช้ Podman แทน)
+- 🧪 วิธีทดสอบซ้ำ (สคริปต์แก้ข้อมูลจริง ต้องล้างก่อนทุกครั้ง): หยุดเซิร์ฟเวอร์ → ลบ `storage/epub/{113..116}.epub` + `storage/originals/{113..116}-r1.pdf` → DROP/CREATE DATABASE → `npm run migrate && npm run seed` → `npm start` (ล้าง rate limit) → `./tests/phase6-conversion-test.sh | tee tests/phase6-conversion-test-results.txt`
+- 📌 หมายเหตุพฤติกรรมตามสัญญา demo-data.js: DB enum conversion_status มีแค่ pending/processing/success/failed — ระหว่างแปลงใช้ status=processing + progress/log แทน (ไม่มีสถานะ 'ocr'/'queued' แยก); seed มีงานสาธิต #205 processing + work #106 converting ค้าง**จงใจ** (dashboard สาธิต) — จึงไม่ทำ startup-recovery งานที่ค้างตอนบูต
+- ⚠️ Calibre ยังไม่ติดตั้ง (ไว้ใช้เปิดอ่าน EPUB ใน Phase 7 — ไม่ใช่ขั้นตอนของ pipeline แปลง)
 
 ### 2026-11-10 — PHASE 5 เสร็จสมบูรณ์ (BACKEND NODE.JS + EXPRESS) — ทดสอบจริงผ่าน 171/171
 - ✅ **ทดสอบจริงผ่าน 171/171 (PASS ทั้งหมด)** — หลักฐาน: `tests/phase5-api-test-results.txt` (สคริปต์ `tests/phase5-api-test.sh`) รันบน Podman: `ebook-pg` (postgres:18-alpine) + `ebook-server` (node:22-alpine) เครือข่าย `ebook-test`

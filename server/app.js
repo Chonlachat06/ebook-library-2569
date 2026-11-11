@@ -34,6 +34,7 @@ const publicRoutes = require('./routes/public');
 const studentRoutes = require('./routes/student');
 const teacherRoutes = require('./routes/teacher');
 const adminRoutes = require('./routes/admin');
+const conversionRunner = require('./services/conversion-runner.service');
 
 const app = express();
 app.disable('x-powered-by');
@@ -168,6 +169,26 @@ async function start() {
   app.listen(config.port, () => {
     console.log('[เริ่มทำงาน] ระบบคลัง E-Book เปิดใช้ที่ http://localhost:' + config.port);
     console.log('[เริ่มทำงาน] ที่จัดเก็บไฟล์: ' + config.storageDir);
+
+    /* สถานะเครื่องมือแปลง E-Book (Phase 6) — แจ้งเตือนถ้าขาด */
+    const tools = conversionRunner.checkTools();
+    const missing = [];
+    if (!tools.pdfinfo) missing.push('pdfinfo');
+    if (!tools.pdftotext) missing.push('pdftotext');
+    if (!tools.java) missing.push('java');
+    if (!tools.epubcheckJar) missing.push('EPUBCheck (' + config.conversion.epubcheckJar + ')');
+    if (!tools.pdf2epubImage) missing.push('อิมเมจ ' + config.conversion.pdf2epubImage);
+    const ocrOk = tools.ocrNative ||
+      (tools.ocrMode !== 'native' && tools.ocrImageReady);
+    if (!ocrOk) missing.push('OCRmyPDF (native หรืออิมเมจ ' + tools.ocrImage + ')');
+    if (missing.length) {
+      console.error('[คำเตือน] เครื่องมือแปลง E-Book ยังไม่พร้อม: ' + missing.join(', ') +
+        ' — การสั่งแปลงใหม่จะล้มเหลวจนกว่าจะติดตั้งครบ');
+    } else {
+      console.log('[เริ่มทำงาน] ระบบแปลง E-Book พร้อม (OCR ' +
+        (tools.ocrNative ? 'native' : 'Podman: ' + tools.ocrImage) + ')');
+    }
+
     if (!config.isProd) {
       console.log('[คำเตือน] โหมดพัฒนา (NODE_ENV != production)');
     }
