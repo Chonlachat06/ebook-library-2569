@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>__resp8 (ทดสอบ responsive)</title>
+</head>
+<body>
+  <!-- harness ของ tests/phase8-browser-test.sh — สคริปต์จะคัดลอกเข้า
+       public/ ชั่วคราวระหว่างทดสอบ และลบออกอัตโนมัติเมื่อจบสคริปต์
+       (ไฟล์นี้จึงไม่มีอยู่ใน webroot ตอนพัก) -->
+  <p id="resp-status">รอเริ่มงาน</p>
+  <iframe id="resp-frame" width="390" height="844"></iframe>
+  <ol id="resp-results"></ol>
+  <p id="resp-summary">ยังไม่สรุปผล</p>
+  <script src="/js/__resp8.js"></script>
+</body>
+</html>

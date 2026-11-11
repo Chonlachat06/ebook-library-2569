@@ -63,18 +63,19 @@
               <option value="login_failed">พยายามเข้าสู่ระบบไม่สำเร็จ</option>
               <option value="logout">ออกจากระบบ</option>
               <option value="password_change">เปลี่ยนรหัสผ่าน</option>
+              <option value="password_reset">ตั้งรหัสผ่านใหม่</option>
             </optgroup>
             <optgroup label="ผลงาน">
               <option value="book_submit">ส่งผลงาน</option>
               <option value="book_resubmit">ส่งผลงานแก้ไข</option>
               <option value="book_approve">อนุมัติผลงาน</option>
               <option value="book_return">ส่งกลับผลงาน</option>
-              <option value="book_download">ดาวน์โหลด</option>
+              <option value="download">ดาวน์โหลด E-Book</option>
             </optgroup>
             <optgroup label="การแปลง">
-              <option value="convert_start">เริ่มแปลง</option>
-              <option value="convert_success">แปลงสำเร็จ</option>
-              <option value="convert_fail">แปลงล้มเหลว</option>
+              <option value="convert_start">เริ่มแปลง E-Book</option>
+              <option value="convert_success">แปลง E-Book สำเร็จ</option>
+              <option value="convert_fail">แปลไม่สำเร็จ</option>
             </optgroup>
             <optgroup label="การบริหาร">
               <option value="user_create">สร้างบัญชี</option>
@@ -84,6 +85,9 @@
               <option value="access_revoke">เพิกถอนสิทธิ์</option>
               <option value="backup">สำรองข้อมูล</option>
               <option value="restore">กู้คืนข้อมูล</option>
+              <option value="storage_scan">สแกนไฟล์</option>
+              <option value="storage_clean">ลบไฟล์ไม่มีเจ้าของ</option>
+              <option value="storage_verify">ตรวจความถูกต้องไฟล์</option>
             </optgroup>
           </select>
         </div>
@@ -112,6 +116,7 @@
 
     <section class="audit-log-list" aria-labelledby="audit-log-heading">
       <h2 id="audit-log-heading" class="visually-hidden">รายการบันทึก</h2>
+      <div class="table-scroll">
       <table class="data-table" id="audit-log-table">
         <caption class="visually-hidden">ตารางบันทึกการใช้งานระบบ</caption>
         <thead>
@@ -130,6 +135,7 @@
           </tr>
         </tbody>
       </table>
+      </div>
       <nav class="pagination" id="audit-pagination" aria-label="การแบ่งหน้าบันทึกการใช้งาน"></nav>
     </section>
 

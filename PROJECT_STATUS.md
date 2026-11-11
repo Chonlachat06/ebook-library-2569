@@ -3,13 +3,12 @@
 > ไฟล์นี้ใช้บันทึกสถานะโครงการเพื่อความต่อเนื่องเมื่อเริ่ม Session ใหม่
 > อัปเดตทุกครั้งเมื่อจบแต่ละ Phase
 
-## ▶️ แผน Session ถัดไป (Phase 8)
-- **Phase 8: Integration & Testing** — ทดสอบระบบรวมทั้งเส้นทาง E2E + เตรียมส่งมอบ
+## ▶️ แผน Session ถัดไป (Phase 9)
+- **Phase 9: Documentation** — เขียนเอกสารประกอบการส่งมอบโครงการ (ปวส.2)
 - สิ่งที่ต้องเตรียม/ทราบก่อนเริ่ม:
-  1. สภาพแวดล้อมทดสอบ (เปิดค้างไว้ได้): `ebook-pg` (Postgres, publish 127.0.0.1:5432) + **เซิร์ฟเวอร์รัน native** (`npm start` — ต้องรัน native เพราะต้อง spawn podman แปลงไฟล์) + อิมเมจ OCR `localhost/ebook-ocrmypdf-tha:latest` — หลังเปิดเครื่องใหม่: `podman start ebook-pg` → `npm start` → `curl -s http://127.0.0.1:3000/api/health`
-  2. บัญชีทดสอบ (demo1234): student `66010001`, teacher `teacher1`, admin `admin` — DB ปัจจุบันคือ seed สด + ผลงานทดสอบ Phase 6 (#113-116) — คลังสาธารณะ 7 เล่มมีปกจริงครบ (สกัดจาก EPUB)
-  3. Calibre ติดตั้งแล้ว (9.17) — เปิดอ่าน EPUB ได้: `DISPLAY=:0 ebook-viewer storage/epub/<id>.epub`
-  4. ทางเลือกให้พิจารณาใน Phase 8: ทดสอบ E2E ทุกบทบาทครบชุด (นักศึกษาส่ง → อาจารย์ตรวจ → แปลง → เผยแพร่ → อ่านออนไลน์), ทดสอบ rate limit/ข้อจำกัด, เตรียม backup/restore สำหรับส่งมอบ, ทดสอบมือถือ (responsive)
+  1. สภาพแวดล้อม (เปิดค้างไว้ได้): `ebook-pg` (Postgres, publish 127.0.0.1:5432) + **เซิร์ฟเวอร์รัน native** (`npm start` — ต้องรัน native เพราะต้อง spawn podman แปลงไฟล์) + อิมเมจ OCR `localhost/ebook-ocrmypdf-tha:latest` — หลังเปิดเครื่องใหม่: `podman start ebook-pg` → `npm start` → `curl -s http://127.0.0.1:3000/api/health` (ถ้าเคยรัน E2E: หยุด unit เก่าก่อนด้วย `systemctl --user stop ebook-e2e-server`)
+  2. บัญชีทดสอบ (demo1234): student `66010001`, teacher `teacher1`, admin `admin` — DB ปัจจุบันคือผลหลัง E2E Phase 8 (seed สด + ผลงานทดสอบ #113 เผยแพร่แล้ว ดาวน์โหลด 1 ครั้ง, คิวตรวจเหลือ #104/105/112) — คลังสาธารณะ 5 เล่มมีปกจริงครบ รัน browser test ซ้ำได้ทันที (ถ้าจะรัน E2E ใหม่ สคริปต์จะรีเซ็ต DB เอง)
+  3. ทางเลือกให้พิจารณาใน Phase 9: คู่มือผู้ใช้ 3 บทบาท (นักศึกษา/อาจารย์/ผู้ดูแล), คู่มือติดตั้งระบบ (Podman + เครื่องมือ native + migrate/seed + สำรองข้อมูล), README โปรเจกต์ (สถาปัตยกรรม/โครงสร้างไฟล์/เทคโนโลยี), เอกสารสรุปผลการทดสอบทุก Phase
 
 ## ข้อมูลโครงการ
 - ชื่อ: ระบบคลังจัดเก็บเล่มโครงงานและงานวิจัยในรูปแบบ E-Book
@@ -29,10 +28,25 @@
 | 5 | Backend (Node.js + Express) | ✅ เสร็จสมบูรณ์ — ทดสอบจริงผ่าน 171/171 — ตรวจรับผ่านแล้ว |
 | 6 | PDF → EPUB System | ✅ เสร็จสมบูรณ์ — ทดสอบจริงผ่าน 71/71 — ตรวจรับผ่านแล้ว |
 | 7 | E-Book Library | ✅ เสร็จสมบูรณ์ — ทดสอบจริงผ่าน 47/47 + Calibre + Chrome headless — ตรวจรับผ่านแล้ว |
-| 8 | Integration & Testing | ⬜ ยังไม่เริ่ม |
+| 8 | Integration & Testing | ✅ เสร็จสมบูรณ์ — ทดสอบจริงผ่าน E2E 83/83 + Browser 57/57 (responsive 20 หน้า) |
 | 9 | Documentation | ⬜ ยังไม่เริ่ม |
 
 ## บันทึกความคืบหน้า (ล่าสุดอยู่บนสุด)
+
+### 2026-11-11 — PHASE 8 เสร็จสมบูรณ์ (INTEGRATION & TESTING) — ทดสอบจริงผ่าน E2E 83/83 + Browser 57/57
+- ✅ **ส่วน A: ทดสอบ E2E ครบวงจรผ่าน 83/83 (PASS ทั้งหมด)** — หลักฐาน: `tests/phase8-e2e-test-results.txt` (สคริปต์ `tests/phase8-e2e-test.sh` — **รีเซ็ตสภาพแวดล้อมเองทุกครั้ง**: ล้าง DB → migrate+seed → ลบไฟล์ id≥113 ใน storage → เริ่มเซิร์ฟเวอร์ใหม่ผ่าน `systemd-run --user --unit=ebook-e2e-server`, log `/tmp/opencode/phase8-server.log`):
+  - เวิร์กโฟลว์เต็มเส้นทางด้วย API จริง: นักศึกษาส่ง #113 (PDF จริง ชื่อไฟล์ไทย) → อาจารย์ส่งกลับพร้อมเหตุผล → นักศึกษาแก้ไขรอบ 2 → อาจารย์อนุมัติ → สั่งแปลง PDF→EPUB จริง 5 ขั้น (poll รอจนจบ ไม่ใช้ sleep ตายตัว) → **EPUBCheck 0 fatal/0 error** → เผยแพร่อัตโนมัติ + สกัดปก → คลังสาธารณะ 5 เล่ม
+  - พฤติกรรมตามสเปก: อ่านออนไลน์ inline **ไม่นับยอดดาวน์โหลด** / ดาวน์โหลดจริง +1 / ค้นหา-ตัวกรองเจอเล่มใหม่ / แดชบอร์ดสถิติทุกบทบาทอัปเดต / ปูมการใช้งานบันทึกครบทุก action / งานแปลงที่ล้มเหลว retry ได้
+  - สำรองข้อมูล: ตรวจ graceful degradation — เครื่องไม่มี pg_dump → 400 + ข้อความไทยแนะนำติดตั้ง postgresql-client (การสำรอง/กู้คืนจริง pg_dump/pg_restore พิสูจน์แล้ว phase5 ผ่าน 171/171 — ถ้าจะทดสอบจริงบนเครื่องนี้: `sudo dnf install -y postgresql`)
+- ✅ **ส่วน B+C: ทดสอบเบราว์เซอร์จริง (Chrome headless) ผ่าน 57/57** — หลักฐาน: `tests/phase8-browser-test-results.txt` (สคริปต์ `tests/phase8-browser-test.sh`) + ภาพหลักฐาน 10 ไฟล์ `tests/screenshots/phase8/` (desktop 6 + mobile 390px 4):
+  - dump DOM ทุกหน้า×บทบาทเจ้าของงาน ใช้ข้อมูลจริงจาก backend (เล่ม #113 จาก E2E โผล่ครบ: คลัง/รายละเอียด/คลังกลุ่ม/แดชบอร์ด/หน้าแปลง/ผลงานของฉัน) + คุมสิทธิ์ข้ามบทบาท (นักศึกษาเปิดหน้าแอดมิน → แผง "ไม่มีสิทธิ์เข้าถึงหน้านี้" คง session ไว้)
+  - **responsive มือถือ 390px ครบ 20 หน้า ไม่มีแถบเลื่อนแนวนอนทั้งหน้า** (4 สาธารณะ + 4 นักศึกษา + 5 อาจารย์ + 7 แอดมิน) — วัด scrollWidth จริงผ่าน iframe same-origin
+  - harness login (`__bridge8` — จำเป็นเพราะ session cookie ไม่ persist ข้าม Chrome run + CSP บล็อก inline) / ตัววัด responsive (`__resp8`) เก็บถาวรที่ **`tests/harness/phase8/`** — สคริปต์คัดลอกเข้า `public/` ชั่วคราวระหว่างรันและ**ลบออกอัตโนมัติเมื่อจบ (exit ทุกกรณี ผ่าน trap)** → webroot สะอาดตอนไม่ได้ทดสอบ
+- 🐛 **บั๊กจริงที่พบระหว่างทดสอบและแก้แล้ว (2 จุด — ตรวจพบจากการรันจริง ไม่ใช่คาดเดา)**:
+  1. **ตารางล้นแนวนอนบนมือถือ 7 หน้า** (student/dashboard 581px, teacher/dashboard 596px, teacher/review 604px, teacher/conversions 695px, admin/dashboard 784px, admin/audit-logs 484px, admin/backup 532px เทียบ viewport 390px) — สาเหตุ: `th` เป็น nowrap + คอลัมน์เยอะแต่ไม่มีที่เลื่อน → แก้ด้วย **wrapper `<div class="table-scroll">`** (rule ใหม่ใน `tables.css`: `overflow-x: auto`) ครอบ `.data-table` **ทั้ง 18 จุดใน 14 ไฟล์ HTML** — เลือกวิธีนี้แทน `display:block` บน table เพราะรักษา table semantics ให้ screen reader และทำงานทุกความกว้าง (ตรวจซ้ำ: ตารางคงความกว้างเนื้อหาจริง 611-772px เห็นครบทุกแถว เลื่อนภายใน wrapper ได้)
+  2. **ตัวกรองกิจกรรมหน้าบันทึกการใช้งานใช้รหัสผิด** — dropdown เดิม `value="book_download"` แต่ backend บันทึก action `download` → กรอง "ดาวน์โหลด" ได้ **0 แถวเสมอ** (ยืนยันผ่าน API: book_download=0, download=2) → แก้เป็น `download` + label ตรง ACTION_LABELS ของ backend + เติม action ที่หาย (password_reset, storage_scan, storage_clean, storage_verify)
+- 🧪 วิธีทดสอบซ้ำ: เซิร์ฟเวอร์ native เปิด → `./tests/phase8-e2e-test.sh | tee tests/phase8-e2e-test-results.txt` (รีเซ็ตทุกอย่างเอง รันซ้ำได้ไม่จำกัด) → ตามด้วย `./tests/phase8-browser-test.sh | tee tests/phase8-browser-test-results.txt` (ต้องรันหลัง E2E เพราะอ้างเล่ม #113 และสถิติ post-E2E)
+- ⚠️ ข้อจำกัด/known quirk: (1) Chrome headless ไม่ยิง requestAnimationFrame → หน้า read.html ตรวจได้แค่ชื่อเรื่องจาก API + กล่องข้อผิดพลาดยังซ่อน — ในเบราว์เซอร์จริงแสดงหน้าหนังสือปกติ (พิสูจน์ด้วย Calibre แล้วใน phase7) (2) E2E ข้ามการสำรองข้อมูลจริงตามที่เจ้าของโครงการเลือก (เครื่องไม่มี pg_dump — ดูข้างบน)
 
 ### 2026-11-11 — PHASE 7 เสร็จสมบูรณ์ (E-BOOK LIBRARY เต็มรูปแบบ) — ทดสอบจริงผ่าน 47/47 + Calibre + Chrome headless
 - ✅ **ทดสอบจริงผ่าน 47/47 (PASS ทั้งหมด)** — หลักฐาน: `tests/phase7-library-test-results.txt` (สคริปต์ `tests/phase7-library-test.sh`) + ภาพหลักฐาน `tests/screenshots/phase7/` (ชั้นหนังสือปกจริง / หน้ารายละเอียด / ตัวอ่านเรนเดอร์เนื้อหาจริง)

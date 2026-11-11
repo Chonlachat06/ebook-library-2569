@@ -1,0 +1,95 @@
+
+===== B-1) หน้าสาธารณะ (ไม่ต้องล็อกอิน) =====
+PASS  หน้าแรก: ฟอร์มเข้าสู่ระบบแสดงครบ
+PASS  หน้าแรก: คำอธิบายระบบเป็นภาษาไทย
+PASS  คลังสาธารณะ: สรุปผลการค้นหา = เผยแพร่แล้ว 5 เรื่อง
+PASS  คลังสาธารณะ: การ์ดเล่มใหม่ #113 (จาก E2E) แสดง
+PASS  คลังสาธารณะ: การ์ดใช้ปกจริงจาก API
+PASS  คลังสาธารณะ: ป้ายสถานะ 'เผยแพร่แล้ว'
+PASS  รายละเอียดเล่ม: ชื่อเรื่อง #113
+PASS  รายละเอียดเล่ม: จำนวนหน้า 3 หน้า
+PASS  รายละเอียดเล่ม: ยอดดาวน์โหลด 1 ครั้ง (จาก E2E)
+PASS  รายละเอียดเล่ม: ปุ่มอ่านออนไลน์ชี้ไปตัวอ่าน
+PASS  รายละเอียดเล่ม: ปกใหญ่ใช้รูปจริง
+PASS  รายละเอียดเล่ม: ขนาดไฟล์ EPUB แสดง
+PASS  ตัวอ่าน: ชื่อเรื่องโหลดจาก API จริง
+PASS  ตัวอ่าน: กล่องข้อผิดพลาดยังซ่อนอยู่ (โหลด EPUB ไม่ล้มเหลว)
+PASS  ตัวอ่าน: ชื่อแท็บเอกสารเป็นชื่อเรื่อง (อ่านออนไลน์)
+
+===== B-2) นักศึกษา (ล็อกอิน 66010001 ผ่าน bridge) =====
+PASS  แดชบอร์ดนักศึกษา: ชื่อจริงจาก session
+PASS  แดชบอร์ดนักศึกษา: สถิติรวม 5 ผลงาน
+PASS  แดชบอร์ดนักศึกษา: เผยแพร่แล้ว 2 เล่ม
+PASS  แดชบอร์ดนักศึกษา: ตารางล่าสุดมีเล่ม E2E
+PASS  ผลงานของฉัน: การ์ด 5 รายการ (+1 template ที่ซ่อนอยู่)
+PASS  ผลงานของฉัน: ความคิดเห็นอนุมัติของอาจารย์แสดง
+PASS  ผลงานของฉัน: ประวัติการส่งแก้ไขรอบ 2 (โน้ต)
+PASS  ผลงานของฉัน: ชื่อไฟล์รอบ 1 ภาษาไทยแสดงในประวัติ
+PASS  ผลงานของฉัน: ชื่อไฟล์รอบ 2 แสดงในประวัติ
+PASS  ผลงานของฉัน: ปุ่มดูในคลังของเล่มที่เผยแพร่แล้ว
+
+===== B-3) อาจารย์ (ล็อกอิน teacher1 ผ่าน bridge) =====
+PASS  แดชบอร์ดอาจารย์: งานรอตรวจ 3 ชิ้น (หลัง E2E)
+PASS  แดชบอร์ดอาจารย์: ตารางกลุ่มที่ดูแลแสดง
+PASS  หน้าแปลง E-Book: ตารางผลงานอนุมัติแล้วมีเล่ม E2E
+PASS  หน้าแปลง E-Book: ประวัติการแปลงแสดงผลสำเร็จ
+PASS  หน้าแปลง E-Book: เล่มที่เผยแพร่แล้วระบุไม่ต้องสั่งซ้ำ
+PASS  คลังกลุ่ม: เห็นเล่ม E2E เผยแพร่แล้ว
+
+===== B-4) ผู้ดูแลระบบ (ล็อกอิน admin ผ่าน bridge) =====
+PASS  แดชบอร์ดแอดมิน: ผลงานรวม 13
+PASS  แดชบอร์ดแอดมิน: เผยแพร่แล้ว 5
+PASS  แดชบอร์ดแอดมิน: สถานะเชื่อมฐานข้อมูลจริง
+PASS  บันทึกการใช้งาน: ตารางวาดแถวจริงจาก backend
+PASS  บันทึกการใช้งาน: ตัวกรองกิจกรรมมีป้ายไทยครบทุกกลุ่ม
+PASS  บันทึกการใช้งาน: ตัวกรองดาวน์โหลดใช้รหัส action ตรง backend (download)
+
+===== B-5) คุมสิทธิ์ข้ามบทบาท (นักศึกษาเปิดหน้าแอดมิน) =====
+PASS  นักศึกษาเปิดหน้าแอดมิน → แสดงแผง 'ไม่มีสิทธิ์เข้าถึงหน้านี้' (ไม่ redirect หลุด session)
+PASS  แผงปฏิเสธระบุชื่อบัญชี + ปุ่มกลับหน้าหลักของฉัน
+
+===== C) Responsive มือถือ 390px (iframe + scrollWidth) =====
+PASS  responsive สาธารณะ: สรุปผลวัดครบทุกหน้า
+     /index.html | scrollWidth=390px | PASS
+     /library/index.html | scrollWidth=390px | PASS
+     /library/book.html?id=113 | scrollWidth=390px | PASS
+     /library/read.html?id=113 | scrollWidth=390px | PASS
+PASS  responsive สาธารณะ: ไม่มีแถบเลื่อนแนวนอนทุกหน้า (4/4)
+PASS  responsive นักศึกษา: สรุปผลวัดครบทุกหน้า
+     /student/dashboard.html | scrollWidth=390px | PASS
+     /student/my-works.html | scrollWidth=390px | PASS
+     /student/submit.html | scrollWidth=390px | PASS
+     /student/search.html | scrollWidth=390px | PASS
+PASS  responsive นักศึกษา: ไม่มีแถบเลื่อนแนวนอนทุกหน้า (4/4)
+PASS  responsive อาจารย์: สรุปผลวัดครบทุกหน้า
+     /teacher/dashboard.html | scrollWidth=390px | PASS
+     /teacher/review.html | scrollWidth=390px | PASS
+     /teacher/conversions.html | scrollWidth=390px | PASS
+     /teacher/group-library.html | scrollWidth=390px | PASS
+     /teacher/students.html | scrollWidth=390px | PASS
+PASS  responsive อาจารย์: ไม่มีแถบเลื่อนแนวนอนทุกหน้า (5/5)
+PASS  responsive แอดมิน: สรุปผลวัดครบทุกหน้า
+     /admin/dashboard.html | scrollWidth=390px | PASS
+     /admin/audit-logs.html | scrollWidth=390px | PASS
+     /admin/backup.html | scrollWidth=390px | PASS
+     /admin/storage.html | scrollWidth=390px | PASS
+     /admin/teachers.html | scrollWidth=390px | PASS
+     /admin/departments.html | scrollWidth=390px | PASS
+     /admin/permissions.html | scrollWidth=390px | PASS
+PASS  responsive แอดมิน: ไม่มีแถบเลื่อนแนวนอนทุกหน้า (7/7)
+
+===== ภาพหลักฐาน (tests/screenshots/phase8/) =====
+PASS  ภาพชั้นหนังสือบนจอเดสก์ท็อป
+PASS  ภาพรายละเอียดเล่ม #113
+PASS  ภาพตัวอ่านออนไลน์
+PASS  ภาพแดชบอร์ดนักศึกษา
+PASS  ภาพหน้าแปลง E-Book ของอาจารย์
+PASS  ภาพบันทึกการใช้งานของแอดมิน
+PASS  ภาพคลังบนมือถือ (390px)
+PASS  ภาพแดชบอร์ดนักศึกษาบนมือถือ
+PASS  ภาพแดชบอร์ดอาจารย์บนมือถือ
+PASS  ภาพแดชบอร์ดแอดมินบนมือถือ
+
+===== สรุปผล =====
+ผ่าน: 57 / ทั้งหมด 57
+ทุกรายการผ่าน

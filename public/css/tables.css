@@ -56,6 +56,15 @@
   font-weight: 500;
 }
 
+/* กรอบเลื่อนตาราง — ครอบ .data-table ด้วย <div class="table-scroll">
+   ให้ตารางหลายคอลัมน์เลื่อนแนวนอน "ภายในกรอบของตัวเอง" บนจอแคบ
+   (มือถือ) โดยไม่ดันหน้าเว็บให้เกิดแถบเลื่อนแนวนอนทั้งหน้า
+   บนจอกว้างที่ตารางพอดี = ไม่มีผลใด ๆ ทั้งสิ้น */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 /* ประวัติการส่ง (ตารางย่อยใน my-works) */
 .work-history-table {
   font-size: 0.875rem;

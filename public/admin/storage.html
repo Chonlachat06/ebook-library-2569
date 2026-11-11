@@ -72,6 +72,7 @@
 
     <section class="storage-breakdown" aria-labelledby="breakdown-heading">
       <h2 id="breakdown-heading">สรุปการใช้พื้นที่รายแผนก</h2>
+      <div class="table-scroll">
       <table class="data-table" id="storage-breakdown-table">
         <caption class="visually-hidden">ตารางสรุปขนาดไฟล์รายแผนก</caption>
         <thead>
@@ -90,10 +91,12 @@
           </tr>
         </tbody>
       </table>
+      </div>
     </section>
 
     <section class="largest-files" aria-labelledby="largest-heading">
       <h2 id="largest-heading">ไฟล์ขนาดใหญ่ที่สุด 10 อันดับ</h2>
+      <div class="table-scroll">
       <table class="data-table" id="largest-files-table">
         <caption class="visually-hidden">ตารางไฟล์ขนาดใหญ่ที่สุดในระบบ</caption>
         <thead>
@@ -112,6 +115,7 @@
           </tr>
         </tbody>
       </table>
+      </div>
     </section>
 
     <section class="storage-maintenance" aria-labelledby="maintenance-heading">
@@ -130,6 +134,7 @@
 
       <div class="orphan-results" id="orphan-results" hidden>
         <h3>ไฟล์ไม่มีเจ้าของที่พบ</h3>
+        <div class="table-scroll">
         <table class="data-table" id="orphan-files-table">
           <caption class="visually-hidden">ตารางไฟล์ที่ไม่ได้ถูกอ้างอิงในฐานข้อมูล</caption>
           <thead>
@@ -147,6 +152,7 @@
             </tr>
           </tbody>
         </table>
+        </div>
         <div class="form-actions">
           <button type="button" class="btn btn-danger" id="clean-orphan-btn">ลบไฟล์ที่เลือกทั้งหมด</button>
         </div>
