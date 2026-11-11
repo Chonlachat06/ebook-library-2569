@@ -33,6 +33,20 @@
     document.getElementById('book-type').textContent = w.docType === 'research' ? 'งานวิจัย' : 'โครงงาน';
     document.getElementById('book-abstract').textContent = w.abstract || '—';
     document.getElementById('book-cover-year').textContent = 'ปีการศึกษา ' + w.academicYear;
+
+    /* ปกใหญ่ = รูปปกจริงจาก EPUB (โหลดไม่ได้กลับเป็นปกสีเริ่มต้น) */
+    UI.insertCoverImg(document.getElementById('book-cover'), w);
+
+    /* ข้อมูลเล่มเสริม (Phase 7) */
+    document.getElementById('book-epub-size').textContent =
+      w.epub && w.epub.sizeBytes ? UI.fmtBytes(w.epub.sizeBytes) : '—';
+    document.getElementById('book-pages').textContent =
+      w.fileChecks && w.fileChecks.pages ? w.fileChecks.pages + ' หน้า' : '—';
+    document.getElementById('book-published').textContent =
+      w.publishedAt ? UI.fmtDate(w.publishedAt) : '—';
+    document.getElementById('book-downloads').textContent =
+      (w.downloadCount || 0) + ' ครั้ง';
+
     var st = document.getElementById('book-status');
     st.outerHTML = UI.statusBadge(w.status);
 
@@ -42,11 +56,9 @@
       e.preventDefault();
       API.download('/api/library/' + id + '/epub', w.epub ? w.epub.fileName : 'book.epub');
     });
+    /* อ่านออนไลน์ด้วย epub.js (Phase 7) */
     var readBtn = document.getElementById('read-online-btn');
-    readBtn.addEventListener('click', function (e) {
-      e.preventDefault();
-      API.download('/api/library/' + id + '/epub', w.epub ? w.epub.fileName : 'book.epub');
-    });
+    readBtn.href = '/library/read.html?id=' + id;
     var pdfBtn = document.getElementById('download-pdf-btn');
     pdfBtn.addEventListener('click', function (e) {
       e.preventDefault();
@@ -94,6 +106,7 @@
         '  <p class="book-authors">' + UI.esc((w.memberNames || []).join(', ')) + '</p>' +
         '  <p class="book-meta">' + UI.esc(w.departmentName || '') + '</p>' +
         '</div>';
+      UI.insertCoverImg(card.querySelector('.book-cover'), w);
       box.appendChild(card);
     });
   });

@@ -25,6 +25,7 @@ const crypto = require('crypto');
 const { query, withTx } = require('../db');
 const { config } = require('../config');
 const { ApiError } = require('../api-error');
+const { extractEpubCover } = require('../file-utils');
 const { addLog } = require('./audit.service');
 
 const ON = config.conversion;
@@ -478,6 +479,15 @@ async function publishResult(job, epubPath, epubcheck, startedMs, stepsDone) {
   /* ย้ายไฟล์เข้า storage/epub ก่อน แล้วค่อยบันทึกฐานข้อมูล (ถ้า DB ล้มเหลว = ลบไฟล์คืน) */
   await fsp.rename(epubPath, dest);
 
+  /* สกัดรูปปกจาก EPUB เก็บไว้ที่ storage/covers (ไม่สำเร็จไม่ถือว่างานแปลงพัง) */
+  const coverPath = path.join(config.storageDirs.covers, work.id + '.png');
+  let hasCover = false;
+  try {
+    hasCover = await extractEpubCover(dest, coverPath, config.storageDirs.temp);
+  } catch (e) {
+    hasCover = false;
+  }
+
   let fileId;
   try {
     fileId = await withTx(async (client) => {
@@ -505,6 +515,9 @@ async function publishResult(job, epubPath, epubcheck, startedMs, stepsDone) {
       const epubLine = '[EPUBCheck] ผ่าน: ' + epubcheck.errors + ' errors, ' +
         epubcheck.warnings + ' warnings';
       const publishLine = '[เผยแพร่] บันทึกลงคลัง E-Book เรียบร้อย';
+      const coverLine = hasCover
+        ? '[ปก] สกัดรูปปกจาก EPUB เพื่อแสดงในคลังแล้ว'
+        : '[ปก] ไม่พบรูปปกใน EPUB — คลังจะแสดงปกสีเริ่มต้น';
 
       await client.query(
         `UPDATE conversions
@@ -512,11 +525,11 @@ async function publishResult(job, epubPath, epubcheck, startedMs, stepsDone) {
                 finished_at = now(), duration_text = $3,
                 epubcheck_errors = $4, epubcheck_warnings = $5,
                 error_message = NULL, output_file_id = $6,
-                log_text = COALESCE(log_text, '{}'::text[]) || ARRAY[$7, $8]::text[],
+                log_text = COALESCE(log_text, '{}'::text[]) || ARRAY[$7, $8, $9]::text[],
                 updated_at = now()
           WHERE id = $1`,
         [conv.id, stepsDone, duration, epubcheck.errors, epubcheck.warnings,
-          id, epubLine, publishLine]
+          id, epubLine, publishLine, coverLine]
       );
 
       await client.query(
@@ -535,6 +548,7 @@ async function publishResult(job, epubPath, epubcheck, startedMs, stepsDone) {
     });
   } catch (err) {
     try { fs.unlinkSync(dest); } catch (e) { /* ไม่มีผล */ }
+    try { fs.unlinkSync(coverPath); } catch (e) { /* ไม่มีผล */ }
     throw err;
   }
 

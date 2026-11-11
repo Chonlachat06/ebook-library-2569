@@ -1,0 +1,66 @@
+
+===== 1) ความพร้อมระบบและสถานะปกในคลัง =====
+PASS  GET /api/health ตอบ 200 และเชื่อมฐานข้อมูลได้
+PASS  คลังสาธารณะมีเล่มเผยแพร่แล้วอย่างน้อย 1 เล่ม
+PASS  มีเล่มที่พร้อมทดสอบ (มีปก + EPUB) สำหรับชุดทดสอบ
+PASS  ทุกเล่มในคลังมี hasCover=true (สกัดปกครบทุกเล่ม)
+PASS  โฟลเดอร์ storage/covers มีไฟล์ปกอย่างน้อย 1 ไฟล์
+
+===== 2) API รูปปก (GET /api/library/:id/cover) =====
+PASS  ปกของเล่มที่เผยแพร่แล้วตอบ 200
+PASS  Content-Type เป็น image/png
+PASS  รูปปกเป็น PNG จริง (magic number PNG)
+PASS  ขนาดไฟล์ปก > 1KB
+PASS  ปกรูปสามารถแคชได้ (Cache-Control มี max-age)
+PASS  ส่งแบบ inline (ไม่ใช่ attachment)
+PASS  ปกของเล่มที่ไม่มีอยู่ตอบ 404
+PASS  ปกของเล่มที่ยังไม่เผยแพร่ (อนุมัติแล้ว #116) ตอบ 404
+
+===== 3) ข้อมูลเล่มเสริมใน API (detail + list) =====
+PASS  GET /api/library/:id ตอบ 200
+PASS  รายละเอียดมี hasCover=true
+PASS  รายละเอียดมี epub.sizeBytes
+PASS  รายละเอียดมี fileChecks.pages
+PASS  รายละเอียดมี publishedAt
+PASS  รายละเอียดมี downloadCount (ตัวเลข >= 0)
+PASS  รายการคลังส่ง hasCover ในทุก item
+
+===== 4) โหมดอ่านออนไลน์ไม่นับยอดดาวน์โหลด =====
+PASS  โหลด EPUB โหมด inline ตอบ 200
+PASS  โหมด inline ส่งแบบ inline
+PASS  ไฟล์ EPUB เป็น ZIP จริง (magic PK)
+PASS  ยอดดาวน์โหลดไม่เพิ่มจากการอ่านออนไลน์
+PASS  ดาวน์โหลด EPUB ปกติตอบ 200
+PASS  โหมดปกติส่งแบบ attachment
+PASS  ยอดดาวน์โหลดเพิ่ม 1 จากการดาวน์โหลดจริง
+
+===== 5) หน้าตัวอ่านออนไลน์ (read.html) + epub.js self-host =====
+PASS  GET /library/read.html ตอบ 200
+PASS  หน้าอ่านมีพื้นที่เรนเดอร์ reader-view
+PASS  โหลด epub.js จากเซิร์ฟเวอร์ตัวเอง (self-host)
+PASS  โหลด JSZip จากเซิร์ฟเวอร์ตัวเอง
+PASS  ไม่มีการอ้างอิง CDN ภายนอก
+PASS  GET /js/vendor/epub.min.js ตอบ 200
+PASS  ขนาด epub.min.js > 100KB
+PASS  GET /js/vendor/jszip.min.js ตอบ 200
+PASS  GET /library/book.html ตอบ 200
+PASS  หน้ารายละเอียดมีแถวขนาด E-Book
+PASS  หน้ารายละเอียดมีแถวจำนวนหน้า
+PASS  หน้ารายละเอียดมีแถววันที่เผยแพร่
+PASS  หน้ารายละเอียดมีแถวยอดดาวน์โหลด
+PASS  GET /library/ (ชั้นหนังสือ) ตอบ 200
+
+===== 6) CSP เอื้อตัวอ่าน EPUB ในเบราว์เซอร์ =====
+PASS  img-src เปิด blob: (รูปใน EPUB)
+PASS  font-src เปิด blob: (ฟอนต์ใน EPUB)
+PASS  frame-src เปิด blob: (iframe ของ epub.js)
+PASS  style-src เปิด blob: (stylesheet ใน EPUB)
+
+===== 7) สคริปต์สกัดปกย้อนหลัง (npm run covers) =====
+PASS  สคริปต์ extract-covers.js มีอยู่
+PASS  package.json มี npm script covers
+
+===== สรุปผล =====
+ผ่าน: 47 คำสั่ง
+พลาด: 0 คำสั่ง
+สรุป: ผ่านทั้งหมด ✅

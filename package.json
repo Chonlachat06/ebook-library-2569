@@ -8,7 +8,8 @@
     "start": "node server/app.js",
     "dev": "node server/app.js",
     "migrate": "node server/scripts/migrate.js",
-    "seed": "node server/scripts/seed.js"
+    "seed": "node server/scripts/seed.js",
+    "covers": "node server/scripts/extract-covers.js"
   },
   "engines": {
     "node": ">=22"

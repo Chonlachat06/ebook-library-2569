@@ -7,9 +7,11 @@ node_modules/
 # ไฟล์ผู้ใช้จริงในระบบ (PDF/EPUB ต้นฉบับ)
 storage/originals/*
 storage/epub/*
+storage/covers/*
 storage/temp/*
 !storage/originals/.gitkeep
 !storage/epub/.gitkeep
+!storage/covers/.gitkeep
 !storage/temp/.gitkeep
 
 # เครื่องมือไบนารีขนาดใหญ่ (ดาวน์โหลดตามคู่มือ)

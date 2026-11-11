@@ -3,13 +3,13 @@
 > ไฟล์นี้ใช้บันทึกสถานะโครงการเพื่อความต่อเนื่องเมื่อเริ่ม Session ใหม่
 > อัปเดตทุกครั้งเมื่อจบแต่ละ Phase
 
-## ▶️ แผน Session ถัดไป (Phase 7)
-- **Phase 7: E-Book Library** — ต่อยอดคลังสาธารณะเต็มรูปแบบ (ข้อมูลจริงจาก Phase 5-6 พร้อมใช้ทั้งระบบแล้ว)
+## ▶️ แผน Session ถัดไป (Phase 8)
+- **Phase 8: Integration & Testing** — ทดสอบระบบรวมทั้งเส้นทาง E2E + เตรียมส่งมอบ
 - สิ่งที่ต้องเตรียม/ทราบก่อนเริ่ม:
   1. สภาพแวดล้อมทดสอบ (เปิดค้างไว้ได้): `ebook-pg` (Postgres, publish 127.0.0.1:5432) + **เซิร์ฟเวอร์รัน native** (`npm start` — ต้องรัน native เพราะต้อง spawn podman แปลงไฟล์) + อิมเมจ OCR `localhost/ebook-ocrmypdf-tha:latest` — หลังเปิดเครื่องใหม่: `podman start ebook-pg` → `npm start` → `curl -s http://127.0.0.1:3000/api/health`
-  2. บัญชีทดสอบ (demo1234): student `66010001`, teacher `teacher1`, admin `admin` — DB ปัจจุบันคือ seed สด + ผลงานทดสอบ Phase 6 (#113-116)
-  3. Calibre ยังไม่ได้ติดตั้ง — ถ้า Phase 7 ต้องทดสอบ "เปิดอ่าน EPUB" ด้วย ebook-viewer ให้ผู้ใช้ติดตั้งก่อน: `sudo dnf install -y calibre`
-  4. ทิศทางตามที่เจ้าของโครงการอนุมัต์: เริ่มด้วยดาวน์โหลด + Calibre แล้วค่อยพิจารณาตัวอ่านในเบราว์เซอร์ (epub.js) ภายหลังเมื่อทดสอบผ่าน
+  2. บัญชีทดสอบ (demo1234): student `66010001`, teacher `teacher1`, admin `admin` — DB ปัจจุบันคือ seed สด + ผลงานทดสอบ Phase 6 (#113-116) — คลังสาธารณะ 7 เล่มมีปกจริงครบ (สกัดจาก EPUB)
+  3. Calibre ติดตั้งแล้ว (9.17) — เปิดอ่าน EPUB ได้: `DISPLAY=:0 ebook-viewer storage/epub/<id>.epub`
+  4. ทางเลือกให้พิจารณาใน Phase 8: ทดสอบ E2E ทุกบทบาทครบชุด (นักศึกษาส่ง → อาจารย์ตรวจ → แปลง → เผยแพร่ → อ่านออนไลน์), ทดสอบ rate limit/ข้อจำกัด, เตรียม backup/restore สำหรับส่งมอบ, ทดสอบมือถือ (responsive)
 
 ## ข้อมูลโครงการ
 - ชื่อ: ระบบคลังจัดเก็บเล่มโครงงานและงานวิจัยในรูปแบบ E-Book
@@ -28,11 +28,31 @@
 | 4 | PostgreSQL Database | ✅ เสร็จสมบูรณ์ — ตรวจรับผ่านแล้ว |
 | 5 | Backend (Node.js + Express) | ✅ เสร็จสมบูรณ์ — ทดสอบจริงผ่าน 171/171 — ตรวจรับผ่านแล้ว |
 | 6 | PDF → EPUB System | ✅ เสร็จสมบูรณ์ — ทดสอบจริงผ่าน 71/71 — ตรวจรับผ่านแล้ว |
-| 7 | E-Book Library | ⬜ ยังไม่เริ่ม |
+| 7 | E-Book Library | ✅ เสร็จสมบูรณ์ — ทดสอบจริงผ่าน 47/47 + Calibre + Chrome headless — ตรวจรับผ่านแล้ว |
 | 8 | Integration & Testing | ⬜ ยังไม่เริ่ม |
 | 9 | Documentation | ⬜ ยังไม่เริ่ม |
 
 ## บันทึกความคืบหน้า (ล่าสุดอยู่บนสุด)
+
+### 2026-11-11 — PHASE 7 เสร็จสมบูรณ์ (E-BOOK LIBRARY เต็มรูปแบบ) — ทดสอบจริงผ่าน 47/47 + Calibre + Chrome headless
+- ✅ **ทดสอบจริงผ่าน 47/47 (PASS ทั้งหมด)** — หลักฐาน: `tests/phase7-library-test-results.txt` (สคริปต์ `tests/phase7-library-test.sh`) + ภาพหลักฐาน `tests/screenshots/phase7/` (ชั้นหนังสือปกจริง / หน้ารายละเอียด / ตัวอ่านเรนเดอร์เนื้อหาจริง)
+- ✅ **ปกหนังสือจริงจาก EPUB (ทุกเล่ม)**:
+  - `server/file-utils.js` เพิ่ม `extractEpubCover()` — spawn `unzip -o <epub> OEBPS/cover.png -d <tmp>` (argument array ไม่ผ่าน shell ตามกฎ) แล้ว copy เป็น `storage/covers/<workId>.png` — สำเร็จทุกเล่มที่สกัด (7/7)
+  - ตัวแปลง Phase 6 (`conversion-runner.service.js`) **สกัดปกอัตโนมัติทุกงานที่เผยแพร่** (ไม่ fatal ถ้าไม่มีปก — บันทึก log line ในปูมงานแปลง)
+  - `npm run covers` (`server/scripts/extract-covers.js`) สกัดย้อนหลังให้เล่มที่เผยแพร่ก่อน Phase 7 (seed 101/102/107/109 + Phase 6 #113-115) — idempotent (มีปกแล้วข้าม)
+  - API ใหม่ `GET /api/library/:id/cover` — เฉพาะเล่ม published + มีไฟล์ → 200 image/png **inline + cache ได้ (public, max-age=3600)**, ไม่งั้น 404; `hasCover` เพิ่มใน list/detail ทุกชั้นข้อมูล
+  - Frontend: `UI.insertCoverImg()` (ui.js) แทรก `<img class="book-cover-img">` ในการ์ดหนังสือ **ทุกหน้าที่ใช้ fillBookCard** (ชั้นหนังสือ + คลังกลุ่มเรียนอาจารย์) + ปกใหญ่หน้ารายละเอียด + related — โหลดพลาด = fallback ปกกรมท่าเดิม (onerror), ปีการศึกษา/ป้ายสถานะลอยเหนือรูป (z-index)
+- ✅ **ข้อมูลเล่มเสริม** (มีอยู่ใน DB แล้ว แค่ frontend ไม่เคยแสดง): หน้ารายละเอียดเพิ่มแถว ขนาดไฟล์ E-Book / จำนวนหน้า / วันที่เผยแพร่ / ยอดดาวน์โหลด (book.html + book.js)
+- ✅ **ตัวอ่าน E-Book ในเบราว์เซอร์ด้วย epub.js (self-host ไม่ใช้ CDN)**:
+  - ไฟล์ `public/js/vendor/epub.min.js` (epub.js 0.3.93, 224KB) + `jszip.min.js` (3.10.1, 98KB — epub.js ต้องการ global JSZip) — โหลดจากเซิร์ฟเวอร์ตัวเอง
+  - หน้าใหม่ `public/library/read.html` + `public/js/pages/reader.js` (Vanilla JS): fetch `/api/library/:id/epub?inline=1` เป็น arrayBuffer → `ePub(buf)` → `renderTo` FXL พลิกทีละหน้า (`spread: none`) — ปุ่มก่อนหน้า/ถัดไป + คีย์ลูกศร ←/→ + ตัวชี้หน้า `X / N` (จาก `relocated` + `spineItems`), ปุ่มกลับไปรายละเอียด, ข้อความสถานะกำลังโหลด/ผิดพลาดภาษาไทย
+  - ปุ่ม "อ่านออนไลน์" ใน book.html เดิมโหมดจำลอง (โหลด EPUB เหมือนดาวน์โหลด) → ตอนนี้ลิงก์จริงไป `/library/read.html?id=<id>`
+  - **โหมด inline ไม่นับยอดดาวน์โหลด**: `GET /api/library/:id/epub?inline=1` ส่ง Content-Disposition inline และข้าม recordDownload (ทดสอบยืนยัน: อ่านออนไลน์จำนวนครั้งคงเดิม, ดาวน์โหลดจริงเพิ่ม 1)
+  - CSP เพิ่ม `blob:` ที่ img-src/font-src/style-src (epub.js สร้าง blob URL จาก JSZip สำหรับ stylesheet/รูป/ฟอนต์ในเนื้อหา) — frame-src มี blob: อยู่แล้ว
+- ✅ **หลักฐานเรนเดอร์จริง (Chrome headless)**: หน้าชั้นหนังสือแสดงปกจริง 7/7 เล่ม (DOM `book-cover-img` ครบ + โหลดสำเร็จ), หน้ารายละเอียดแสดงปกใหญ่ + related มีปก + แถวข้อมูลเสริมเต็ม (3.0 MB / 48 หน้า / 21 ม.ค. 2569 / 34 ครั้ง), ตัวอ่านเรนเดอร์ iframe เนื้อหาไทยจริง (styleSheets 2 ชุด 95 rules + รูปโหลด + ข้อความ "โครงงานทดสอบระบบแปลง E-Book…" มองเห็นเป็นพิกเซลข้อความจริง)
+  - ⚠️ ข้อจำกัดเครื่องมือ: epub.js ใช้ requestAnimationFrame เป็น tick ของ Queue ภายใน → **Chrome headless dump-dom/screenshot ไม่ยิง rAF ทำให้เห็นว่าค้าง แต่เบราว์เซอร์ปกติทำงานปกติ** — พิสูจน์ด้วยหน้า debug ชั่วคราว (shim rAF→setTimeout) แล้วเรนเดอร์ครบทุกขั้น; หน้า debug ลบออกก่อน commit แล้ว
+- ✅ **Calibre ติดตั้งและทดสอบผ่าน (9.17)**: `ebook-viewer` เปิดไฟล์ `storage/epub/113.epub` จริงบนจอ (รันผ่าน DISPLAY=:0 ไม่มี error) + `ebook-convert` อ่านเนื้อหาไทยออกมาได้จริง (exit 0) — ยืนยัน EPUB เปิดอ่านในโปรแกรม E-Book Reader มาตรฐานได้
+- 🧪 วิธีทดสอบซ้ำ (สคริปต์ไม่แก้ข้อมูลถาวร — ดาวน์โหลด +1 ต่อเล่มทดสอบ ถือเป็นพฤติกรรมปกติ): เซิร์ฟเวอร์เปิด → `./tests/phase7-library-test.sh | tee tests/phase7-library-test-results.txt` (ถ้า seed ใหม่: รัน `npm run covers` ก่อนเพื่อสกัดปกเล่ม seed)
 
 ### 2026-11-11 — PHASE 6 เสร็จสมบูรณ์ (ระบบแปลง PDF → EPUB จริง) — ทดสอบจริงผ่าน 71/71
 - ✅ **ทดสอบจริงผ่าน 71/71 (PASS ทั้งหมด)** — หลักฐาน: `tests/phase6-conversion-test-results.txt` (สคริปต์ `tests/phase6-conversion-test.sh`) — แปลงไฟล์จริง 4 สาย: ไทยทั่วไป (ไม่ OCR) / สแกนไม่มีชั้นข้อความ (OCR) / ตาราง+รูปภาพ / ปฏิเสธ PDF 1 หน้า

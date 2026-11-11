@@ -41,14 +41,16 @@ app.disable('x-powered-by');
 
 /* ---------- ความปลอดภัยพื้นฐาน ---------- */
 app.use(helmet({
-  /* CSP เปิดให้ data:/blob: เฉพาะรูปและ iframe พรีวิว (โหมดสาธิตใช้ data: URL) */
+  /* CSP เปิดให้ data:/blob: เฉพาะรูปและ iframe พรีวิว (โหมดสาธิตใช้ data: URL)
+     blob: ที่ style/img/font ใช้กับตัวอ่าน EPUB (epub.js สร้าง blob URL
+     จาก JSZip สำหรับ stylesheet/รูป/ฟอนต์ในเนื้อหาหนังสือ) */
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
       scriptSrc: ["'self'"],
-      styleSrc: ["'self'", "'unsafe-inline'"],
-      imgSrc: ["'self'", 'data:'],
-      fontSrc: ["'self'", 'data:'],
+      styleSrc: ["'self'", "'unsafe-inline'", 'blob:'],
+      imgSrc: ["'self'", 'data:', 'blob:'],
+      fontSrc: ["'self'", 'data:', 'blob:'],
       connectSrc: ["'self'"],
       frameSrc: ["'self'", 'data:', 'blob:'],
       objectSrc: ["'none'"],

@@ -4,6 +4,7 @@
    - ชั้นหนังสือ / รายละเอียดเล่ม / ผลงานที่เกี่ยวข้อง
    - ค้นหา / รายการแผนก
    - ดาวน์โหลด EPUB และ PDF ต้นฉบับของผลงานที่เผยแพร่แล้ว
+   - รูปปก E-Book (สกัดจาก EPUB ที่เผยแพร่แล้ว)
    ============================================================ */
 'use strict';
 
@@ -57,17 +58,33 @@ router.get('/advisors', requireLogin, asyncWrap(async (req, res) => {
   res.json(await users.advisors(contextUser(req)));
 }));
 
-/* GET /api/library/:id/epub — ดาวน์โหลด E-Book (สาธารณะ) */
+/* GET /api/library/:id/epub — ดาวน์โหลด E-Book (สาธารณะ)
+   ?inline=1 = โหมดอ่านออนไลน์ (ส่งแบบ inline, ไม่นับยอดดาวน์โหลด) */
 router.get('/library/:id/epub', asyncWrap(async (req, res) => {
   const id = parseInt(req.params.id, 10);
   const found = id ? await works.findEpubForDownload(id) : null;
   if (!found) throw new ApiError(404, 'ไม่พบข้อมูล');
 
-  /* นับยอดดาวน์โหลด + บันทึกการใช้งาน (ผู้ไม่ล็อกอินก็ดาวน์โหลดได้) */
-  await works.recordDownload(req.user ? req.user.id : null, id, req.clientIp);
+  const inline = req.query.inline === '1';
+
+  /* นับยอดดาวน์โหลด + บันทึกการใช้งานเฉพาะการดาวน์โหลดจริง
+     (ผู้ไม่ล็อกอินก็ดาวน์โหลดได้) */
+  if (!inline) {
+    await works.recordDownload(req.user ? req.user.id : null, id, req.clientIp);
+  }
 
   sendStoredFile(res, config.storageDirs.epub, found.storedName,
-    found.fileName || found.work.title + '.epub');
+    found.fileName || found.work.title + '.epub',
+    inline ? { inline: true } : undefined);
+}));
+
+/* GET /api/library/:id/cover — รูปปก E-Book (สาธารณะ, เบราว์เซอร์เก็บ cache ได้) */
+router.get('/library/:id/cover', asyncWrap(async (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  const found = id ? await works.findCoverFor(id) : null;
+  if (!found) throw new ApiError(404, 'ไม่พบรูปปกของผลงานนี้');
+  sendStoredFile(res, config.storageDirs.covers, found.storedName, id + '-cover.png',
+    { mime: 'image/png', inline: true, cacheControl: 'public, max-age=3600' });
 }));
 
 /* GET /api/library/:id/pdf — ดาวน์โหลด PDF ต้นฉบับ (เฉพาะผลงานที่เผยแพร่แล้ว) */

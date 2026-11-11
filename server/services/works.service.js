@@ -5,7 +5,7 @@
    - workBrief  : id, title, docType, academicYear, departmentId,
                   departmentName, status, statusLabel, memberNames,
                   advisorName, submittedAt, approvedAt, currentRound,
-                  hasEpub, downloadCount
+                  hasEpub, hasCover, downloadCount
    - workDetail: brief + abstract, keywords, publishedAt, fileChecks,
                   epub, file (รอบล่าสุด), rounds[], reviews[]
    - การแบ่งหน้า : { items, page, perPage, total, pages }
@@ -101,6 +101,7 @@ function mapRow(row) {
     publishedAt: row.publishedAt,
     currentRound: row.currentRound,
     hasEpub: !!row.hasEpub,
+    hasCover: fs.existsSync(path.join(config.storageDirs.covers, row.id + '.png')),
     downloadCount: row.downloadCount,
     abstract: row.abstract,
     keywords: row.keywords,
@@ -167,6 +168,7 @@ function toBrief(m) {
     approvedAt: m.approvedAt,
     currentRound: m.currentRound,
     hasEpub: m.hasEpub,
+    hasCover: m.hasCover,
     downloadCount: m.downloadCount
   };
 }
@@ -656,6 +658,13 @@ async function findEpubForDownload(workId) {
   return { storedName: m.epubStoredName, fileName: m.epub.fileName, work: m };
 }
 
+/* หารูปปกของผลงานที่เผยแพร่แล้ว (เบา ๆ สำหรับ <img> ทุกใบในชั้นหนังสือ) */
+async function findCoverFor(workId) {
+  const rows = await fetchRows("WHERE w.id = $1 AND w.status = 'published'", [workId]);
+  if (!rows.length || !rows[0].hasCover) return null;
+  return { storedName: workId + '.png' };
+}
+
 async function findCurrentPdfFor(workId) {
   const rows = await fetchRows('WHERE w.id = $1', [workId]);
   if (!rows.length) return null;
@@ -761,6 +770,6 @@ module.exports = {
   createWork, resubmitWork,
   teacherDashboard, reviewQueue, groupLibrary,
   reviewWork, approvedWorksFor,
-  findEpubForDownload, findCurrentPdfFor, recordDownload,
+  findEpubForDownload, findCoverFor, findCurrentPdfFor, recordDownload,
   adminDashboard, getWorkForApi, assembleDetail, toBrief, toDetail
 };

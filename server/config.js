@@ -53,6 +53,7 @@ const config = {
   storageDirs: {
     originals: path.join(storageDir, 'originals'),
     epub: path.join(storageDir, 'epub'),
+    covers: path.join(storageDir, 'covers'),
     temp: path.join(storageDir, 'temp')
   },
   backupsDir: path.join(ROOT_DIR, 'backups'),
@@ -119,7 +120,8 @@ if (!config.sessionSecret || config.sessionSecret.length < 32) {
 
 /* ---------- สร้างโฟลเดอร์ที่จัดเก็บถ้ายังไม่มี ---------- */
 for (const dir of [config.storageDirs.originals, config.storageDirs.epub,
-                   config.storageDirs.temp, config.backupsDir]) {
+                   config.storageDirs.covers, config.storageDirs.temp,
+                   config.backupsDir]) {
   fs.mkdirSync(dir, { recursive: true });
 }
 

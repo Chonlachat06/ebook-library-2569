@@ -190,11 +190,30 @@
   }
 
   /* ---------- อ่าน-เติมค่าลง template ของการ์ดหนังสือ ---------- */
+  /* แทรกรูปปกจริงลงใน .book-cover (สกัดจาก EPUB — Phase 7)
+     โหลดไม่ได้ = ลบรูป กลับไปปกสีเริ่มต้น */
+  function insertCoverImg(cover, w) {
+    if (!cover || !w || !w.hasCover) return;
+    var img = document.createElement('img');
+    img.className = 'book-cover-img';
+    img.alt = 'ปกผลงาน ' + (w.title || w.id);
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.src = '/api/library/' + w.id + '/cover';
+    img.onerror = function () {
+      img.remove();
+      cover.classList.remove('has-cover-img');
+    };
+    cover.classList.add('has-cover-img');
+    cover.insertBefore(img, cover.firstChild);
+  }
+
   function fillBookCard(tpl, w, linkPrefix) {
     var node = tpl.content.firstElementChild.cloneNode(true);
     var cover = node.querySelector('.book-cover');
     if (cover) {
       cover.className = 'book-cover ' + coverClass(w.status);
+      insertCoverImg(cover, w);
       var year = cover.querySelector('.book-cover-year');
       if (year) year.textContent = 'ปีการศึกษา ' + (w.academicYear || '—');
       var statusInCover = cover.querySelector('.book-cover-status');
@@ -221,6 +240,7 @@
     fmtDate: fmtDate,
     fmtDateTime: fmtDateTime,
     fmtBytes: fmtBytes,
+    insertCoverImg: insertCoverImg,
     statusBadge: statusBadge,
     convBadge: convBadge,
     roleBadge: roleBadge,

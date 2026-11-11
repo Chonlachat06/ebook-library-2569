@@ -181,6 +181,31 @@
   margin-bottom: var(--space-1);
 }
 
+/* ---------- รูปปกจริงจาก EPUB (Phase 7) ---------- */
+.book-cover-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  display: block;
+  z-index: 0;
+}
+
+/* ข้อความ/ป้ายบนปกต้องอยู่เหนือรูปจริง */
+.book-cover .book-cover-year,
+.book-cover .badge {
+  position: relative;
+  z-index: 1;
+}
+
+/* ปีการศึกษาอ่านออกบนพื้นรูปจริง (สีขาว + เงา) */
+.book-cover.has-cover-img .book-cover-year {
+  color: var(--white);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
 .book-cover-large {
   width: 100%;
   max-width: 280px;
@@ -577,5 +602,90 @@
   .work-item-status {
     padding-left: var(--space-3);
     padding-right: var(--space-3);
+  }
+}
+
+/* ============================================================
+   ตัวอ่าน E-Book ออนไลน์ (Phase 7 — epub.js)
+   ============================================================ */
+.reader-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.reader-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.reader-toolbar .reader-title {
+  flex: 1;
+  min-width: 220px;
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--navy-900);
+}
+
+.reader-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.reader-page {
+  font-variant-numeric: tabular-nums;
+  color: var(--gray-600);
+  min-width: 4.5rem;
+  text-align: center;
+}
+
+.reader-status {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--gray-50);
+  color: var(--gray-700);
+  border: 1px dashed var(--border-strong);
+}
+
+.reader-status-error {
+  background: var(--c-red-bg);
+  color: var(--gray-900);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.reader-status-error p {
+  margin: 0;
+  flex: 1;
+  min-width: 220px;
+}
+
+/* พื้นที่เรนเดอร์เนื้อหา (epub.js ใส่ iframe ลงในนี้) */
+.reader-view {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - 300px);
+  min-height: 420px;
+  background: var(--gray-100);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.reader-view iframe {
+  border: 0;
+  display: block;
+}
+
+@media (max-width: 720px) {
+  .reader-view {
+    height: calc(100vh - 360px);
+    min-height: 360px;
   }
 }
