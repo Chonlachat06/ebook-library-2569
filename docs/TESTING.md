@@ -1,0 +1,186 @@
+# คู่มือการทดสอบระบบ (Testing)
+
+> เอกสารนี้สรุป**ผลการทดสอบจริง**ของทุก Phase พร้อมวิธีรันซ้ำ
+> ตัวเลขทั้งหมดมาจากไฟล์ผลลัพธ์ใน `tests/` (ไม่ใช่การประเมินหรือคาดเดา)
+
+## ภาพรวม
+
+| Phase | สิ่งที่ทดสอบ | ผลจริง | ไฟล์หลักฐาน |
+|---|---|---|---|
+| 3 | JavaScript ทุกหน้า × บทบาท (Chrome headless) | **64 / 64** | `tests/phase3-smoke-results.txt` |
+| 4 | PostgreSQL 18 — โครงสร้าง / constraints / collation ไทย / สิทธิ์ | **33 กลุ่มตรวจ PASS ทั้งหมด** | `tests/phase4-db-test-results.txt` |
+| 5 | Backend API (Node.js + Express + PostgreSQL) | **171 / 171** | `tests/phase5-api-test-results.txt` |
+| 6 | การแปลง PDF → EPUB จริง 4 สาย | **71 / 71** | `tests/phase6-conversion-test-results.txt` |
+| 7 | คลัง E-Book + ตัวอ่าน epub.js | **47 / 47** | `tests/phase7-library-test-results.txt` |
+| 8 | E2E ครบวงจร + Browser DOM + responsive 390px | **83 / 83** + **57 / 57** | `tests/phase8-e2e-test-results.txt`, `tests/phase8-browser-test-results.txt` |
+
+**รวม 526 รายการตรวจ ผ่านทั้งหมด** (64 + 33 + 171 + 71 + 47 + 83 + 57)
+
+> หมายเหตุ: Phase 4 นับเป็น "33 บรรทัด PASS" (แต่ละบรรทัดสรุปหลายกรณี เช่น constraint 20 กรณีในบรรทัดเดียว) จึงใช้เป็นกลุ่มตรวจ ไม่ใช่จำนวนรายการย่อย
+
+ภาพหลักฐานหน้าจอ: `tests/screenshots/phase2/`, `phase3/`, `phase7/`, `phase8/`
+
+## สภาพแวดล้อมที่ใช้ทดสอบจริง
+
+| ส่วน | เวอร์ชัน/รูปแบบ |
+|---|---|
+| ระบบปฏิบัติการ | Fedora Linux (Workstation) |
+| Node.js | v22.23.1 (รัน native — จำเป็นเพราะต้อง `spawn` podman/poppler/java) |
+| Podman | 6.1.3 (rootless) |
+| PostgreSQL | 18.6 — คอนเทนเนอร์ `postgres:18-alpine` ชื่อ `ebook-pg` (127.0.0.1:5432) |
+| Chrome | Google Chrome headless (`--headless=new`) สำหรับ Phase 3/8 |
+| Java | OpenJDK 25 (รัน EPUBCheck 5.4) |
+| เครื่องมือเสริม | `curl`, `jq`, `pdfinfo`/`pdftotext` (poppler-utils) |
+
+สคริปต์ทดสอบทั้งหมดคาดหวัง:
+
+- ฐานข้อมูล `ebook_library` พร้อมใช้ และรัน `npm run migrate` + `npm run seed` แล้ว
+- เซิร์ฟเวอร์ตอบที่ `http://127.0.0.1:3000` (เปลี่ยนได้ด้วย `BASE=...`)
+- ไฟล์ `.env` ตั้งค่า `DB_*` / `ADMIN_DB_*` ถูกต้อง (ดู `docs/INSTALL.md`)
+
+## วิธีรันทดสอบซ้ำ
+
+### ลำดับที่แนะนำ
+
+```bash
+# 1) เตรียมฐานข้อมูลทดสอบ
+podman start ebook-pg
+npm run migrate && npm run seed
+
+# 2) เริ่มเซิร์ฟเวอร์ (อีกเทอร์มินัล)
+npm start
+
+# 3) รันตามลำดับ (Phase 8 E2E รีเซ็ตข้อมูลเอง)
+./tests/phase5-api-test.sh       | tee tests/phase5-api-test-results.txt
+./tests/phase6-conversion-test.sh| tee tests/phase6-conversion-test-results.txt
+./tests/phase7-library-test.sh   | tee tests/phase7-library-test-results.txt
+./tests/phase8-e2e-test.sh       | tee tests/phase8-e2e-test-results.txt
+./tests/phase8-browser-test.sh   | tee tests/phase8-browser-test-results.txt
+```
+
+> ⚠️ สคริปต์ Phase 5–8 **แก้ไข/ลบข้อมูลจริง** — ใช้กับฐานข้อมูลทดสอบเท่านั้น
+> ถ้าต้องการรันซ้ำ ให้ล้างฐานข้อมูลแล้ว `migrate` + `seed` ใหม่ก่อน
+
+### Phase 3 — JavaScript smoke test (64/64)
+
+ทดสอบทุกหน้า × บทบาทด้วย Chrome headless: โหลดหน้าเว็บจริงใน iframe, ตั้ง session
+ของแต่ละบทบาท แล้วตรวจ DOM ที่ render แล้ว (การ์ด/ตาราง/สิทธิ์การเข้าถึง/การเปลี่ยนเส้นทาง)
+
+- สคริปต์เป็น harness ชั่วคราวที่**ลบออกก่อน commit** (Phase 3 ยังเป็นโหมดสาธิต localStorage)
+- ตรวจซ้ำได้ด้วยวิธีเดียวกัน (Chrome headless + iframe + เช็ค DOM) หรือใช้ Phase 8 browser test แทนสำหรับสถานะปัจจุบัน
+- หลักฐาน: `tests/phase3-smoke-results.txt` (25 รอบ / 64 PASS / 0 FAIL) + ภาพ 9 ภาพใน `tests/screenshots/phase3/`
+
+### Phase 4 — PostgreSQL (33 กลุ่มตรวจ)
+
+ทดสอบไฟล์ SQL จริงบน PostgreSQL 18: รัน `001`→`006` + seed จากฐานข้อมูลเปล่า,
+ตรวจจำนวนตาราง/ข้อมูล, views/functions, bcrypt 12 บัญชี, constraint ปฏิเสธข้อมูลผิด 20 กรณี,
+collation ไทย ICU และ least privilege (`ebook_app` ทำ DROP/TRUNCATE/ALTER/CREATE ไม่ได้)
+
+- รันด้วย `psql` โดยตรง (สคริปต์ไม่ได้เก็บไว้ใน repo — หลักฐานคือผลลัพธ์)
+- ตรวจซ้ำแบบย่อ:
+
+```bash
+podman exec -it ebook-pg psql -U postgres -c 'DROP DATABASE IF EXISTS ebook_library;'
+podman exec -it ebook-pg psql -U postgres -c 'CREATE DATABASE ebook_library;'   # เจ้าของ = postgres
+npm run migrate && npm run seed
+podman exec -it ebook-pg psql -U postgres -d ebook_library -c '\dt'             # ต้องได้ 13 ตาราง
+curl -s http://127.0.0.1:3000/api/health
+```
+
+### Phase 5 — Backend API (171/171)
+
+```bash
+# ต้องเริ่มจากข้อมูลสะอาด + เซิร์ฟเวอร์เพิ่งเริ่ม (rate limit อยู่ในหน่วยความจำ)
+./tests/phase5-api-test.sh | tee tests/phase5-api-test-results.txt
+```
+
+ต้องมี `curl` และ `jq` — สคริปต์แก้ข้อมูลจริง (อนุมัติ/ส่งกลับ/สร้างบัญชี/สั่งแปลง/สำรอง-กู้คืน)
+และ**ช่วงท้ายทดสอบ Rate Limit** ซึ่งจะล็อกการล็อกอินจาก IP นั้นชั่วคราว
+→ ถ้าจะทดสอบต่อให้รีสตาร์ตเซิร์ฟเวอร์เพื่อล้างตัวนับ
+
+### Phase 6 — การแปลง PDF → EPUB (71/71)
+
+```bash
+# เตรียมฐานข้อมูลใหม่จาก seed (สคริปต์แก้ข้อมูลจริง) แล้วรีสตาร์ตเซิร์ฟเวอร์
+./tests/phase6-conversion-test.sh | tee tests/phase6-conversion-test-results.txt
+```
+
+ทดสอบการแปลงจริง 4 สาย: PDF ปกติ, PDF สแกน (OCR ไทย+อังกฤษ), PDF ที่มีตาราง, และกรณีที่ควรล้มเหลว
+ใช้เวลาหลายนาที (แต่ละงาน ~10–30 วินาที ขึ้นกับจำนวนหน้า) — ต้องมีอิมเมจ `ebook-ocrmypdf-tha` และ EPUBCheck พร้อม
+
+### Phase 7 — คลัง E-Book + ตัวอ่าน (47/47)
+
+```bash
+npm run covers    # สกัดปกย้อนหลัง (idempotent) ถ้ายังไม่เคยรัน
+./tests/phase7-library-test.sh | tee tests/phase7-library-test-results.txt
+```
+
+ต้องมีเล่มที่เผยแพร่แล้วและมีไฟล์ EPUB อย่างน้อย 1 เล่ม (seed 101/102/107/109 หรือผลจาก Phase 6)
+
+### Phase 8 — E2E ครบวงจร (83/83)
+
+```bash
+./tests/phase8-e2e-test.sh | tee tests/phase8-e2e-test-results.txt
+```
+
+สคริปต์**รีเซ็ตสภาพแวดล้อมเอง**:
+
+1. หยุดเซิร์ฟเวอร์เดิม → `DROP`/`CREATE DATABASE` → `npm run migrate` + `npm run seed`
+2. ลบไฟล์ผลงาน `id ≥ 113` ที่ค้างใน `storage/` (ผลงานทดสอบได้ `#113` เสมอ)
+3. เริ่มเซิร์ฟเวอร์ใหม่ผ่าน `systemd-run --user --unit=ebook-e2e-server` (fallback: `setsid nohup`)
+4. รันเวิร์กโฟลว์เต็ม: ส่ง PDF ชื่อไทย → อาจารย์ส่งกลับ → ส่งแก้รอบ 2 → อนุมัติ →
+   สั่งแปลงจริง (poll จนจบ) → สกัดปก → เผยแพร่ → อ่านออนไลน์ → ดาวน์โหลด → แดชบอร์ดทุกบทบาท → ปูมการใช้งาน → สำรองข้อมูล
+
+หลังรันเสร็จ เซิร์ฟเวอร์อาจยังทำงานใน unit `ebook-e2e-server` — หยุดด้วย
+`systemctl --user stop ebook-e2e-server` ก่อนรันทดสอบอื่นหรือใช้งานปกติ
+
+### Phase 8 — Browser DOM + responsive (57/57)
+
+```bash
+./tests/phase8-browser-test.sh | tee tests/phase8-browser-test-results.txt
+```
+
+- **ต้องรันหลัง Phase 8 E2E** เพราะทดสอบหน้ารายละเอียด/อ่านออนไลน์ของเล่ม `#113` ที่ E2E เผยแพร่
+- ตรวจ DOM จริงทุกบทบาท + responsive 390px ครบ 20 หน้า (ไม่รวมหน้าเปลี่ยนรหัสผ่าน) + บันทึกภาพลง `tests/screenshots/phase8/`
+- harness เก็บถาวรที่ `tests/harness/phase8/` — สคริปต์คัดลอกเข้า `public/` ชั่วคราว
+  และ `trap` ลบออกอัตโนมัติทุกกรณี (webroot สะอาดหลังรัน)
+- ต้องมี `google-chrome` (หรือกำหนด `CHROME=/path/to/chrome`)
+
+## ข้อจำกัด/พฤติกรรมที่ควรรู้ (Known Quirks)
+
+| เรื่อง | รายละเอียด |
+|---|---|
+| Chrome headless ไม่ยิง `requestAnimationFrame` | หน้า `read.html` (epub.js ใช้ rAF เป็น tick) จึงตรวจได้เฉพาะชื่อเรื่องจาก API — เบราว์เซอร์จริงแสดงหนังสือปกติ (ยืนยันใน Phase 7) |
+| E2E ข้ามการสำรองข้อมูลจริง | เครื่องทดสอบไม่มี `pg_dump` → E2E ตรวจเฉพาะการปฏิเสธอย่างสุภาพ (400) ส่วน `pg_dump` + `pg_restore` จริงพิสูจน์แล้วใน Phase 5 (171/171) |
+| E2E รีเซ็ตฐานข้อมูลเอง | `DROP`/`CREATE DATABASE` — ข้อมูลเดิมหายทั้งหมด อย่ารันกับฐานข้อมูลที่ใช้งานจริง |
+| E2E สร้าง DB ด้วย `OWNER ebook_app` | เพื่อความสะดวกรวดเร็วในการทดสอบ — **การติดตั้งจริงต้องให้เจ้าของเป็น `postgres`** ตาม `docs/INSTALL.md` (มิฉะนั้นบัญชีแอปจะ DROP ตารางได้) |
+| Phase 5 ล็อก IP ชั่วคราว | ทดสอบ Rate Limit ท้ายสคริปต์ → รีสตาร์ตเซิร์ฟเวอร์ก่อนทดสอบอื่น |
+| Phase 3/4 ไม่มีสคริปต์ใน repo | เป็นการทดสอบช่วงแรก (Phase 3 harness ชั่วคราวถูกลบ, Phase 4 รันด้วย `psql`) — หลักฐานคือไฟล์ผลลัพธ์ |
+| เซิร์ฟเวอร์ต้องรัน native | `npm start` บนเครื่องจริง เพราะต้อง `spawn` podman/poppler/java — รันในคอนเทนเนอร์จะแปลงไฟล์ไม่ได้ |
+
+## โครงสร้างไฟล์ทดสอบ
+
+```
+tests/
+├── phase5-api-test.sh              # API 171 รายการ
+├── phase6-conversion-test.sh       # แปลง PDF→EPUB 71 รายการ
+├── phase7-library-test.sh          # คลัง + ตัวอ่าน 47 รายการ
+├── phase8-e2e-test.sh              # E2E 83 รายการ (รีเซ็ต DB เอง)
+├── phase8-browser-test.sh          # Chrome headless 57 รายการ
+├── phase*-results.txt              # ผลรันจริงทุก Phase (หลักฐาน)
+├── harness/phase8/                 # __bridge8 / __resp8 (คัดลอกเข้า public/ ชั่วคราว)
+├── fixtures/                       # ไฟล์ PDF ตัวอย่างสำหรับทดสอบ
+└── screenshots/                    # ภาพหลักฐานแยกตาม Phase
+```
+
+## แก้ปัญหาการทดสอบเบื้องต้น
+
+| อาการ | วิธีแก้ |
+|---|---|
+| `curl: (7) Failed to connect` | เซิร์ฟเวอร์ไม่ทำงาน — `npm start` หรือตรวจ `BASE` |
+| ผลทดสอบไม่ตรงเพราะข้อมูลค้าง | ล้าง DB → `migrate` + `seed` ใหม่ (หรือรัน E2E ที่รีเซ็ตเอง) |
+| Phase 5 ล็อกอินไม่ผ่านทันที | Rate limit จากรอบก่อน — รีสตาร์ตเซิร์ฟเวอร์ |
+| Phase 6 ล้มเหลวเรื่อง OCR | ยังไม่มีอิมเมจ `ebook-ocrmypdf-tha` — สร้างตาม `docs/INSTALL.md` ขั้นที่ 2 |
+| Browser test ไม่พบ Chrome | ติดตั้ง Google Chrome หรือกำหนด `CHROME=` |
+| Browser test FAIL เรื่องเล่ม #113 | ยังไม่ได้รัน Phase 8 E2E ก่อน |
+| ค้างหน่วย `ebook-e2e-server` | `systemctl --user stop ebook-e2e-server` |
