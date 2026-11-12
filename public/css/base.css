@@ -51,9 +51,9 @@
   --border-strong: var(--gray-300);
 
   /* ระยะและมุมโค้ง */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
   --radius-pill: 999px;
 
   --space-1: 0.25rem;
