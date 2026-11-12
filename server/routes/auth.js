@@ -32,6 +32,12 @@ router.post('/login', asyncWrap(async (req, res) => {
   res.json({ user });
 }));
 
+/* POST /api/auth/forgot-password — กู้รหัสผ่าน (ตั้งรหัสชั่วคราวใหม่) */
+router.post('/forgot-password', asyncWrap(async (req, res) => {
+  const result = await users.forgotPassword(req.body.identifier, req.clientIp);
+  res.json(result);
+}));
+
 /* POST /api/auth/logout — ออกจากระบบ */
 router.post('/logout', asyncWrap(async (req, res) => {
   const uid = req.session.userId;

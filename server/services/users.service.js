@@ -438,8 +438,30 @@ async function deptNameOf(client, deptId) {
   return r.rows.length ? r.rows[0].name : '—';
 }
 
+async function forgotPassword(identifier, ip) {
+  const iden = String(identifier || '').trim();
+  if (!iden) throw new ApiError(400, 'กรุณากรอกรหัสผู้ใช้หรืออีเมล');
+
+  const r = await query(
+    'SELECT id, username, email, is_active FROM users WHERE username = $1 OR email = $1 LIMIT 1',
+    [iden]
+  );
+  const u = r.rows[0];
+  if (!u) throw new ApiError(404, 'ไม่พบบัญชีที่ตรงกับข้อมูลที่ระบุ');
+  if (!u.is_active) throw new ApiError(400, 'บัญชีนี้ถูกระงับการใช้งาน');
+
+  const pwd = genPassword();
+  const hash = bcrypt.hashSync(pwd, 10);
+  await query(
+    'UPDATE users SET password_hash = $1, must_change_password = TRUE WHERE id = $2',
+    [hash, u.id]
+  );
+  await addLog(query, u.id, 'password_reset', 'กู้รหัสผ่านบัญชี ' + u.username, ip);
+  return { username: u.username, generatedPassword: pwd };
+}
+
 module.exports = {
-  login, changePassword,
+  login, changePassword, forgotPassword,
   createStudent, deleteStudent, listStudents, toggleStudentActive, resetStudentPassword, teacherStudents,
   listTeachers, createTeacher, updateTeacherDepartments, resetTeacherPassword, toggleTeacherActive, deleteTeacher,
   advisors, listUsers, genPassword, allRulesPassed

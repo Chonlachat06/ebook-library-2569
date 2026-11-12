@@ -1568,6 +1568,21 @@
     return { ok: true };
   }
 
+  function forgotPassword(identifier) {
+    var u = null;
+    for (var i = 0; i < state.users.length; i++) {
+      if (state.users[i].username === identifier || state.users[i].email === identifier) { u = state.users[i]; break; }
+    }
+    if (!u) return { error: 'ไม่พบบัญชีที่ตรงกับข้อมูลที่ระบุ' };
+    if (!u.active) return { error: 'บัญชีนี้ถูกระงับการใช้งาน' };
+    var pwd = genPassword();
+    u.password = pwd;
+    u.mustChangePassword = true;
+    addLog(u.id, 'password_reset', 'กู้รหัสผ่านบัญชี ' + u.username);
+    save();
+    return { username: u.username, generatedPassword: pwd };
+  }
+
   /* ---------- Router กลาง: api.js เรียกผ่าน DemoData.request() ----------
      คืนค่า { status, body } เลียนแบบ HTTP ของ Backend จริง (Phase 5) */
   function request(method, path, body) {
@@ -1590,6 +1605,10 @@
     if (m === 'GET' && p === '/api/auth/me') {
       if (!user) return { status: 401, body: { error: 'ยังไม่ได้เข้าสู่ระบบ' } };
       return ok({ user: publicUser(user) });
+    }
+    if (m === 'POST' && p === '/api/auth/forgot-password') {
+      var fr = forgotPassword(body.identifier);
+      return fr.error ? bad(fr.error) : ok(fr);
     }
     if (m === 'POST' && p === '/api/auth/change-password' && user) {
       var cr = changePassword(user.id, body.oldPassword, body.newPassword);
