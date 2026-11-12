@@ -25,13 +25,13 @@ const router = express.Router();
 
 /* GET /api/library — ชั้นหนังสือ (เผยแพร่แล้วเท่านั้น) */
 router.get('/library', asyncWrap(async (req, res) => {
-  res.json(await works.queryLibrary(req.query));
+  res.json(await works.queryLibrary(req.query, req.user));
 }));
 
 /* GET /api/library/pdfs — คลังไฟล์ PDF ต้นฉบับ (เผยแพร่แล้วเท่านั้น)
    ต้องประกาศก่อน /library/:id เพื่อไม่ให้ "pdfs" ถูกจับเป็นรหัสผลงาน */
 router.get('/library/pdfs', asyncWrap(async (req, res) => {
-  res.json(await works.queryPdfLibrary(req.query));
+  res.json(await works.queryPdfLibrary(req.query, req.user));
 }));
 
 /* GET /api/library/:id/related — ผลงานอื่นในแผนกเดียวกัน */
@@ -51,7 +51,7 @@ router.get('/library/:id', asyncWrap(async (req, res) => {
 
 /* GET /api/search — ค้นหาคลัง (พารามิเตอร์เดียวกับ /api/library) */
 router.get('/search', asyncWrap(async (req, res) => {
-  res.json(await works.queryLibrary(req.query));
+  res.json(await works.queryLibrary(req.query, req.user));
 }));
 
 /* GET /api/departments — รายการหน่วยงานทั้งหมด */

@@ -219,7 +219,7 @@ async function pagedResult(opts) {
 }
 
 /* ---------- คลังสาธารณะ (เฉพาะ published) + ตัวกรอง ---------- */
-function libraryFilters(params) {
+function libraryFilters(params, user) {
   const conds = ["w.status = 'published'"];
   const args = [];
   if (params.year && params.year !== 'all') {
@@ -240,11 +240,25 @@ function libraryFilters(params) {
     args.push(String(params.docType));
     conds.push('w.doc_type = $' + args.length);
   }
+  /* สิทธิ์ตามบทบาท: นักศึกษาเห็นเฉพาะแผนกตนเอง; อาจารย์เห็นแผนกที่ดูแล+สิทธิ์ดู;
+     แอดมินและผู้ไม่ล็อกอินเห็นทั้งหมด (คลังสาธารณะ) */
+  if (user && user.role === 'student' && user.departmentId) {
+    args.push(parseInt(user.departmentId, 10));
+    conds.push('w.department_id = $' + args.length);
+  } else if (user && user.role === 'teacher' && Array.isArray(user.deptIds)) {
+    const ids = user.deptIds.filter((x) => Number.isInteger(x));
+    if (ids.length) {
+      args.push(ids);
+      conds.push('w.department_id = ANY($' + args.length + ')');
+    } else {
+      conds.push('FALSE');
+    }
+  }
   return { whereSql: 'WHERE ' + conds.join(' AND '), args };
 }
 
-async function queryLibrary(params) {
-  const { whereSql, args } = libraryFilters(params || {});
+async function queryLibrary(params, user) {
+  const { whereSql, args } = libraryFilters(params || {}, user);
   const { page, perPage } = pageParams(params || {}, PAGING.libraryPageSize);
   return pagedResult({
     whereSql, args, page, perPage,
@@ -256,8 +270,8 @@ async function queryLibrary(params) {
 /* ---------- คลังไฟล์ PDF ต้นฉบับ (เฉพาะ published ที่มีไฟล์ PDF จริง) ----------
    ใช้ตัวกรองชุดเดียวกับชั้นหนังสือ แล้วเพิ่มเงื่อนไขว่าต้องมีรอบที่แนบไฟล์ PDF
    (ไม่พึ่ง alias cur ใน countRows เพราะ BASE_SELECT ใช้ LATERAL เฉพาะตอนดึงแถว) */
-async function queryPdfLibrary(params) {
-  const { whereSql, args } = libraryFilters(params || {});
+async function queryPdfLibrary(params, user) {
+  const { whereSql, args } = libraryFilters(params || {}, user);
   const { page, perPage } = pageParams(params || {}, PAGING.libraryPageSize);
   return pagedResult({
     whereSql: whereSql +
@@ -273,10 +287,17 @@ async function queryPdfLibrary(params) {
 }
 
 /* ---------- รายละเอียดเล่มในคลัง (เฉพาะที่เผยแพร่แล้ว) ---------- */
-async function getBook(id) {
+async function getBook(id, user) {
   const rows = await fetchRows('WHERE w.id = $1 AND w.status = \'published\'', [id]);
   if (!rows.length) return null;
-  const d = await assembleDetail(rows[0]);
+  const _row = rows[0];
+  if (user && user.role === 'student' && user.departmentId && _row.departmentId !== parseInt(user.departmentId, 10)) {
+    return null;
+  }
+  if (user && user.role === 'teacher' && Array.isArray(user.deptIds) && user.deptIds.indexOf(_row.departmentId) === -1) {
+    return null;
+  }
+  const d = await assembleDetail(_row);
   return d;
 }
 
