@@ -252,4 +252,28 @@ async function verifyIntegrity(admin, ip) {
   return { totalChecked, problems };
 }
 
-module.exports = { storageOverview, scanOrphans, cleanOrphans, verifyIntegrity };
+/* ลบไฟล์ (เฉพาะแอดมิน) — ป้องกันข้อมูลสูญหาย */
+async function deleteFile(adminUser, fileId, ip) {
+  const r = await query('SELECT id, kind, stored_name, work_id FROM files WHERE id = $1', [fileId]);
+  if (!r.rows.length) throw new ApiError(404, 'ไม่พบไฟล์นี้');
+  const f = r.rows[0];
+
+  const wr = await query('SELECT count(*) AS c FROM work_rounds WHERE pdf_file_id = $1', [fileId]);
+  if (Number(wr.rows[0].c) > 0) {
+    throw new ApiError(409, 'ลบไม่ได้เพราะไฟล์ถูกใช้ในรอบการส่งผลงาน');
+  }
+  const cr = await query('SELECT count(*) AS c FROM conversions WHERE output_file_id = $1', [fileId]);
+  if (Number(cr.rows[0].c) > 0) {
+    throw new ApiError(409, 'ลบไม่ได้เพราะไฟล์ถูกใช้ในงานแปลง E-Book');
+  }
+
+  const dir = dirForKind(f.kind);
+  const full = path.join(dir, f.stored_name);
+  try { fs.unlinkSync(full); } catch (e) { /* ไฟล์อาจไม่มีแล้ว */ }
+
+  await query('DELETE FROM files WHERE id = $1', [fileId]);
+  await addLog(query, adminUser.id, 'storage_clean', 'ลบไฟล์ ' + f.stored_name, ip);
+  return { ok: true, id: fileId };
+}
+
+module.exports = { storageOverview, scanOrphans, cleanOrphans, verifyIntegrity, deleteFile };

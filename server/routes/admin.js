@@ -136,6 +136,11 @@ router.get('/storage', asyncWrap(async (req, res) => {
   res.json(await storage.storageOverview());
 }));
 
+/* DELETE /api/admin/files/:id — ลบไฟล์ (เฉพาะแอดมิน) */
+router.delete('/files/:id', asyncWrap(async (req, res) => {
+  res.json(await storage.deleteFile(contextUser(req), parseInt(req.params.id, 10), req.clientIp));
+}));
+
 /* POST /api/admin/storage/scan — สแกนหาไฟล์ไม่มีเจ้าของ */
 router.post('/storage/scan', asyncWrap(async (req, res) => {
   res.json(await storage.scanOrphans(contextUser(req), req.clientIp));
