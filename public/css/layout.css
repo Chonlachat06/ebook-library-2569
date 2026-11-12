@@ -341,6 +341,20 @@ main {
 }
 
 @media (max-width: 600px) {
+  .main-nav ul {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    flex-wrap: nowrap;
+  }
+  .main-nav ul::-webkit-scrollbar { display: none; }
+
+  .main-nav a:not(.btn) {
+    padding: var(--space-3) var(--space-4);
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+
   .brand {
     gap: var(--space-3);
   }
