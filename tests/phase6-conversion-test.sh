@@ -305,7 +305,7 @@ req GET /api/admin/storage "$A"
 ok "ภาพรวมแอดมิน: นับ EPUB 7 ไฟล์" "7" "$(jq1 '.epubCount')"
 req GET /api/admin/dashboard "$A"
 ok "แดชบอร์ดแอดมิน: ผลงานเผยแพร่รวม 7 (seed 4 + ใหม่ 3)" "7" "$(jq1 '.works.published')"
-ok "แดชบอร์ดแอดมิน: งานกำลังแปลงเหลือ 1 (งานสาธิต seed #205 ที่ค้างจงใจ)" "1" "$(jq1 '.works.converting')"
+ok "แดชบอร์ดแอดมิน: งานกำลังแปลงเหลือ 0 (seed #205 ถูกกู้เป็น failed ตอนบูต)" "0" "$(jq1 '.works.converting')"
 req GET /api/library /dev/null
 ok "คลังสาธารณะเพิ่มเป็น 7 เล่ม" "7" "$(jq1 '.total')"
 

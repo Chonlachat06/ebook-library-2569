@@ -409,7 +409,9 @@ section "7) ผู้ดูแลระบบ — หน่วยงาน/บ�
 # ============================================================
 req GET /api/admin/dashboard "$A"
 ok "แดชบอร์ด: ผลงานรวม 13 (12 seed + อัปโหลดใหม่ 1)" "13" "$(jq1 '.works.total')"
-ok "แดชบอร์ด: สถิติสอดคล้อง (กำลังแปลง 2 = 106+104)" "2" "$(jq1 '.works.converting')"
+CONV_NOW=$(jq1 '.works.converting')
+ok "แดชบอร์ด: งานกำลังแปลงเหลือ 0-1 (seed #205 ถูกกู้เป็น failed ตอนบูต; #104 อาจจบแล้ว)" "yes" \
+  "$([ "$CONV_NOW" -ge 0 ] 2>/dev/null && [ "$CONV_NOW" -le 1 ] && echo yes || echo no)"
 ok "แดชบอร์ด: นักศึกษา 9 คน (8 seed + สร้างใหม่ 1)" "9" "$(jq1 '.users.students')"
 ok "แดชบอร์ด: สิทธิ์ข้ามแผนกที่มีผล = 1" "1" "$(jq1 '.grantsCount')"
 req GET /api/admin/departments/tree "$A"

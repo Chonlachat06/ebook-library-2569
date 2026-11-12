@@ -32,8 +32,19 @@
 | 7 | E-Book Library | ✅ เสร็จสมบูรณ์ — ทดสอบจริงผ่าน 47/47 + Calibre + Chrome headless — ตรวจรับผ่านแล้ว |
 | 8 | Integration & Testing | ✅ เสร็จสมบูรณ์ — ทดสอบจริงผ่าน E2E 83/83 + Browser 57/57 (responsive 20 หน้า) |
 | 9 | Documentation | ✅ เสร็จสมบูรณ์ — เอกสารครบ 6 ไฟล์ (README + INSTALL + คู่มือ 3 บทบาท + TESTING) |
+| 10 | แก้ปัญหาการทำ E-Book | ✅ เสร็จสมบูรณ์ — กู้งานแปลงที่ค้างอัตโนมัติ, retry ได้จริง, ทดสอบ 11/11 + แปลงจริง 36 หน้า |
 
 ## บันทึกความคืบหน้า (ล่าสุดอยู่บนสุด)
+
+### 2026-11-12 — PHASE 10 แก้ปัญหาการทำ E-Book — งานแปลงค้างกู้ได้ + สั่งแปลงใหม่ได้จริง
+- 🔎 **สาเหตุจากข้อมูลจริง (ไม่ใช่การเดา)**: งานแปลงที่ผู้ใช้เห็นค้างสถานะ "กำลังแปลง" คือ `conversions #205` (ผลงาน #106) — คิวแปลงอยู่ในหน่วยความจำ พอเซิร์ฟเวอร์หยุด/รีสตาร์ต งานที่ `status='processing'` จะค้างตลอดไป และผลงานค้างที่ `converting` ทำให้ **กดสั่งแปลงใหม่ไม่ได้** เพราะ API retry รับเฉพาะงาน `failed`; seed เดิมก็มีงานค้างนี้อยู่จริง
+- ✅ **ทดสอบสมรรถนะจริงก่อนแก้**: PDF สแกน 36 หน้า (สร้างจาก `tests/fixtures/thai-scanned.pdf` ซ้ำ 6 รอบ, ไม่มีชั้นข้อความ) → OCRmyPDF + pdf2epubEX + EPUBCheck สำเร็จใน **36 วินาที** (EPUBCheck 0 errors/0 warnings, EPUB ~1.7 MB) — ยืนยันว่าสายการแปลงไม่ได้พัง ปัญหาคือสถานะค้าง/กู้ไม่ได้
+- 🛠️ **`server/services/conversion-runner.service.js`**: เพิ่ม `recoverInterruptedJobs()` — ปิดงาน `processing` ทั้งหมดเป็น `failed` พร้อมเหตุผล "เซิร์ฟเวอร์หยุดหรือรีสตาร์ตระหว่างแปลงไฟล์", เปลี่ยนผลงาน `approved/converting` เป็น `convert_failed`, บันทึก audit log, ล้าง container `ebook-conv-*` + โฟลเดอร์ `storage/temp/conv-*` ที่ค้าง (idempotent — เรียกซ้ำไม่ทำอะไร)
+- 🛠️ **`server/app.js`**: เรียกกู้งานอัตโนมัติทุกครั้งที่บูต ก่อนเปิดรับคำขอ + log จำนวนงานที่กู้
+- 🛠️ **`seed/001-demo.sql`**: ลบสถานะค้างจงใจ — ผลงาน #106 เป็น `convert_failed` + งานแปลง #205 เป็น `failed` (สาเหตุจำลองหน่วยความจำไม่พอ) และปรับข้อความ #108 จาก OPF-015 (ความหมายผิด) เป็น RSC-005 ที่สมจริง; งานค้างจากการรีสตาร์ตยังทดสอบได้ด้วยสคริปต์ Phase 10
+- ✅ **พิสูจน์ปลายทางจริง**: หลังบูตใหม่ ระบบกู้ #205 → #106 เป็น `convert_failed` → กด retry ผ่าน API อาจารย์ → งาน #211 แปลงสำเร็จ 6 วินาที (EPUBCheck 0/0) → ผลงาน #106 เป็น `published` และมี EPUB+ปกในคลัง
+- 🧪 **`tests/phase10-recovery-test.sh` ผ่าน 11/11** — จำลองงานค้าง → กู้ → ตรวจ DB/audit/ล้าง temp → เรียกซ้ำ; ปรับค่าคาดหวังใน `tests/phase5-api-test.sh` และ `tests/phase6-conversion-test.sh` ให้สอดคล้องกับ seed ใหม่ (ไม่มีงานค้างจงใจแล้ว)
+- 📄 อัปเดต `README.md`, `docs/TESTING.md` (เพิ่ม Phase 10, รวม **537 รายการตรวจ** = 526 + 11) และสถานะ Phase 10 ในไฟล์นี้
 
 ### 2026-11-11 — PHASE 9 เสร็จสมบูรณ์ (DOCUMENTATION) — เอกสารส่งมอบครบ 6 ไฟล์
 - ✅ **README.md** — ภาพรวมโครงการ ฟีเจอร์หลัก สถาปัตยกรรม (เบราว์เซอร์ → Express → PostgreSQL + สายการแปลง 5 เครื่องมือ) ตารางเทคโนโลยี โครงสร้างโฟลเดอร์ quick start บัญชีทดสอบ ตารางผลทดสอบ และสารบัญเอกสาร
@@ -41,7 +52,7 @@
 - ✅ **docs/USER-GUIDE-STUDENT.md** — เข้าสู่ระบบ/บังคับเปลี่ยนรหัสครั้งแรก, เมนู 4 หน้า, ฟอร์มส่งผลงาน (สมาชิกหลายคน/ขนาด 100MB/ชื่อไฟล์ไทย), วงจร 6 สถานะ, ส่งไฟล์แก้ไขใหม่, ค้นหา-อ่านออนไลน์-ดาวน์โหลด EPUB
 - ✅ **docs/USER-GUIDE-TEACHER.md** — ขอบเขตแผนก + สิทธิ์ข้ามแผนก, เมนู 5 หน้า, ตรวจผลงาน (โมดัลดู PDF + สัญลักษณ์มี/ไม่มีชั้นข้อความ), อนุมัติ/ส่งกลับพร้อมเหตุผลบังคับ, จัดการนักศึกษา, สั่งแปลง 5 ขั้น + ประวัติ/retry, คลังของกลุ่ม
 - ✅ **docs/USER-GUIDE-ADMIN.md** — ครบ 7 หน้า: หน่วยงาน 3 ระดับ (คณะ/สาขา/แผนก) + ต้นไม้/สมาชิก, บัญชีอาจารย์ (สุ่มรหัส/มอบหมายแผนก/รีเซ็ต/ปิดบัญชี), สิทธิ์ข้ามแผนก View-Review + เหตุผลบังคับ, storage (orphan/SHA-256/ลบ), audit logs (กรอง + CSV UTF-8 BOM), สำรอง-กู้คืน (พิมพ์คำว่า "กู้คืน" ยืนยัน, ต้องมี pg_dump) + ตารางงานประจำ
-- ✅ **docs/TESTING.md** — ตารางผลทุก Phase รวม **526 รายการตรวจ** (64+33+171+71+47+83+57), สภาพแวดล้อมจริง (Fedora/Node 22.23.1/Podman 6.1.3/PostgreSQL 18.6/Chrome headless/OpenJDK 25), วิธีรันซ้ำแต่ละสคริปต์พร้อมเงื่อนไข, known quirks (headless ไม่ยิง rAF, E2E ข้าม backup จริง, E2E รีเซ็ต DB + `OWNER ebook_app` เฉพาะทดสอบ, rate limit ท้าย phase5, phase3/4 ไม่มีสคริปต์ใน repo), โครงสร้าง `tests/` และวิธีแก้ปัญหา
+- ✅ **docs/TESTING.md** — ตารางผลทุก Phase รวม **526 รายการตรวจ** (64+33+171+71+47+83+57; ต่อมา Phase 10 เพิ่มเป็น **537**), สภาพแวดล้อมจริง (Fedora/Node 22.23.1/Podman 6.1.3/PostgreSQL 18.6/Chrome headless/OpenJDK 25), วิธีรันซ้ำแต่ละสคริปต์พร้อมเงื่อนไข, known quirks (headless ไม่ยิง rAF, E2E ข้าม backup จริง, E2E รีเซ็ต DB + `OWNER ebook_app` เฉพาะทดสอบ, rate limit ท้าย phase5, phase3/4 ไม่มีสคริปต์ใน repo), โครงสร้าง `tests/` และวิธีแก้ปัญหา
 - 🐛 **แก้ข้อมูลผิด/ลิงก์ค้าง 2 จุด**: `README.md` ตัวเลขรวม 466 → **526** (นับจากผลจริงซ้ำแล้ว); `public/admin/backup.html` อ้าง `docs/admin-guide.md` ที่ไม่มีอยู่จริง → **`docs/USER-GUIDE-ADMIN.md`**
 - 📌 เอกสารทุกไฟล์เขียนจากโค้ด/HTML/JS/ผลทดสอบจริง (เก็บรายละเอียด UI ด้วย grep ก่อนเขียน) — ไม่คาดเดาปุ่ม/ฟอร์ม
 - ⚠️ ยังไม่เติม "ตรวจรับผ่านแล้ว" ในตาราง Phase 8/9 — รอผู้ใช้ตรวจรับตามธรรมเนียม
@@ -100,7 +111,7 @@
   - อิมเมจ OCR: `podman build -t localhost/ebook-ocrmypdf-tha:latest tools/containers/ocrmypdf-tha/` (สร้างครั้งเดียว)
   - เครื่องมือ native ที่ใช้: node 22.23.1, poppler-utils (pdfinfo/pdftotext), Java (EPUBCheck), Google Chrome (fixtures) — ไม่มี ocrmypdf/tesseract/calibre native (ใช้ Podman แทน)
 - 🧪 วิธีทดสอบซ้ำ (สคริปต์แก้ข้อมูลจริง ต้องล้างก่อนทุกครั้ง): หยุดเซิร์ฟเวอร์ → ลบ `storage/epub/{113..116}.epub` + `storage/originals/{113..116}-r1.pdf` → DROP/CREATE DATABASE → `npm run migrate && npm run seed` → `npm start` (ล้าง rate limit) → `./tests/phase6-conversion-test.sh | tee tests/phase6-conversion-test-results.txt`
-- 📌 หมายเหตุพฤติกรรมตามสัญญา demo-data.js: DB enum conversion_status มีแค่ pending/processing/success/failed — ระหว่างแปลงใช้ status=processing + progress/log แทน (ไม่มีสถานะ 'ocr'/'queued' แยก); seed มีงานสาธิต #205 processing + work #106 converting ค้าง**จงใจ** (dashboard สาธิต) — จึงไม่ทำ startup-recovery งานที่ค้างตอนบูต
+- 📌 หมายเหตุพฤติกรรมตามสัญญา demo-data.js: DB enum conversion_status มีแค่ pending/processing/success/failed — ระหว่างแปลงใช้ status=processing + progress/log แทน (ไม่มีสถานะ 'ocr'/'queued' แยก); **Phase 10 เปลี่ยนแนวทางแล้ว**: ไม่มีงานค้างจงใจใน seed และเพิ่ม startup-recovery งาน `processing` ที่ค้างตอนบูตเป็น `failed` เพื่อให้สั่งแปลงใหม่ได้ (ดูบันทึก Phase 10 ด้านบน)
 - ⚠️ Calibre ยังไม่ติดตั้ง (ไว้ใช้เปิดอ่าน EPUB ใน Phase 7 — ไม่ใช่ขั้นตอนของ pipeline แปลง)
 
 ### 2026-11-10 — PHASE 5 เสร็จสมบูรณ์ (BACKEND NODE.JS + EXPRESS) — ทดสอบจริงผ่าน 171/171

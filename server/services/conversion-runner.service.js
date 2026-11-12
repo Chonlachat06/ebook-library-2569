@@ -582,6 +582,64 @@ async function markFailed(job, current, message) {
   });
 }
 
+/* ---------- กู้งานที่ค้างจากการรีสตาร์ตเซิร์ฟเวอร์ ----------
+   คิวแปลงอยู่ในหน่วยความจำ: ถ้าเซิร์ฟเวอร์หยุด/รีสตาร์ตกลางทาง แถวใน
+   conversions จะค้างที่ status='processing' ตลอดไป และผลงานจะค้างที่
+   'converting' ทำให้อาจารย์สั่งแปลงใหม่ไม่ได้ (retry รับเฉพาะ failed)
+   ตอนบูตจึงปิดงานค้างเหล่านี้เป็น failed พร้อมข้อความที่อ่านรู้เรื่อง
+   เพื่อให้ปุ่ม "แปลงใหม่" ใช้งานได้ทันที — ทำงานเฉพาะ instance เดียว
+   ตามการออกแบบระบบ (CONVERSION_CONCURRENCY=1, เซิร์ฟเวอร์ตัวเดียว) */
+async function recoverInterruptedJobs() {
+  const stale = await withTx(async (client) => {
+    const r = await client.query(
+      `UPDATE conversions
+          SET status = 'failed',
+              finished_at = now(),
+              error_message = 'เซิร์ฟเวอร์หยุดหรือรีสตาร์ตระหว่างแปลงไฟล์ — กรุณากด "แปลงใหม่"',
+              log_text = array_append(COALESCE(log_text, '{}'::text[]),
+                '[ระบบ] พบงานค้างจากการรีสตาร์ตเซิร์ฟเวอร์ — ตั้งสถานะเป็นล้มเหลวเพื่อให้สั่งแปลงใหม่ได้'),
+              updated_at = now()
+        WHERE status = 'processing'
+        RETURNING id, work_id, requested_by`);
+
+    for (const row of r.rows) {
+      await client.query(
+        'UPDATE conversions SET duration_text = $2 WHERE id = $1',
+        [row.id, 'ไม่ทราบ (หยุดกลางทาง)']
+      );
+      await client.query(
+        `UPDATE works SET status = 'convert_failed', updated_at = now()
+          WHERE id = $1 AND status IN ('approved', 'converting')`,
+        [row.work_id]
+      );
+      await addLog(client, row.requested_by, 'convert_fail',
+        'งานแปลง #' + row.id + ' ของผลงาน #' + row.work_id +
+        ' ถูกยกเลิกเพราะเซิร์ฟเวอร์รีสตาร์ตระหว่างแปลง', null);
+    }
+    return r.rows;
+  });
+
+  /* ล้าง container/โฟลเดอร์ชั่วคราวที่ค้างจากงานเหล่านั้น (ไม่สำเร็จไม่เป็นไร) */
+  for (const row of stale) {
+    for (const suffix of ['ocr', 'pdf2epub']) {
+      try {
+        spawnSync('podman', ['rm', '-f', 'ebook-conv-' + row.id + '-' + suffix],
+          { timeout: 20000 });
+      } catch (e) { /* ไม่มีผล */ }
+    }
+    try {
+      const prefix = 'conv-' + row.id + '-';
+      for (const name of fs.readdirSync(config.storageDirs.temp)) {
+        if (!name.startsWith(prefix)) continue;
+        fsp.rm(path.join(config.storageDirs.temp, name), { recursive: true, force: true })
+          .catch(() => {});
+      }
+    } catch (e) { /* ไม่มีผล */ }
+  }
+
+  return stale;
+}
+
 /* ---------- งานหลัก ---------- */
 async function runJob(conversionId) {
   const job = await loadJob(conversionId);
@@ -726,5 +784,6 @@ module.exports = {
   inspectPdf,
   queueStatus,
   checkTools,
+  recoverInterruptedJobs,
   MIN_PAGES: ON.minPages
 };

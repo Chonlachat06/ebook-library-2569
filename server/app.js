@@ -168,6 +168,20 @@ async function start() {
     process.exit(1);
   }
 
+  /* กู้งานแปลงที่ค้างจากการรีสตาร์ต/เซิร์ฟเวอร์หยุดกลางทาง —
+     คิวแปลงอยู่ในหน่วยความจำ ถ้าไม่ปิดงานค้าง ผลงานจะค้างที่ "กำลังแปลง"
+     และอาจารย์สั่งแปลงใหม่ไม่ได้ */
+  try {
+    const recovered = await conversionRunner.recoverInterruptedJobs();
+    if (recovered.length) {
+      console.log('[เริ่มทำงาน] กู้งานแปลงที่ค้าง ' + recovered.length + ' งาน → ' +
+        'ตั้งเป็นล้มเหลวเพื่อให้สั่งแปลงใหม่ได้ (#' +
+        recovered.map((r) => r.id).join(', #') + ')');
+    }
+  } catch (err) {
+    console.error('[คำเตือน] กู้งานแปลงที่ค้างไม่สำเร็จ:', err.message);
+  }
+
   app.listen(config.port, () => {
     console.log('[เริ่มทำงาน] ระบบคลัง E-Book เปิดใช้ที่ http://localhost:' + config.port);
     console.log('[เริ่มทำงาน] ที่จัดเก็บไฟล์: ' + config.storageDir);

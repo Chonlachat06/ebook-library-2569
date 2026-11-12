@@ -13,8 +13,9 @@
 | 6 | การแปลง PDF → EPUB จริง 4 สาย | **71 / 71** | `tests/phase6-conversion-test-results.txt` |
 | 7 | คลัง E-Book + ตัวอ่าน epub.js | **47 / 47** | `tests/phase7-library-test-results.txt` |
 | 8 | E2E ครบวงจร + Browser DOM + responsive 390px | **83 / 83** + **57 / 57** | `tests/phase8-e2e-test-results.txt`, `tests/phase8-browser-test-results.txt` |
+| 10 | กู้งานแปลง E-Book ที่ค้างหลังเซิร์ฟเวอร์รีสตาร์ต | **11 / 11** | `tests/phase10-recovery-test-results.txt` |
 
-**รวม 526 รายการตรวจ ผ่านทั้งหมด** (64 + 33 + 171 + 71 + 47 + 83 + 57)
+**รวม 537 รายการตรวจ ผ่านทั้งหมด** (64 + 33 + 171 + 71 + 47 + 83 + 57 + 11)
 
 > หมายเหตุ: Phase 4 นับเป็น "33 บรรทัด PASS" (แต่ละบรรทัดสรุปหลายกรณี เช่น constraint 20 กรณีในบรรทัดเดียว) จึงใช้เป็นกลุ่มตรวจ ไม่ใช่จำนวนรายการย่อย
 
@@ -146,6 +147,19 @@ npm run covers    # สกัดปกย้อนหลัง (idempotent) ถ�
   และ `trap` ลบออกอัตโนมัติทุกกรณี (webroot สะอาดหลังรัน)
 - ต้องมี `google-chrome` (หรือกำหนด `CHROME=/path/to/chrome`)
 
+### Phase 10 — กู้งานแปลงที่ค้างหลังรีสตาร์ต (11/11)
+
+```bash
+./tests/phase10-recovery-test.sh | tee tests/phase10-recovery-test-results.txt
+```
+
+- ต้องเปิดเซิร์ฟเวอร์และฐานข้อมูล `ebook-pg` ก่อน (ใช้ได้กับข้อมูลปัจจุบัน ไม่ต้องรีเซ็ต DB)
+- สคริปต์จำลองงานแปลงค้าง (`processing` + ผลงาน `converting`) แล้วเรียก
+  `recoverInterruptedJobs()` ซึ่งเป็นฟังก์ชันเดียวกับตอนเซิร์ฟเวอร์บูต
+- ตรวจว่าปิดงานเป็น `failed` / `convert_failed`, แจ้งสาเหตุ "รีสตาร์ต", ล้างโฟลเดอร์ชั่วคราว,
+  บันทึก audit log, และเรียกซ้ำแล้วไม่ทำอะไร (idempotent)
+- สร้างผลงานชั่วคราว `#990` แล้วลบทิ้งอัตโนมัติ (แม้สคริปต์หยุดกลางทาง)
+
 ## ข้อจำกัด/พฤติกรรมที่ควรรู้ (Known Quirks)
 
 | เรื่อง | รายละเอียด |
@@ -157,6 +171,7 @@ npm run covers    # สกัดปกย้อนหลัง (idempotent) ถ�
 | Phase 5 ล็อก IP ชั่วคราว | ทดสอบ Rate Limit ท้ายสคริปต์ → รีสตาร์ตเซิร์ฟเวอร์ก่อนทดสอบอื่น |
 | Phase 3/4 ไม่มีสคริปต์ใน repo | เป็นการทดสอบช่วงแรก (Phase 3 harness ชั่วคราวถูกลบ, Phase 4 รันด้วย `psql`) — หลักฐานคือไฟล์ผลลัพธ์ |
 | เซิร์ฟเวอร์ต้องรัน native | `npm start` บนเครื่องจริง เพราะต้อง `spawn` podman/poppler/java — รันในคอนเทนเนอร์จะแปลงไฟล์ไม่ได้ |
+| ห้ามรันเซิร์ฟเวอร์ซ้อนสองตัวบน DB เดียวกัน | คิวแปลงอยู่ในหน่วยความจำและ startup-recovery จะปิดงาน `processing` ของอีก instance เป็น `failed` — ระบบออกแบบให้รันตัวเดียว (`CONVERSION_CONCURRENCY=1`) |
 
 ## โครงสร้างไฟล์ทดสอบ
 
@@ -167,6 +182,7 @@ tests/
 ├── phase7-library-test.sh          # คลัง + ตัวอ่าน 47 รายการ
 ├── phase8-e2e-test.sh              # E2E 83 รายการ (รีเซ็ต DB เอง)
 ├── phase8-browser-test.sh          # Chrome headless 57 รายการ
+├── phase10-recovery-test.sh         # กู้งานแปลงที่ค้าง 11 รายการ
 ├── phase*-results.txt              # ผลรันจริงทุก Phase (หลักฐาน)
 ├── harness/phase8/                 # __bridge8 / __resp8 (คัดลอกเข้า public/ ชั่วคราว)
 ├── fixtures/                       # ไฟล์ PDF ตัวอย่างสำหรับทดสอบ
