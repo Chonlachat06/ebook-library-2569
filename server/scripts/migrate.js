@@ -22,7 +22,7 @@ async function main() {
     password: config.adminDb.password
   });
 
-  console.log('=== ระบบคลัง E-Book: ติดตั้ง/ปรับปรุงโครงสร้างฐานข้อมูล ===');
+  console.log('=== ระบบระบบคลังเอกสาร: ติดตั้ง/ปรับปรุงโครงสร้างฐานข้อมูล ===');
   console.log('เชื่อมต่อ: ' + config.adminDb.user + '@' + config.adminDb.host +
     ':' + config.adminDb.port + '/' + config.adminDb.database);
 

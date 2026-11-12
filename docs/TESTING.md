@@ -11,7 +11,7 @@
 | 4 | PostgreSQL 18 — โครงสร้าง / constraints / collation ไทย / สิทธิ์ | **33 กลุ่มตรวจ PASS ทั้งหมด** | `tests/phase4-db-test-results.txt` |
 | 5 | Backend API (Node.js + Express + PostgreSQL) | **171 / 171** | `tests/phase5-api-test-results.txt` |
 | 6 | การแปลง PDF → EPUB จริง 4 สาย | **71 / 71** | `tests/phase6-conversion-test-results.txt` |
-| 7 | คลัง E-Book + ตัวอ่าน epub.js | **47 / 47** | `tests/phase7-library-test-results.txt` |
+| 7 | ระบบคลังเอกสาร + ตัวอ่าน epub.js | **47 / 47** | `tests/phase7-library-test-results.txt` |
 | 8 | E2E ครบวงจร + Browser DOM + responsive 390px | **83 / 83** + **57 / 57** | `tests/phase8-e2e-test-results.txt`, `tests/phase8-browser-test-results.txt` |
 | 10 | กู้งานแปลง E-Book ที่ค้างหลังเซิร์ฟเวอร์รีสตาร์ต | **11 / 11** | `tests/phase10-recovery-test-results.txt` |
 | 11 | ตัวอ่าน E-Book — ฉากเปิดปก + หน้าเล่มกึ่งกลาง (เดสก์ท็อป/มือถือ) | **45 / 45** | `tests/phase11-reader-test-results.txt` |
@@ -114,7 +114,7 @@ curl -s http://127.0.0.1:3000/api/health
 ทดสอบการแปลงจริง 4 สาย: PDF ปกติ, PDF สแกน (OCR ไทย+อังกฤษ), PDF ที่มีตาราง, และกรณีที่ควรล้มเหลว
 ใช้เวลาหลายนาที (แต่ละงาน ~10–30 วินาที ขึ้นกับจำนวนหน้า) — ต้องมีอิมเมจ `ebook-ocrmypdf-tha` และ EPUBCheck พร้อม
 
-### Phase 7 — คลัง E-Book + ตัวอ่าน (47/47)
+### Phase 7 — ระบบคลังเอกสาร + ตัวอ่าน (47/47)
 
 ```bash
 npm run covers    # สกัดปกย้อนหลัง (idempotent) ถ้ายังไม่เคยรัน

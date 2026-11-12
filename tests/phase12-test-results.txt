@@ -47,7 +47,7 @@ PASS  pages.css มี @keyframes readerFlipNext
 PASS  pages.css มี .reader-zone--next {
 PASS  pages.css มี .reader-stage[data-mode="single"] .reader-flip
 
-===== 2) หน้าคลังไฟล์ PDF แยกจากคลัง E-Book =====
+===== 2) หน้าคลังไฟล์ PDF แยกจากระบบคลังเอกสาร =====
 PASS  pdf.html มี id="pdf-search-form"
 PASS  pdf.html มี id="pdf-list"
 PASS  pdf.html มี id="pdf-item-template"

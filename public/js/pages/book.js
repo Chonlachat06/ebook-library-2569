@@ -21,7 +21,7 @@
   API.get('/api/library/' + id).then(function (res) {
     if (res.status !== 200) { notFound(); return; }
     var w = res.body;
-    document.title = w.title + ' | คลัง E-Book โครงงานและงานวิจัย';
+    document.title = w.title + ' | ระบบคลังจัดเก็บเอกสารเล่มโปรเจกต์';
     document.getElementById('book-title').textContent = w.title;
     document.getElementById('breadcrumb-department').textContent = w.departmentName;
     document.getElementById('breadcrumb-book').textContent = w.title;

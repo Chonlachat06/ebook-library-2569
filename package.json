@@ -1,7 +1,7 @@
 {
   "name": "ebook-library",
   "version": "1.0.0",
-  "description": "ระบบคลังจัดเก็บเล่มโครงงานและงานวิจัยในรูปแบบ E-Book (E-Book Library System) — ปวส.2 ปีการศึกษา 2569",
+  "description": "ระบบคลังจัดเก็บเอกสารเล่มโปรเจกต์ของสถานศึกษา — ปวส.2 ปีการศึกษา 2569",
   "main": "server/app.js",
   "type": "commonjs",
   "scripts": {

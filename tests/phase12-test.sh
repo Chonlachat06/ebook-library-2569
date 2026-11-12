@@ -131,7 +131,7 @@ for NEEDLE in '.reader-paper {' '.reader-stage[data-mode="book"] .reader-view' \
   okhas "pages.css มี $NEEDLE" "$NEEDLE" "$CSS"
 done
 
-section "2) หน้าคลังไฟล์ PDF แยกจากคลัง E-Book"
+section "2) หน้าคลังไฟล์ PDF แยกจากระบบคลังเอกสาร"
 PDF_HTML="$(dl "/library/pdf.html")"
 for NEEDLE in 'id="pdf-search-form"' 'id="pdf-list"' 'id="pdf-item-template"' \
   'id="pdf-pagination"' 'id="pdf-empty"'; do

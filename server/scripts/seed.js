@@ -24,7 +24,7 @@ async function main() {
     password: config.adminDb.password
   });
 
-  console.log('=== ระบบคลัง E-Book: ใส่ข้อมูลตัวอย่าง ===');
+  console.log('=== ระบบระบบคลังเอกสาร: ใส่ข้อมูลตัวอย่าง ===');
 
   await client.connect();
 

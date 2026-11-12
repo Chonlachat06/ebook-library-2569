@@ -278,7 +278,7 @@
       return;
     }
     titleEl.textContent = res.body.title;
-    document.title = res.body.title + ' (อ่านออนไลน์) | คลัง E-Book โครงงานและงานวิจัย';
+    document.title = res.body.title + ' (อ่านออนไลน์) | ระบบคลังจัดเก็บเอกสารเล่มโปรเจกต์';
     var crumb = document.getElementById('breadcrumb-book');
     if (crumb) crumb.textContent = res.body.title;
     showCover(res.body);

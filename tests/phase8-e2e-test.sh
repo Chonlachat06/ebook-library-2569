@@ -199,7 +199,7 @@ ok "แดชบอร์ด: เป็นสมาชิก 4 ผลงาน�
 
 cp "$ROOT/tests/fixtures/thai-normal.pdf" "$TMP/โครงงานบูรณาการระบบ.pdf"
 up /api/student/works "$S10" \
-  -F 'title=การทดสอบบูรณาการระบบคลัง E-Book' \
+  -F 'title=การทดสอบบูรณาการระบบระบบคลังเอกสาร' \
   -F 'docType=project' \
   -F 'academicYear=2569' \
   -F 'abstract=บทคัดย่อทดสอบเวิร์กโฟลว์ครบวงจรตั้งแต่ส่ง ตรวจ แปลง จนเผยแพร่ในคลัง' \

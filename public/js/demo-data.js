@@ -1,5 +1,5 @@
 /* ============================================================
-   demo-data.js — โหมดสาธิต (Demo Mode) ของระบบคลัง E-Book
+   demo-data.js — โหมดสาธิต (Demo Mode) ของระบบระบบคลังเอกสาร
    ------------------------------------------------------------
    หน้าที่: เมื่อ Backend (Phase 5: Node.js + Express + PostgreSQL)
    ยังไม่เปิดใช้งาน api.js จะเรียกใช้ข้อมูลจากไฟล์นี้แทนอัตโนมัติ
@@ -33,7 +33,7 @@
 
   /* ---------- ข้อมูลเริ่มต้น: ผู้ใช้ (รหัสผ่าน demo1234 ทุกบัญชี) ---------- */
   var seedUsers = [
-    { id: 1, username: 'admin', password: 'demo1234', fullname: 'ผู้ดูแลระบบคลัง E-Book', role: 'admin', email: 'admin@college.ac.th', active: true, departmentIds: [], mustChangePassword: false },
+    { id: 1, username: 'admin', password: 'demo1234', fullname: 'ผู้ดูแลระบบระบบคลังเอกสาร', role: 'admin', email: 'admin@college.ac.th', active: true, departmentIds: [], mustChangePassword: false },
     { id: 2, username: 'teacher1', password: 'demo1234', fullname: 'อาจารย์สมศักดิ์ ใจดีทำ', role: 'teacher', email: 'somsak@college.ac.th', active: true, departmentIds: [100], mustChangePassword: false },
     { id: 3, username: 'teacher2', password: 'demo1234', fullname: 'อาจารย์วิภา ลักษณะดี', role: 'teacher', email: 'wipa@college.ac.th', active: true, departmentIds: [101, 102], mustChangePassword: false },
     { id: 4, username: 'teacher3', password: 'demo1234', fullname: 'อาจารย์ประเสริฐ บัญชีดี', role: 'teacher', email: 'prasert@college.ac.th', active: true, departmentIds: [103], mustChangePassword: false },
@@ -338,19 +338,19 @@
     { id: 201, workId: 101, status: 'success', stepsDone: 5, neededOcr: false,
       startedAt: '2026-01-20T15:02:00', finishedAt: '2026-01-20T15:05:12', durationText: '3 นาที 12 วินาที',
       epubcheck: { errors: 0, warnings: 1 }, errorMessage: null,
-      log: ['[ระบบ] เริ่มงานแปลงงาน #101', '[ตรวจ PDF] 48 หน้า มีชั้นข้อความ ไม่ต้อง OCR', '[pdf2epubEX] แปลงเป็น EPUB 3 Fixed Layout เรียบร้อย', '[EPUBCheck] ผ่าน: 0 errors, 1 warning', '[เผยแพร่] บันทึกลงคลัง E-Book เรียบร้อย'] },
+      log: ['[ระบบ] เริ่มงานแปลงงาน #101', '[ตรวจ PDF] 48 หน้า มีชั้นข้อความ ไม่ต้อง OCR', '[pdf2epubEX] แปลงเป็น EPUB 3 Fixed Layout เรียบร้อย', '[EPUBCheck] ผ่าน: 0 errors, 1 warning', '[เผยแพร่] บันทึกลงระบบคลังเอกสาร เรียบร้อย'] },
     { id: 202, workId: 102, status: 'success', stepsDone: 5, neededOcr: false,
       startedAt: '2025-01-18T16:00:00', finishedAt: '2025-01-18T16:03:40', durationText: '3 นาที 40 วินาที',
       epubcheck: { errors: 0, warnings: 0 }, errorMessage: null,
-      log: ['[ระบบ] เริ่มงานแปลงงาน #102', '[ตรวจ PDF] 42 หน้า มีชั้นข้อความ ไม่ต้อง OCR', '[pdf2epubEX] แปลงเป็น EPUB 3 Fixed Layout เรียบร้อย', '[EPUBCheck] ผ่าน: 0 errors, 0 warnings', '[เผยแพร่] บันทึกลงคลัง E-Book เรียบร้อย'] },
+      log: ['[ระบบ] เริ่มงานแปลงงาน #102', '[ตรวจ PDF] 42 หน้า มีชั้นข้อความ ไม่ต้อง OCR', '[pdf2epubEX] แปลงเป็น EPUB 3 Fixed Layout เรียบร้อย', '[EPUBCheck] ผ่าน: 0 errors, 0 warnings', '[เผยแพร่] บันทึกลงระบบคลังเอกสาร เรียบร้อย'] },
     { id: 203, workId: 107, status: 'success', stepsDone: 5, neededOcr: false,
       startedAt: '2026-02-02T11:00:00', finishedAt: '2026-02-02T11:06:58', durationText: '6 นาที 58 วินาที',
       epubcheck: { errors: 0, warnings: 2 }, errorMessage: null,
-      log: ['[ระบบ] เริ่มงานแปลงงาน #107', '[ตรวจ PDF] 55 หน้า มีชั้นข้อความ ไม่ต้อง OCR', '[pdf2epubEX] แปลงเป็น EPUB 3 Fixed Layout เรียบร้อย', '[EPUBCheck] ผ่าน: 0 errors, 2 warnings', '[เผยแพร่] บันทึกลงคลัง E-Book เรียบร้อย'] },
+      log: ['[ระบบ] เริ่มงานแปลงงาน #107', '[ตรวจ PDF] 55 หน้า มีชั้นข้อความ ไม่ต้อง OCR', '[pdf2epubEX] แปลงเป็น EPUB 3 Fixed Layout เรียบร้อย', '[EPUBCheck] ผ่าน: 0 errors, 2 warnings', '[เผยแพร่] บันทึกลงระบบคลังเอกสาร เรียบร้อย'] },
     { id: 204, workId: 109, status: 'success', stepsDone: 5, neededOcr: false,
       startedAt: '2025-02-15T17:10:00', finishedAt: '2025-02-15T17:13:05', durationText: '3 นาที 5 วินาที',
       epubcheck: { errors: 0, warnings: 0 }, errorMessage: null,
-      log: ['[ระบบ] เริ่มงานแปลงงาน #109', '[ตรวจ PDF] 62 หน้า มีชั้นข้อความ ไม่ต้อง OCR', '[pdf2epubEX] แปลงเป็น EPUB 3 Fixed Layout เรียบร้อย', '[EPUBCheck] ผ่าน: 0 errors, 0 warnings', '[เผยแพร่] บันทึกลงคลัง E-Book เรียบร้อย'] },
+      log: ['[ระบบ] เริ่มงานแปลงงาน #109', '[ตรวจ PDF] 62 หน้า มีชั้นข้อความ ไม่ต้อง OCR', '[pdf2epubEX] แปลงเป็น EPUB 3 Fixed Layout เรียบร้อย', '[EPUBCheck] ผ่าน: 0 errors, 0 warnings', '[เผยแพร่] บันทึกลงระบบคลังเอกสาร เรียบร้อย'] },
     { id: 206, workId: 108, status: 'failed', stepsDone: 4, neededOcr: true,
       startedAt: '2026-10-26T16:20:00', finishedAt: '2026-10-26T16:42:30', durationText: '22 นาที 30 วินาที',
       epubcheck: { errors: 1, warnings: 0 },
@@ -959,7 +959,7 @@
       '[ตรวจ PDF] พบชั้นข้อความ — ไม่ต้องใช้ OCR',
       '[pdf2epubEX] กำลังแปลงเป็น EPUB 3 Fixed Layout...',
       '[EPUBCheck] กำลังตรวจสอบความถูกต้องของ EPUB...',
-      '[เผยแพร่] บันทึกลงคลัง E-Book เรียบร้อย'
+      '[เผยแพร่] บันทึกลงระบบคลังเอกสาร เรียบร้อย'
     ];
     if (c.log.length < steps.length) {
       c.log = steps.slice(0, Math.max(1, Math.min(step + 1, steps.length)));

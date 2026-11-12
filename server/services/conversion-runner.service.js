@@ -514,7 +514,7 @@ async function publishResult(job, epubPath, epubcheck, startedMs, stepsDone) {
 
       const epubLine = '[EPUBCheck] ผ่าน: ' + epubcheck.errors + ' errors, ' +
         epubcheck.warnings + ' warnings';
-      const publishLine = '[เผยแพร่] บันทึกลงคลัง E-Book เรียบร้อย';
+      const publishLine = '[เผยแพร่] บันทึกลงระบบคลังเอกสาร เรียบร้อย';
       const coverLine = hasCover
         ? '[ปก] สกัดรูปปกจาก EPUB เพื่อแสดงในคลังแล้ว'
         : '[ปก] ไม่พบรูปปกใน EPUB — คลังจะแสดงปกสีเริ่มต้น';

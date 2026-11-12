@@ -25,7 +25,7 @@ async function main() {
     password: config.adminDb.password
   });
 
-  console.log('=== ระบบคลัง E-Book: สกัดรูปปกจาก EPUB ที่เผยแพร่แล้ว ===');
+  console.log('=== ระบบระบบคลังเอกสาร: สกัดรูปปกจาก EPUB ที่เผยแพร่แล้ว ===');
   await client.connect();
 
   /* ทุกผลงานที่เผยแพร่แล้วและมีไฟล์ EPUB ในที่จัดเก็บ */
