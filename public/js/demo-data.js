@@ -1132,44 +1132,107 @@
     return out;
   }
 
-  function createStudent(teacher, form) {
+  function createStudent(admin, form) {
+    if (!admin || admin.role !== 'admin') return { error: 'เฉพาะผู้ดูแลระบบเท่านั้นที่สร้างบัญชีได้' };
     if (userByUsername(form.username)) return { error: 'รหัสนักศึกษานี้มีในระบบแล้ว' };
     var deptId = parseInt(form.departmentId, 10);
-    if (ownedDeptIds(teacher).indexOf(deptId) === -1) {
-      return { error: 'อาจารย์ดูแลได้เฉพาะนักศึกษาในแผนกของตนเอง' };
-    }
+    var dept = deptById(deptId);
+    if (!dept || dept.level !== 'department') return { error: 'ไม่พบแผนกที่เลือก' };
     var pwd = form.password || genPassword();
     var u = {
       id: nextId('user'), username: form.username, password: pwd,
-      fullname: form.fullname, role: 'student', email: '', active: true,
+      fullname: form.fullname, role: 'student', email: form.email || '', active: true,
       departmentId: deptId, mustChangePassword: true
     };
     state.users.push(u);
-    addLog(teacher.id, 'user_create', 'สร้างบัญชีนักศึกษา ' + u.username + ' (' + deptName(deptId) + ')');
+    addLog(admin.id, 'user_create', 'สร้างบัญชีนักศึกษา ' + u.username + ' (' + deptName(deptId) + ')');
     save();
     var p = publicUser(u);
     p.generatedPassword = pwd;
     return p;
   }
 
-  function toggleStudentActive(teacher, studentId) {
+  function listStudents(params) {
+    var out = [];
+    for (var i = 0; i < state.users.length; i++) {
+      var u = state.users[i];
+      if (u.role !== 'student') continue;
+      if (params.departmentId && u.departmentId !== parseInt(params.departmentId, 10)) continue;
+      if (params.q && !containsThai(u.fullname, params.q) && !containsThai(u.username, params.q)) continue;
+      var worksCount = 0, publishedCount = 0;
+      for (var j = 0; j < state.works.length; j++) {
+        var w = state.works[j];
+        if (w.members.indexOf(u.id) !== -1) { worksCount++; if (w.status === 'published') publishedCount++; }
+      }
+      var p = publicUser(u);
+      p.worksCount = worksCount;
+      p.publishedCount = publishedCount;
+      out.push(p);
+    }
+    return out;
+  }
+
+  function deleteStudent(admin, studentId) {
+    if (!admin || admin.role !== 'admin') return { error: 'เฉพาะผู้ดูแลระบบเท่านั้นที่ลบบัญชีได้' };
     var u = userById(studentId);
     if (!u || u.role !== 'student') return { error: 'ไม่พบบัญชีนักศึกษานี้' };
-    if (ownedDeptIds(teacher).indexOf(u.departmentId) === -1) return { error: 'ไม่อยู่ในแผนกที่คุณดูแล' };
+    var worksCount = 0;
+    for (var i = 0; i < state.works.length; i++) {
+      if (state.works[i].members.indexOf(u.id) !== -1) worksCount++;
+    }
+    if (worksCount > 0) {
+      return { error: 'ลบบัญชีไม่ได้เพราะนักศึกษามีผลงานผูกอยู่ ' + worksCount + ' รายการ — ใช้ "ปิดใช้งานบัญชี" แทน' };
+    }
+    state.users = state.users.filter(function (x) { return x.id !== studentId; });
+    addLog(admin.id, 'user_delete', 'ลบบัญชีนักศึกษา ' + u.username);
+    save();
+    return { ok: true, id: studentId, username: u.username };
+  }
+
+  function deleteTeacher(admin, teacherId) {
+    if (!admin || admin.role !== 'admin') return { error: 'เฉพาะผู้ดูแลระบบเท่านั้นที่ลบบัญชีได้' };
+    var u = userById(teacherId);
+    if (!u || u.role !== 'teacher') return { error: 'ไม่พบบัญชีอาจารย์นี้' };
+    for (var i = 0; i < state.works.length; i++) {
+      if (state.works[i].advisorId === teacherId) {
+        return { error: 'ลบบัญชีไม่ได้เพราะอาจารย์มีข้อมูลผูกอยู่ (ผลงานที่ปรึกษา) — ใช้ "ปิดใช้งานบัญชี" แทน' };
+      }
+    }
+    for (var j = 0; j < state.grants.length; j++) {
+      if (state.grants[j].grantedBy === teacherId) {
+        return { error: 'ลบบัญชีไม่ได้เพราะอาจารย์มีข้อมูลผูกอยู่ (สิทธิ์ที่ให้ไว้) — ใช้ "ปิดใช้งานบัญชี" แทน' };
+      }
+    }
+    state.users = state.users.filter(function (x) { return x.id !== teacherId; });
+    addLog(admin.id, 'user_delete', 'ลบบัญชีอาจารย์ ' + u.username);
+    save();
+    return { ok: true, id: teacherId, username: u.username };
+  }
+
+  function canManageStudent(actor, u) {
+    if (!actor) return false;
+    if (actor.role === 'admin') return true;
+    return actor.role === 'teacher' && ownedDeptIds(actor).indexOf(u.departmentId) !== -1;
+  }
+
+  function toggleStudentActive(actor, studentId) {
+    var u = userById(studentId);
+    if (!u || u.role !== 'student') return { error: 'ไม่พบบัญชีนักศึกษานี้' };
+    if (!canManageStudent(actor, u)) return { error: 'ไม่อยู่ในแผนกที่คุณดูแล' };
     u.active = !u.active;
-    addLog(teacher.id, 'user_update', (u.active ? 'เปิดใช้งาน' : 'ปิดใช้งาน') + 'บัญชีนักศึกษา ' + u.username);
+    addLog(actor.id, 'user_update', (u.active ? 'เปิดใช้งาน' : 'ปิดใช้งาน') + 'บัญชีนักศึกษา ' + u.username);
     save();
     return publicUser(u);
   }
 
-  function resetStudentPassword(teacher, studentId) {
+  function resetStudentPassword(actor, studentId) {
     var u = userById(studentId);
     if (!u || u.role !== 'student') return { error: 'ไม่พบบัญชีนักศึกษานี้' };
-    if (ownedDeptIds(teacher).indexOf(u.departmentId) === -1) return { error: 'ไม่อยู่ในแผนกที่คุณดูแล' };
+    if (!canManageStudent(actor, u)) return { error: 'ไม่อยู่ในแผนกที่คุณดูแล' };
     var pwd = genPassword();
     u.password = pwd;
     u.mustChangePassword = true;
-    addLog(teacher.id, 'password_reset', 'ตั้งรหัสผ่านใหม่ให้นักศึกษา ' + u.username);
+    addLog(actor.id, 'password_reset', 'ตั้งรหัสผ่านใหม่ให้นักศึกษา ' + u.username);
     save();
     return { id: u.id, username: u.username, fullname: u.fullname, generatedPassword: pwd };
   }
@@ -1390,7 +1453,7 @@
       password_change: 'เปลี่ยนรหัสผ่าน', password_reset: 'ตั้งรหัสผ่านใหม่',
       book_submit: 'ส่งผลงาน', book_resubmit: 'ส่งผลงานแก้ไข', book_approve: 'อนุมัติผลงาน', book_return: 'ส่งกลับผลงาน',
       convert_start: 'เริ่มแปลง E-Book', convert_fail: 'แปลงไม่สำเร็จ',
-      user_create: 'สร้างบัญชีผู้ใช้', user_update: 'แก้ไขบัญชีผู้ใช้',
+      user_create: 'สร้างบัญชีผู้ใช้', user_update: 'แก้ไขบัญชีผู้ใช้', user_delete: 'ลบบัญชีผู้ใช้',
       dept_create: 'สร้างหน่วยงาน', access_grant: 'ให้สิทธิ์ข้ามแผนก', access_revoke: 'เพิกถอนสิทธิ์',
       backup: 'สำรองข้อมูล', restore: 'กู้คืนข้อมูล',
       storage_scan: 'สแกนไฟล์', storage_clean: 'ลบไฟล์ไม่มีเจ้าของ', storage_verify: 'ตรวจความถูกต้องไฟล์'
@@ -1594,9 +1657,7 @@
       return ok(teacherStudents(user, body));
     }
     if (m === 'POST' && p === '/api/teacher/students') {
-      if (user.role !== 'teacher') return deny('เฉพาะอาจารย์สร้างบัญชีนักศึกษาได้');
-      var st = createStudent(user, body);
-      return st.error ? bad(st.error) : ok(st);
+      return deny('เฉพาะผู้ดูแลระบบเท่านั้นที่สร้างบัญชีได้');
     }
     if (m === 'POST' && p.indexOf('/api/teacher/students/') === 0 && p.indexOf('/reset-password') !== -1) {
       var rp = resetStudentPassword(user, parseInt(p.split('/')[4], 10));
@@ -1659,6 +1720,27 @@
     if (m === 'POST' && p.indexOf('/api/admin/teachers/') === 0 && p.indexOf('/toggle-active') !== -1) {
       var tt = toggleTeacherActive(user, parseInt(p.split('/')[4], 10));
       return tt.error ? bad(tt.error) : ok(tt);
+    }
+    if (m === 'DELETE' && p.indexOf('/api/admin/teachers/') === 0) {
+      var dt = deleteTeacher(user, parseInt(p.split('/')[4], 10));
+      return dt.error ? bad(dt.error) : ok(dt);
+    }
+    if (m === 'GET' && p === '/api/admin/students') return ok(listStudents(body));
+    if (m === 'POST' && p === '/api/admin/students') {
+      var st = createStudent(user, body);
+      return st.error ? bad(st.error) : ok(st);
+    }
+    if (m === 'POST' && p.indexOf('/api/admin/students/') === 0 && p.indexOf('/reset-password') !== -1) {
+      var rsp = resetStudentPassword(user, parseInt(p.split('/')[4], 10));
+      return rsp.error ? bad(rsp.error) : ok(rsp);
+    }
+    if (m === 'POST' && p.indexOf('/api/admin/students/') === 0 && p.indexOf('/toggle-active') !== -1) {
+      var tsp = toggleStudentActive(user, parseInt(p.split('/')[4], 10));
+      return tsp.error ? bad(tsp.error) : ok(tsp);
+    }
+    if (m === 'DELETE' && p.indexOf('/api/admin/students/') === 0) {
+      var ds = deleteStudent(user, parseInt(p.split('/')[4], 10));
+      return ds.error ? bad(ds.error) : ok(ds);
     }
     if (m === 'GET' && p === '/api/admin/grants') return ok(listGrants());
     if (m === 'POST' && p === '/api/admin/grants') {

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="สร้างบัญชีนักศึกษา ค้นหา และจัดการรายชื่อนักศึกษาในกลุ่มที่อาจารย์ดูแล">
+  <meta name="description" content="ค้นหาและจัดการรายชื่อนักศึกษาในกลุ่มที่อาจารย์ดูแล (สร้าง/ลบบัญชีเป็นสิทธิ์ของผู้ดูแลระบบ)">
   <title>จัดการนักศึกษา | คลัง E-Book โครงงานและงานวิจัย</title>
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/layout.css">
@@ -43,95 +43,21 @@
     <section class="page-heading" aria-labelledby="students-heading">
       <h1 id="students-heading">จัดการนักศึกษา</h1>
       <p class="page-description">
-        สร้างบัญชีนักศึกษาใหม่ และจัดการรายชื่อในแผนกที่คุณได้รับมอบหมายดูแล
+        ดูรายชื่อนักศึกษาในแผนกที่คุณได้รับมอบหมายดูแล พร้อมรีเซ็ตรหัสผ่านและปิด/เปิดใช้งานบัญชี
       </p>
     </section>
 
-    <section class="panel" aria-labelledby="create-student-heading">
-      <h2 id="create-student-heading">สร้างบัญชีนักศึกษาใหม่</h2>
-      <form id="create-student-form" novalidate>
-        <div class="form-row">
-          <div class="form-field">
-            <label for="student-id">รหัสนักศึกษา <span class="required-mark" aria-hidden="true">*</span></label>
-            <input
-              type="text"
-              id="student-id"
-              name="username"
-              required
-              minlength="5"
-              maxlength="20"
-              pattern="[0-9]+"
-              placeholder="เช่น 66010001"
-              aria-describedby="student-id-hint student-id-error"
-            >
-            <p class="field-hint" id="student-id-hint">ตัวเลขเท่านั้น ใช้เป็น Username ในการเข้าสู่ระบบ</p>
-            <p class="field-error" id="student-id-error" role="alert" hidden></p>
-          </div>
-
-          <div class="form-field">
-            <label for="student-fullname">ชื่อ-นามสกุล <span class="required-mark" aria-hidden="true">*</span></label>
-            <input
-              type="text"
-              id="student-fullname"
-              name="fullname"
-              required
-              minlength="3"
-              maxlength="150"
-              placeholder="เช่น นายสมชาย ใจดี"
-              aria-describedby="student-fullname-error"
-            >
-            <p class="field-error" id="student-fullname-error" role="alert" hidden></p>
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-field">
-            <label for="student-department">แผนก / สาขา <span class="required-mark" aria-hidden="true">*</span></label>
-            <select id="student-department" name="departmentId" required>
-              <option value="">— เลือกแผนกที่คุณดูแล —</option>
-            </select>
-            <p class="field-error" id="student-department-error" role="alert" hidden></p>
-          </div>
-
-          <div class="form-field">
-            <label for="student-email">อีเมล (ไม่บังคับ)</label>
-            <input
-              type="email"
-              id="student-email"
-              name="email"
-              maxlength="100"
-              placeholder="student@example.ac.th"
-              aria-describedby="student-email-error"
-            >
-            <p class="field-error" id="student-email-error" role="alert" hidden></p>
-          </div>
-        </div>
-
-        <div class="form-field">
-          <label for="student-temp-password">รหัสผ่านชั่วคราว <span class="required-mark" aria-hidden="true">*</span></label>
-          <div class="input-with-action">
-            <input
-              type="text"
-              id="student-temp-password"
-              name="tempPassword"
-              required
-              minlength="8"
-              maxlength="100"
-              autocomplete="off"
-              aria-describedby="student-temp-password-hint"
-            >
-            <button type="button" class="btn btn-outline" id="generate-password-btn">สุ่มรหัสผ่าน</button>
-          </div>
-          <p class="field-hint" id="student-temp-password-hint">
-            นักศึกษาจะต้องเปลี่ยนรหัสผ่านเองเมื่อเข้าสู่ระบบครั้งแรก
-          </p>
-        </div>
-
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary" id="create-student-btn">สร้างบัญชีนักศึกษา</button>
-        </div>
-      </form>
-      <div class="form-message" id="create-student-message" role="status" aria-live="polite" hidden></div>
+    <section class="panel" aria-labelledby="student-account-policy-heading">
+      <h2 id="student-account-policy-heading">การสร้างและลบบัญชี</h2>
+      <div class="notice">
+        <p>
+          <strong>ผู้ดูแลระบบเท่านั้น</strong>ที่มีสิทธิ์สร้างและลบบัญชีนักศึกษา
+          หากต้องการเพิ่มหรือลบบัญชี กรุณาติดต่อผู้ดูแลระบบ
+        </p>
+        <p>
+          อาจารย์ยังสามารถรีเซ็ตรหัสผ่าน และปิด/เปิดใช้งานบัญชีนักศึกษาในแผนกที่ดูแลได้ตามปกติ
+        </p>
+      </div>
     </section>
 
     <section class="students-list" aria-labelledby="students-list-heading">

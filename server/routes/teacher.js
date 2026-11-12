@@ -4,6 +4,8 @@
    สิทธิ์:
    - แดชบอร์ด/คลังกลุ่ม/รายละเอียด: อาจารย์ + แอดมิน
    - คิวตรวจ/ตรวจผลงาน/นักศึกษา/สั่งแปลง: เฉพาะอาจารย์ (ตรงโหมดสาธิต)
+   - อาจารย์ดู/รีเซ็ตรหัสผ่าน/ปิด-เปิดบัญชีนักศึกษาได้ แต่ "สร้าง/ลบบัญชี"
+     เป็นสิทธิ์ของแอดมินเท่านั้น
    - ทุกหน้ากรองตามแผนกที่มองเห็น (ดูแลเอง + สิทธิ์ข้ามแผนก)
    ============================================================ */
 'use strict';
@@ -85,9 +87,10 @@ router.get('/students', requireRole('teacher'), asyncWrap(async (req, res) => {
   res.json(await users.teacherStudents(contextUser(req), req.query));
 }));
 
-/* POST /api/teacher/students — สร้างบัญชีนักศึกษา */
-router.post('/students', requireRole('teacher'), asyncWrap(async (req, res) => {
-  res.json(await users.createStudent(contextUser(req), req.body, req.clientIp));
+/* POST /api/teacher/students — ปิดสิทธิ์สร้างบัญชี (แอดมินเท่านั้น)
+   คงเส้นทางไว้เพื่อตอบข้อความไทยที่ชัดเจนแทน 404 */
+router.post('/students', requireRole('teacher'), asyncWrap(async () => {
+  throw new ApiError(403, 'เฉพาะผู้ดูแลระบบเท่านั้นที่สร้างบัญชีได้');
 }));
 
 /* POST /api/teacher/students/:id/reset-password — ตั้งรหัสผ่านใหม่ */

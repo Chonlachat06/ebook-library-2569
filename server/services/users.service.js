@@ -3,8 +3,8 @@
    ------------------------------------------------------------
    - เข้าสู่ระบบด้วย bcrypt (ตรวจ hash ที่ pgcrypto สร้างได้)
    - เปลี่ยนรหัสผ่าน (กติการหัสผ่านตรง validation.js ของ Frontend)
-   - อาจารย์สร้าง/จัดการบัญชีนักศึกษาในแผนกที่ตนดูแล
-   - แอดมินสร้าง/จัดการบัญชีอาจารย์
+   - แอดมินเท่านั้นที่สร้าง/ลบบัญชี (ทั้งนักศึกษาและอาจารย์)
+   - อาจารย์ดูรายชื่อ/รีเซ็ตรหัสผ่าน/ปิด-เปิดบัญชีนักศึกษาในแผนกที่ดูแล
    ============================================================ */
 'use strict';
 
@@ -91,10 +91,15 @@ async function changePassword(userId, oldPassword, newPassword, ip) {
   return { ok: true };
 }
 
-/* ---------- ฝั่งอาจารย์: จัดการนักศึกษาในแผนกที่ดูแล ---------- */
-async function createStudent(teacher, form, ip) {
+/* ---------- ฝั่งแอดมิน: สร้าง/ลบบัญชีนักศึกษา (ทุกแผนก) ---------- */
+async function createStudent(admin, form, ip) {
+  if (!admin || admin.role !== 'admin') {
+    throw new ApiError(403, 'เฉพาะผู้ดูแลระบบเท่านั้นที่สร้างบัญชีได้');
+  }
+
   const username = String(form.username || '').trim();
   const fullname = String(form.fullname || '').trim();
+  const email = String(form.email || '').trim() || null;
   const deptId = parseInt(form.departmentId, 10);
 
   if (!username) throw new ApiError(400, 'กรุณากรอกรหัสนักศึกษา');
@@ -102,60 +107,127 @@ async function createStudent(teacher, form, ip) {
   if (!/^[0-9]{8,12}$/.test(username)) {
     throw new ApiError(400, 'รหัสนักศึกษาต้องเป็นตัวเลข 8-12 หลัก');
   }
+  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    throw new ApiError(400, 'รูปแบบอีเมลไม่ถูกต้อง');
+  }
 
   const dup = await query('SELECT 1 FROM users WHERE username = $1', [username]);
   if (dup.rows.length) throw new ApiError(400, 'รหัสนักศึกษานี้มีในระบบแล้ว');
 
-  if (!teacher.ownedDeptIds.includes(deptId)) {
-    throw new ApiError(403, 'อาจารย์ดูแลได้เฉพาะนักศึกษาในแผนกของตนเอง');
+  const dept = await query('SELECT id, level FROM departments WHERE id = $1', [deptId]);
+  if (!dept.rows.length || dept.rows[0].level !== 'department') {
+    throw new ApiError(400, 'ไม่พบแผนกที่เลือก');
   }
 
   const pwd = form.password || genPassword();
   const hash = bcrypt.hashSync(pwd, 10);
 
-  const r = await withTx(async (client) => {
+  const uid = await withTx(async (client) => {
     const ins = await client.query(
-      `INSERT INTO users (username, password_hash, fullname, role, student_code, department_id, must_change_password)
-       VALUES ($1, $2, $3, 'student', $4, $5, TRUE)
+      `INSERT INTO users (username, password_hash, fullname, role, email, student_code, department_id, must_change_password)
+       VALUES ($1, $2, $3, 'student', $4, $5, $6, TRUE)
        RETURNING id`,
-      [username, hash, fullname, username, deptId]
+      [username, hash, fullname, email, username, deptId]
     );
-    const uid = ins.rows[0].id;
-    await addLog(client, teacher.id, 'user_create',
+    const id = ins.rows[0].id;
+    await addLog(client, admin.id, 'user_create',
       'สร้างบัญชีนักศึกษา ' + username + ' (' + await deptNameOf(client, deptId) + ')', ip);
-    return uid;
+    return id;
   });
 
-  const detail = await query(USER_SELECT, [r]);
+  const detail = await query(USER_SELECT, [uid]);
   const out = toPublicUser(detail.rows[0]);
   out.generatedPassword = pwd;
   return out;
 }
 
-async function toggleStudentActive(teacher, studentId, ip) {
+async function deleteStudent(admin, studentId, ip) {
+  if (!admin || admin.role !== 'admin') {
+    throw new ApiError(403, 'เฉพาะผู้ดูแลระบบเท่านั้นที่ลบบัญชีได้');
+  }
   const u = await loadUserById(studentId);
   if (!u || u.role !== 'student') throw new ApiError(404, 'ไม่พบบัญชีนักศึกษานี้');
-  if (!teacher.ownedDeptIds.includes(u.department_id)) {
+
+  const refs = await query(
+    'SELECT count(*) AS c FROM work_members WHERE student_id = $1', [studentId]);
+  const worksCount = Number(refs.rows[0].c);
+  if (worksCount > 0) {
+    throw new ApiError(409,
+      'ลบบัญชีไม่ได้เพราะนักศึกษามีผลงานผูกอยู่ ' + worksCount + ' รายการ — ใช้ "ปิดใช้งานบัญชี" แทน');
+  }
+
+  await withTx(async (client) => {
+    await client.query('DELETE FROM users WHERE id = $1', [studentId]);
+    await addLog(client, admin.id, 'user_delete', 'ลบบัญชีนักศึกษา ' + u.username, ip);
+  });
+  return { ok: true, id: studentId, username: u.username };
+}
+
+/* รายชื่อนักศึกษาทั้งหมด (แอดมิน) — กรองแผนก/ค้นหาได้ */
+async function listStudents(params) {
+  const args = [];
+  let where = 'u.role = \'student\'';
+  if (params && params.departmentId) {
+    args.push(parseInt(params.departmentId, 10));
+    where += ' AND u.department_id = $' + args.length;
+  }
+  if (params && params.q) {
+    args.push('%' + String(params.q).trim() + '%');
+    where += ' AND (u.fullname ILIKE $' + args.length + ' OR u.username::text ILIKE $' + args.length + ')';
+  }
+  const r = await query(
+    `SELECT u.id, u.username, u.fullname, u.role, u.email, u.is_active,
+            u.must_change_password, u.department_id, d.name AS department_name,
+            (SELECT count(*) FROM work_members wm JOIN works w ON w.id = wm.work_id
+               WHERE wm.student_id = u.id) AS works_count,
+            (SELECT count(*) FROM work_members wm JOIN works w ON w.id = wm.work_id
+               WHERE wm.student_id = u.id AND w.status = 'published') AS published_count
+     FROM users u
+     LEFT JOIN departments d ON d.id = u.department_id
+     WHERE ${where}
+     ORDER BY u.id`,
+    args
+  );
+  return r.rows.map((row) => {
+    const p = toPublicUser(row);
+    p.worksCount = Number(row.works_count);
+    p.publishedCount = Number(row.published_count);
+    return p;
+  });
+}
+
+/* รีเซ็ต/ปิด-เปิดบัญชีนักศึกษา — อาจารย์ทำได้เฉพาะแผนกที่ดูแล แอดมินทำได้ทุกแผนก */
+function canManageStudent(actor, u) {
+  if (!actor) return false;
+  if (actor.role === 'admin') return true;
+  return actor.role === 'teacher' && Array.isArray(actor.ownedDeptIds)
+    && actor.ownedDeptIds.includes(u.department_id);
+}
+
+async function toggleStudentActive(actor, studentId, ip) {
+  const u = await loadUserById(studentId);
+  if (!u || u.role !== 'student') throw new ApiError(404, 'ไม่พบบัญชีนักศึกษานี้');
+  if (!canManageStudent(actor, u)) {
     throw new ApiError(403, 'ไม่อยู่ในแผนกที่คุณดูแล');
   }
   await query('UPDATE users SET is_active = NOT is_active WHERE id = $1', [studentId]);
-  await addLog(query, teacher.id, 'user_update',
+  await addLog(query, actor.id, 'user_update',
     (u.is_active ? 'ปิดใช้งาน' : 'เปิดใช้งาน') + 'บัญชีนักศึกษา ' + u.username, ip);
 
   const fresh = await loadUserById(studentId);
   return toPublicUser(fresh);
 }
 
-async function resetStudentPassword(teacher, studentId, ip) {
+async function resetStudentPassword(actor, studentId, ip) {
   const u = await loadUserById(studentId);
   if (!u || u.role !== 'student') throw new ApiError(404, 'ไม่พบบัญชีนักศึกษานี้');
-  if (!teacher.ownedDeptIds.includes(u.department_id)) {
+  if (!canManageStudent(actor, u)) {
     throw new ApiError(403, 'ไม่อยู่ในแผนกที่คุณดูแล');
   }
   const pwd = genPassword();
   const hash = bcrypt.hashSync(pwd, 10);
   await query('UPDATE users SET password_hash = $1, must_change_password = TRUE WHERE id = $2', [hash, studentId]);
-  await addLog(query, teacher.id, 'password_reset', 'ตั้งรหัสผ่านใหม่ให้นักศึกษา ' + u.username, ip);
+  await addLog(query, actor.id, 'password_reset', 'ตั้งรหัสผ่านใหม่ให้นักศึกษา ' + u.username, ip);
   return { id: u.id, username: u.username, fullname: u.fullname, generatedPassword: pwd };
 }
 
@@ -293,6 +365,39 @@ async function toggleTeacherActive(admin, teacherId, ip) {
   return toPublicUser(fresh);
 }
 
+async function deleteTeacher(admin, teacherId, ip) {
+  if (!admin || admin.role !== 'admin') {
+    throw new ApiError(403, 'เฉพาะผู้ดูแลระบบเท่านั้นที่ลบบัญชีได้');
+  }
+  const u = await loadUserById(teacherId);
+  if (!u || u.role !== 'teacher') throw new ApiError(404, 'ไม่พบบัญชีอาจารย์นี้');
+
+  const refs = await query(
+    `SELECT
+       (SELECT count(*) FROM works WHERE advisor_id = $1) AS works_count,
+       (SELECT count(*) FROM reviews WHERE reviewer_id = $1) AS reviews_count,
+       (SELECT count(*) FROM conversions WHERE requested_by = $1) AS conversions_count,
+       (SELECT count(*) FROM cross_dept_access WHERE granted_by = $1) AS grants_count`,
+    [teacherId]
+  );
+  const row = refs.rows[0];
+  const parts = [];
+  if (Number(row.works_count)) parts.push('ผลงานที่ปรึกษา ' + Number(row.works_count) + ' เล่ม');
+  if (Number(row.reviews_count)) parts.push('ประวัติการตรวจ ' + Number(row.reviews_count) + ' รายการ');
+  if (Number(row.conversions_count)) parts.push('งานแปลง ' + Number(row.conversions_count) + ' รายการ');
+  if (Number(row.grants_count)) parts.push('สิทธิ์ที่ให้ไว้ ' + Number(row.grants_count) + ' รายการ');
+  if (parts.length) {
+    throw new ApiError(409,
+      'ลบบัญชีไม่ได้เพราะอาจารย์มีข้อมูลผูกอยู่ (' + parts.join(', ') + ') — ใช้ "ปิดใช้งานบัญชี" แทน');
+  }
+
+  await withTx(async (client) => {
+    await client.query('DELETE FROM users WHERE id = $1', [teacherId]);
+    await addLog(client, admin.id, 'user_delete', 'ลบบัญชีอาจารย์ ' + u.username, ip);
+  });
+  return { ok: true, id: teacherId, username: u.username };
+}
+
 /* ---------- รายชื่ออาจารย์ที่ปรึกษา (ใช้ในฟอร์มส่งผลงาน) ---------- */
 async function advisors(user) {
   const r = await query(`
@@ -334,7 +439,7 @@ async function deptNameOf(client, deptId) {
 
 module.exports = {
   login, changePassword,
-  createStudent, toggleStudentActive, resetStudentPassword, teacherStudents,
-  listTeachers, createTeacher, updateTeacherDepartments, resetTeacherPassword, toggleTeacherActive,
+  createStudent, deleteStudent, listStudents, toggleStudentActive, resetStudentPassword, teacherStudents,
+  listTeachers, createTeacher, updateTeacherDepartments, resetTeacherPassword, toggleTeacherActive, deleteTeacher,
   advisors, listUsers, genPassword, allRulesPassed
 };

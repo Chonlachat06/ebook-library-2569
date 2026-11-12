@@ -147,7 +147,7 @@ const ACTION_LABELS = {
   password_change: 'เปลี่ยนรหัสผ่าน', password_reset: 'ตั้งรหัสผ่านใหม่',
   book_submit: 'ส่งผลงาน', book_resubmit: 'ส่งผลงานแก้ไข', book_approve: 'อนุมัติผลงาน', book_return: 'ส่งกลับผลงาน',
   convert_start: 'เริ่มแปลง E-Book', convert_success: 'แปลง E-Book สำเร็จ', convert_fail: 'แปลงไม่สำเร็จ',
-  user_create: 'สร้างบัญชีผู้ใช้', user_update: 'แก้ไขบัญชีผู้ใช้',
+  user_create: 'สร้างบัญชีผู้ใช้', user_update: 'แก้ไขบัญชีผู้ใช้', user_delete: 'ลบบัญชีผู้ใช้',
   dept_create: 'สร้างหน่วยงาน', access_grant: 'ให้สิทธิ์ข้ามแผนก', access_revoke: 'เพิกถอนสิทธิ์',
   backup: 'สำรองข้อมูล', restore: 'กู้คืนข้อมูล',
   storage_scan: 'สแกนไฟล์', storage_clean: 'ลบไฟล์ไม่มีเจ้าของ', storage_verify: 'ตรวจความถูกต้องไฟล์',

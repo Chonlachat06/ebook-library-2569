@@ -221,7 +221,7 @@ resp() { # USER PAGES_CSV LABEL
 resp "" "/index.html,/library/index.html,/library/book.html%3Fid%3D113,/library/read.html%3Fid%3D113" "สาธารณะ"
 resp "66010001" "/student/dashboard.html,/student/my-works.html,/student/submit.html,/student/search.html" "นักศึกษา"
 resp "teacher1" "/teacher/dashboard.html,/teacher/review.html,/teacher/conversions.html,/teacher/group-library.html,/teacher/students.html" "อาจารย์"
-resp "admin" "/admin/dashboard.html,/admin/audit-logs.html,/admin/backup.html,/admin/storage.html,/admin/teachers.html,/admin/departments.html,/admin/permissions.html" "แอดมิน"
+resp "admin" "/admin/dashboard.html,/admin/audit-logs.html,/admin/backup.html,/admin/storage.html,/admin/teachers.html,/admin/students.html,/admin/departments.html,/admin/permissions.html" "แอดมิน"
 
 # ============================================================
 section "ภาพหลักฐาน (tests/screenshots/phase8/)"

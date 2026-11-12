@@ -316,15 +316,16 @@ req GET "/api/teacher/students?q=$(jq -rn --arg x 'สมชาย' '$x|@uri')" 
 ok "ค้นหานักศึกษาด้วยชื่อไทย" "1" "$(jq1 'length')"
 req POST /api/teacher/students "$T1" \
   '{"username":"66019999","fullname":"นายทดสอบ ระบบจริง","departmentId":100}'
-ok "สร้างบัญชีนักศึกษาใหม่สำเร็จ (ต้องเปลี่ยนรหัสครั้งแรก)" "200|true" \
+ok "อาจารย์สร้างบัญชีนักศึกษาไม่ได้ (แอดมินเท่านั้น) → 403" \
+  "403|เฉพาะผู้ดูแลระบบเท่านั้นที่สร้างบัญชีได้" "$CODE|$(jq1 '.error')"
+req POST /api/admin/students "$A" \
+  '{"username":"66019999","fullname":"นายทดสอบ ระบบจริง","departmentId":100}'
+ok "แอดมินสร้างบัญชีนักศึกษาใหม่สำเร็จ (ต้องเปลี่ยนรหัสครั้งแรก)" "200|true" \
   "$CODE|$(jq1 '.mustChangePassword')"
 GEN_PWD=$(jq1 '.generatedPassword')
 ok "ระบบสร้างรหัสผ่านชั่วคราวให้" "yes" "$([ -n "$GEN_PWD" ] && [ "$GEN_PWD" != "null" ] && echo yes || echo no)"
 NEW_STUDENT_ID=$(jq1 '.id')
-req POST /api/teacher/students "$T1" \
-  '{"username":"66029999","fullname":"นายต่างแผนก","departmentId":101}'
-ok "สร้างนักศึกษานอกแผนกที่ดูแล → 403" "403" "$CODE"
-req POST /api/teacher/students "$T1" \
+req POST /api/admin/students "$A" \
   '{"username":"66019999","fullname":"ซ้ำ","departmentId":100}'
 ok "รหัสนักศึกษาซ้ำ → 400" "400" "$CODE"
 req POST "/api/teacher/students/$NEW_STUDENT_ID/reset-password" "$T1" '{}'
@@ -454,6 +455,34 @@ LOGIN_FAILS=$((LOGIN_FAILS+1))
 ok "อาจารย์ที่ถูกปิดล็อกอินไม่ได้" "400|บัญชีนี้ถูกระงับการใช้งาน" "$CODE|$(jq1 '.error')"
 req POST "/api/admin/teachers/$T9_ID/toggle-active" "$A" '{}'
 ok "เปิดใช้งานคืน" "200|true" "$CODE|$(jq1 '.active')"
+
+# --- บัญชีนักศึกษา: แอดมินสร้าง/ลบได้ทุกแผนก ---
+req GET /api/admin/students "$A"
+ok "แอดมินเห็นรายชื่อนักศึกษาทุกแผนก" "9" "$(jq1 'length')"
+req POST /api/admin/students "$A" \
+  '{"username":"66029999","fullname":"นายทดสอบ ลบได้","departmentId":101}'
+ok "แอดมินสร้างนักศึกษาแผนกอื่นได้" "200|student|101" \
+  "$CODE|$(jq1 '.role')|$(jq1 '.departmentId')"
+TMP_STUDENT_ID=$(jq1 '.id')
+req DELETE "/api/admin/students/$TMP_STUDENT_ID" "$A"
+ok "แอดมินลบบัญชีนักศึกษาที่ไม่มีผลงานได้" "200|true" "$CODE|$(jq1 '.ok')"
+req DELETE /api/admin/students/10 "$A"
+ok "ลบบัญชีนักศึกษาที่มีผลงาน → 409 พร้อมคำแนะนำ" "409" "$CODE"
+okhas "ข้อความแนะนำให้ปิดใช้งานแทน" 'ใช้ "ปิดใช้งานบัญชี" แทน' "$(jq1 '.error')"
+
+# --- บัญชีอาจารย์: ลบได้เฉพาะบัญชีที่ไม่มีข้อมูลผูก ---
+req DELETE /api/admin/teachers/2 "$A"
+ok "ลบอาจารย์ที่มีผลงาน/ประวัติตรวจ → 409" "409" "$CODE"
+req POST /api/admin/teachers "$A" \
+  "{\"username\":\"teacher-delete-me\",\"fullname\":\"อาจารย์ทดสอบลบ\",\"email\":\"td@college.ac.th\",\"departmentIds\":[$NEW_DEPT_ID]}"
+ok "สร้างบัญชีอาจารย์ชั่วคราวสำหรับทดสอบลบ" "200|teacher" "$CODE|$(jq1 '.role')"
+TMP_TEACHER_ID=$(jq1 '.id')
+req DELETE "/api/admin/teachers/$TMP_TEACHER_ID" "$A"
+ok "แอดมินลบบัญชีอาจารย์ที่ไม่มีข้อมูลผูกได้" "200|true" "$CODE|$(jq1 '.ok')"
+req POST /api/teacher/students "$T1" \
+  '{"username":"66029999","fullname":"นายทดสอบ","departmentId":100}'
+ok "อาจารย์ยังสร้างบัญชีไม่ได้แม้ในแผนกตัวเอง → 403" \
+  "403|เฉพาะผู้ดูแลระบบเท่านั้นที่สร้างบัญชีได้" "$CODE|$(jq1 '.error')"
 
 # --- สิทธิ์ข้ามแผนก ---
 req GET /api/admin/grants "$A"

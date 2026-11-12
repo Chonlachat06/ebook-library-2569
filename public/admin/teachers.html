@@ -34,6 +34,7 @@
       <li><a href="/admin/dashboard.html">หน้าหลัก</a></li>
       <li><a href="/admin/departments.html">คณะ/สาขา/แผนก</a></li>
       <li><a href="/admin/teachers.html" aria-current="page">บัญชีอาจารย์</a></li>
+      <li><a href="/admin/students.html">บัญชีนักศึกษา</a></li>
       <li><a href="/admin/permissions.html">สิทธิ์ข้ามแผนก</a></li>
       <li><a href="/admin/storage.html">ข้อมูลจัดเก็บ</a></li>
       <li><a href="/admin/audit-logs.html">บันทึกการใช้งาน</a></li>
@@ -198,7 +199,12 @@
           <div class="form-actions modal-actions-row">
             <button type="button" class="btn btn-outline" id="reset-teacher-password-btn">รีเซ็ตรหัสผ่าน</button>
             <button type="button" class="btn btn-outline" id="toggle-teacher-account-btn">ปิด/เปิดใช้งานบัญชี</button>
+            <button type="button" class="btn btn-danger" id="delete-teacher-account-btn">ลบบัญชีถาวร</button>
           </div>
+          <p class="field-hint">
+            การลบบัญชีถาวรทำได้เฉพาะบัญชีที่ยังไม่มีผลงาน ประวัติการตรวจ งานแปลง หรือสิทธิ์ผูกอยู่
+            — ถ้ามีข้อมูลแล้วให้ใช้ "ปิดใช้งานบัญชี" แทน
+          </p>
         </div>
       </div>
     </div>

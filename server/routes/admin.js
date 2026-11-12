@@ -71,6 +71,42 @@ router.post('/teachers/:id/toggle-active', asyncWrap(async (req, res) => {
     contextUser(req), parseInt(req.params.id, 10), req.clientIp));
 }));
 
+/* DELETE /api/admin/teachers/:id — ลบบัญชีอาจารย์ (เฉพาะแอดมิน) */
+router.delete('/teachers/:id', asyncWrap(async (req, res) => {
+  res.json(await users.deleteTeacher(
+    contextUser(req), parseInt(req.params.id, 10), req.clientIp));
+}));
+
+/* ---------- บัญชีนักศึกษา (เฉพาะแอดมิน) ---------- */
+
+/* GET /api/admin/students — รายชื่อนักศึกษาทุกแผนก */
+router.get('/students', asyncWrap(async (req, res) => {
+  res.json(await users.listStudents(req.query));
+}));
+
+/* POST /api/admin/students — สร้างบัญชีนักศึกษา */
+router.post('/students', asyncWrap(async (req, res) => {
+  res.json(await users.createStudent(contextUser(req), req.body, req.clientIp));
+}));
+
+/* POST /api/admin/students/:id/reset-password — ตั้งรหัสผ่านใหม่ */
+router.post('/students/:id/reset-password', asyncWrap(async (req, res) => {
+  res.json(await users.resetStudentPassword(
+    contextUser(req), parseInt(req.params.id, 10), req.clientIp));
+}));
+
+/* POST /api/admin/students/:id/toggle-active — เปิด/ปิดบัญชี */
+router.post('/students/:id/toggle-active', asyncWrap(async (req, res) => {
+  res.json(await users.toggleStudentActive(
+    contextUser(req), parseInt(req.params.id, 10), req.clientIp));
+}));
+
+/* DELETE /api/admin/students/:id — ลบบัญชีนักศึกษา */
+router.delete('/students/:id', asyncWrap(async (req, res) => {
+  res.json(await users.deleteStudent(
+    contextUser(req), parseInt(req.params.id, 10), req.clientIp));
+}));
+
 /* ---------- สิทธิ์ข้ามแผนก ---------- */
 
 /* GET /api/admin/grants — รายการสิทธิ์ที่ยังมีผล */

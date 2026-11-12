@@ -1,6 +1,7 @@
 /* ============================================================
    pages/teacher-students.js — จัดการนักศึกษา (teacher/students.html)
-   สร้างบัญชี + สุ่มรหัสผ่าน + ค้นหา + รีเซ็ตรหัสผ่าน/ปิดบัญชี
+   ค้นหา + รีเซ็ตรหัสผ่าน + ปิด/เปิดบัญชี ในแผนกที่ดูแล
+   หมายเหตุ: การสร้าง/ลบบัญชีเป็นสิทธิ์ของผู้ดูแลระบบเท่านั้น
    ============================================================ */
 (function () {
   'use strict';
@@ -8,80 +9,21 @@
   Auth.require(['teacher']).then(function (user) {
     if (!user) return;
 
-    var form = document.getElementById('create-student-form');
-    var msg = document.getElementById('create-student-message');
     var tbody = document.querySelector('#students-table tbody');
     var pagination = document.getElementById('students-pagination');
     var modalMsg = null;
     var activeStudent = null;
 
-    /* ---------- แบบฟอร์มสร้างบัญชี ---------- */
-    /* เติมแผนกที่ดูแลลง dropdown (ทั้งของฟอร์มและตัวกรอง) */
-    var deptSelect = document.getElementById('student-department');
+    /* ---------- เติมแผนกที่ดูแลลงตัวกรอง ---------- */
     var filterDept = document.getElementById('student-filter-department');
     API.get('/api/departments').then(function (res) {
       if (res.status !== 200) return;
       res.body.forEach(function (d) {
         if (user.departmentIds.indexOf(d.id) === -1) return;
-        var opt1 = document.createElement('option');
-        opt1.value = d.id;
-        opt1.textContent = d.name;
-        deptSelect.appendChild(opt1);
-        var opt2 = document.createElement('option');
-        opt2.value = d.id;
-        opt2.textContent = d.name;
-        filterDept.appendChild(opt2);
-      });
-    });
-
-    /* สุ่มรหัสผ่าน */
-    document.getElementById('generate-password-btn').addEventListener('click', function () {
-      var chars = 'abcdefghjkmnpqrstuvwxyz23456789ABCDEFGHJKMNPQRSTUVWXYZ';
-      var pwd = '';
-      for (var i = 0; i < 8; i++) pwd += chars.charAt(Math.floor(Math.random() * chars.length));
-      document.getElementById('student-temp-password').value = pwd;
-    });
-
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      Validation.clearAll(form);
-      UI.formMessage(msg, '');
-      var idInp = document.getElementById('student-id');
-      var nameInp = document.getElementById('student-fullname');
-      var pwdInp = document.getElementById('student-temp-password');
-      var ok = true;
-      ok = Validation.checkDigits(idInp, 'รหัสนักศึกษา', 8) && ok;
-      ok = Validation.checkRequired(nameInp, 'ชื่อ-นามสกุล') && ok;
-      if (!deptSelect.value) {
-        Validation.fieldError(deptSelect, 'กรุณาเลือกแผนก');
-        ok = false;
-      }
-      ok = Validation.checkEmail(document.getElementById('student-email'), 'อีเมล ') && ok;
-      ok = Validation.checkRequired(pwdInp, 'รหัสผ่านชั่วคราว') && ok;
-      if (ok && pwdInp.value.length < 8) {
-        Validation.fieldError(pwdInp, 'รหัสผ่านชั่วคราวต้องมีอย่างน้อย 8 ตัวอักษร');
-        ok = false;
-      }
-      if (!ok) return;
-
-      API.post('/api/teacher/students', {
-        username: idInp.value.trim(),
-        fullname: nameInp.value.trim(),
-        email: document.getElementById('student-email').value.trim(),
-        departmentId: deptSelect.value,
-        password: pwdInp.value
-      }).then(function (res) {
-        if (res.status !== 200) {
-          UI.formMessage(msg, 'สร้างบัญชีไม่สำเร็จ: ' + (res.body.error || ''), 'error');
-          return;
-        }
-        var s = res.body;
-        UI.formMessage(msg,
-          'สร้างบัญชีนักศึกษาเรียบร้อย — รหัสผู้ใช้: ' + s.username +
-          ' รหัสผ่านชั่วคราว: ' + s.generatedPassword +
-          ' (นักศึกษาต้องเปลี่ยนรหัสผ่านเองเมื่อเข้าครั้งแรก)', 'success');
-        form.reset();
-        load();
+        var opt = document.createElement('option');
+        opt.value = d.id;
+        opt.textContent = d.name;
+        filterDept.appendChild(opt);
       });
     });
 

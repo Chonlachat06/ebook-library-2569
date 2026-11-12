@@ -221,6 +221,21 @@
       });
     });
 
+    document.getElementById('delete-teacher-account-btn').addEventListener('click', function () {
+      if (!activeTeacher) return;
+      var name = activeTeacher.fullname + ' (' + activeTeacher.username + ')';
+      if (!window.confirm('ยืนยันการลบบัญชีอาจารย์ ' + name + '?\n\nการลบถาวรไม่สามารถย้อนกลับได้')) return;
+      API.del('/api/admin/teachers/' + activeTeacher.id).then(function (res) {
+        if (res.status !== 200) {
+          UI.formMessage(modalMsg, res.body.error || 'ลบบัญชีไม่สำเร็จ', 'error');
+          return;
+        }
+        UI.closeModal('teacher-modal');
+        activeTeacher = null;
+        load();
+      });
+    });
+
     load();
   });
 })();
