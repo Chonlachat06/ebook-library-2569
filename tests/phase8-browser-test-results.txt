@@ -74,9 +74,10 @@ PASS  responsive แอดมิน: สรุปผลวัดครบทุ�
      /admin/backup.html | scrollWidth=390px | PASS
      /admin/storage.html | scrollWidth=390px | PASS
      /admin/teachers.html | scrollWidth=390px | PASS
+     /admin/students.html | scrollWidth=390px | PASS
      /admin/departments.html | scrollWidth=390px | PASS
      /admin/permissions.html | scrollWidth=390px | PASS
-PASS  responsive แอดมิน: ไม่มีแถบเลื่อนแนวนอนทุกหน้า (7/7)
+PASS  responsive แอดมิน: ไม่มีแถบเลื่อนแนวนอนทุกหน้า (8/8)
 
 ===== ภาพหลักฐาน (tests/screenshots/phase8/) =====
 PASS  ภาพชั้นหนังสือบนจอเดสก์ท็อป
