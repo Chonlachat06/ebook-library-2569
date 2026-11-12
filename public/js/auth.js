@@ -112,7 +112,8 @@
       submitBtn.textContent = 'กำลังตรวจสอบ...';
       API.post('/api/auth/login', {
         username: username.value.trim(),
-        password: password.value
+        password: password.value,
+        remember: (document.getElementById('remember-me') || {}).checked ? true : false
       }).then(function (res) {
         submitBtn.disabled = false;
         submitBtn.textContent = 'เข้าสู่ระบบ';

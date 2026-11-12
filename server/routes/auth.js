@@ -22,6 +22,11 @@ router.post('/login', asyncWrap(async (req, res) => {
 
   /* ผูกเซสชันฝั่งเซิร์ฟเวอร์ (คุกกี้ HttpOnly) */
   req.session.userId = user.id;
+  /* จดจำฉัน: ต่ออายุคุกกี้ 15 วัน (rolling ต่ออายุทุกครั้งที่ใช้งาน) */
+  const remember = req.body && (req.body.remember === true || req.body.remember === 'true' || req.body.remember === '1');
+  req.session.cookie.maxAge = remember
+    ? 15 * 24 * 60 * 60 * 1000
+    : 12 * 60 * 60 * 1000;
   await new Promise((resolve) => req.session.save(resolve));
 
   res.json({ user });
