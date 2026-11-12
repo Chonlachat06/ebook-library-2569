@@ -21,7 +21,7 @@ const { query } = require('../db');
 const USER_SELECT = `
   SELECT u.id, u.username, u.fullname, u.role, u.email,
          u.must_change_password, u.is_active,
-         u.department_id, d.name AS department_name,
+         u.student_kind, u.department_id, d.name AS department_name,
          (SELECT array_agg(td.department_id ORDER BY td.department_id)
             FROM teacher_departments td WHERE td.teacher_id = u.id) AS teacher_dept_ids,
          (SELECT array_agg(g.department_id ORDER BY g.department_id)
@@ -48,6 +48,7 @@ function toPublicUser(row) {
   if (row.role === 'student') {
     out.departmentId = row.department_id;
     out.departmentName = row.department_name || '—';
+    out.studentKind = row.student_kind || 'college';
   }
   if (row.role === 'teacher') {
     out.departmentIds = row.teacher_dept_ids || [];

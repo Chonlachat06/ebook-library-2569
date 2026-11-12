@@ -203,6 +203,29 @@
     fetchMe();
   }
 
+  /* ---------- โลโก้และชื่อวิทยาลัย (ทุกหน้า) ---------- */
+  function renderBrand() {
+    var logo = document.querySelector('.brand-logo');
+    if (logo) {
+      logo.innerHTML = '<img src="/images/college-logo.svg" alt="โลโก้วิทยาลัยอาชีวศึกษานครศรีธรรมราช" style="height:40px;width:auto;display:block;">';
+    }
+    var title = document.querySelector('.site-title');
+    if (title && title.textContent.indexOf('วิทยาลัยอาชีวศึกษานครศรีธรรมราช') === -1) {
+      var sub = document.querySelector('.site-subtitle');
+      if (!sub) {
+        sub = document.createElement('p');
+        sub.className = 'site-subtitle';
+        if (title.parentNode) title.parentNode.appendChild(sub);
+      }
+      if (sub && !sub.textContent) sub.textContent = 'วิทยาลัยอาชีวศึกษานครศรีธรรมราช';
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', renderBrand);
+  } else {
+    renderBrand();
+  }
+
   window.Auth = {
     require: require,
     fetchMe: fetchMe,

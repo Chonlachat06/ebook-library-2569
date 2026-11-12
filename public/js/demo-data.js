@@ -37,14 +37,14 @@
     { id: 2, username: 'teacher1', password: 'demo1234', fullname: 'อาจารย์สมศักดิ์ ใจดีทำ', role: 'teacher', email: 'somsak@college.ac.th', active: true, departmentIds: [100], mustChangePassword: false },
     { id: 3, username: 'teacher2', password: 'demo1234', fullname: 'อาจารย์วิภา ลักษณะดี', role: 'teacher', email: 'wipa@college.ac.th', active: true, departmentIds: [101, 102], mustChangePassword: false },
     { id: 4, username: 'teacher3', password: 'demo1234', fullname: 'อาจารย์ประเสริฐ บัญชีดี', role: 'teacher', email: 'prasert@college.ac.th', active: true, departmentIds: [103], mustChangePassword: false },
-    { id: 10, username: '66010001', password: 'demo1234', fullname: 'นายสมชาย ใจดี', role: 'student', email: '', active: true, departmentId: 100, mustChangePassword: false },
-    { id: 11, username: '66010002', password: 'demo1234', fullname: 'นางสาวสมหญิง ใจงาม', role: 'student', email: '', active: true, departmentId: 100, mustChangePassword: true },
-    { id: 12, username: '66010003', password: 'demo1234', fullname: 'นายสมพงษ์ เรียนดี', role: 'student', email: '', active: true, departmentId: 100, mustChangePassword: false },
-    { id: 13, username: '66010004', password: 'demo1234', fullname: 'นายสมศักดิ์ มานะกิจ', role: 'student', email: '', active: true, departmentId: 100, mustChangePassword: false },
-    { id: 20, username: '66020001', password: 'demo1234', fullname: 'นางสาวปิยะมล ช่างไฟดี', role: 'student', email: '', active: true, departmentId: 101, mustChangePassword: false },
-    { id: 21, username: '66020002', password: 'demo1234', fullname: 'นายวิชัย ไฟฟ้ากิจ', role: 'student', email: '', active: true, departmentId: 101, mustChangePassword: false },
-    { id: 22, username: '66021001', password: 'demo1234', fullname: 'นายธนกฤต อิเล็กดี', role: 'student', email: '', active: true, departmentId: 102, mustChangePassword: false },
-    { id: 30, username: '66030001', password: 'demo1234', fullname: 'นายอนุชา บัญชีการ', role: 'student', email: '', active: true, departmentId: 103, mustChangePassword: false }
+    { id: 10, username: '66010001', password: 'demo1234', fullname: 'นายสมชาย ใจดี', role: 'student', email: '', active: true, studentKind: 'college', departmentId: 100, mustChangePassword: false },
+    { id: 11, username: '66010002', password: 'demo1234', fullname: 'นางสาวสมหญิง ใจงาม', role: 'student', email: '', active: true, studentKind: 'college', departmentId: 100, mustChangePassword: true },
+    { id: 12, username: '66010003', password: 'demo1234', fullname: 'นายสมพงษ์ เรียนดี', role: 'student', email: '', active: true, studentKind: 'college', departmentId: 100, mustChangePassword: false },
+    { id: 13, username: '66010004', password: 'demo1234', fullname: 'นายสมศักดิ์ มานะกิจ', role: 'student', email: '', active: true, studentKind: 'college', departmentId: 100, mustChangePassword: false },
+    { id: 20, username: '66020001', password: 'demo1234', fullname: 'นางสาวปิยะมล ช่างไฟดี', role: 'student', email: '', active: true, studentKind: 'college', departmentId: 101, mustChangePassword: false },
+    { id: 21, username: '66020002', password: 'demo1234', fullname: 'นายวิชัย ไฟฟ้ากิจ', role: 'student', email: '', active: true, studentKind: 'college', departmentId: 101, mustChangePassword: false },
+    { id: 22, username: '66021001', password: 'demo1234', fullname: 'นายธนกฤต อิเล็กดี', role: 'student', email: '', active: true, studentKind: 'college', departmentId: 102, mustChangePassword: false },
+    { id: 30, username: '66030001', password: 'demo1234', fullname: 'นายอนุชา บัญชีการ', role: 'student', email: '', active: true, studentKind: 'college', departmentId: 103, mustChangePassword: false }
   ];
 
   /* ---------- ตัวช่วยพื้นฐาน ---------- */
@@ -102,6 +102,7 @@
     if (u.role === 'student') {
       out.departmentId = u.departmentId;
       out.departmentName = deptName(u.departmentId);
+      out.studentKind = u.studentKind || 'college';
     }
     if (u.role === 'teacher') {
       out.departmentIds = u.departmentIds.slice();
@@ -1156,6 +1157,7 @@
     var u = {
       id: nextId('user'), username: form.username, password: pwd,
       fullname: form.fullname, role: 'student', email: form.email || '', active: true,
+      studentKind: form.studentKind === 'school' ? 'school' : 'college',
       departmentId: deptId, mustChangePassword: true
     };
     state.users.push(u);

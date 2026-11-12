@@ -71,6 +71,7 @@
         fullname: nameInp.value.trim(),
         email: document.getElementById('student-email').value.trim(),
         departmentId: deptSelect.value,
+        studentKind: document.getElementById('student-kind').value,
         password: pwdInp.value
       }).then(function (res) {
         if (res.status !== 200) {
@@ -98,7 +99,7 @@
         allStudents = res.body;
         tbody.innerHTML = '';
         if (!allStudents.length) {
-          tbody.innerHTML = UI.emptyRow(6, 'ไม่พบนักศึกษาตามเงื่อนไข');
+          tbody.innerHTML = UI.emptyRow(7, 'ไม่พบนักศึกษาตามเงื่อนไข');
           UI.renderPagination(pagination, { items: [], page: 1, pages: 1, total: 0 }, function () {});
           return;
         }
@@ -111,6 +112,7 @@
           tr.innerHTML =
             '<td>' + UI.esc(s.username) + '</td>' +
             '<td>' + UI.esc(s.fullname) + '</td>' +
+            '<td>' + (s.studentKind === 'school' ? 'นักเรียน (ปวช.)' : 'นักศึกษา (ปวส.)') + '</td>' +
             '<td>' + UI.esc(s.departmentName) + '</td>' +
             '<td>ส่งแล้ว ' + s.worksCount + ' / เผยแพร่ ' + s.publishedCount + '</td>' +
             '<td>' + (s.active

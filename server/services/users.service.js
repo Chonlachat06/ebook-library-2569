@@ -101,6 +101,7 @@ async function createStudent(admin, form, ip) {
   const fullname = String(form.fullname || '').trim();
   const email = String(form.email || '').trim() || null;
   const deptId = parseInt(form.departmentId, 10);
+  const studentKind = (form.studentKind === 'school') ? 'school' : 'college';
 
   if (!username) throw new ApiError(400, 'กรุณากรอกรหัสนักศึกษา');
   if (!fullname) throw new ApiError(400, 'กรุณากรอกชื่อ-นามสกุล');
@@ -124,10 +125,10 @@ async function createStudent(admin, form, ip) {
 
   const uid = await withTx(async (client) => {
     const ins = await client.query(
-      `INSERT INTO users (username, password_hash, fullname, role, email, student_code, department_id, must_change_password)
-       VALUES ($1, $2, $3, 'student', $4, $5, $6, TRUE)
+      `INSERT INTO users (username, password_hash, fullname, role, email, student_code, department_id, student_kind, must_change_password)
+       VALUES ($1, $2, $3, 'student', $4, $5, $6, $7, TRUE)
        RETURNING id`,
-      [username, hash, fullname, email, username, deptId]
+      [username, hash, fullname, email, username, deptId, studentKind]
     );
     const id = ins.rows[0].id;
     await addLog(client, admin.id, 'user_create',
@@ -177,7 +178,7 @@ async function listStudents(params) {
   }
   const r = await query(
     `SELECT u.id, u.username, u.fullname, u.role, u.email, u.is_active,
-            u.must_change_password, u.department_id, d.name AS department_name,
+            u.must_change_password, u.student_kind, u.department_id, d.name AS department_name,
             (SELECT count(*) FROM work_members wm JOIN works w ON w.id = wm.work_id
                WHERE wm.student_id = u.id) AS works_count,
             (SELECT count(*) FROM work_members wm JOIN works w ON w.id = wm.work_id
@@ -241,7 +242,7 @@ async function teacherStudents(teacher, params) {
   }
   const r = await query(
     `SELECT u.id, u.username, u.fullname, u.role, u.email, u.is_active,
-            u.must_change_password, u.department_id, d.name AS department_name,
+            u.must_change_password, u.student_kind, u.department_id, d.name AS department_name,
             (SELECT count(*) FROM work_members wm JOIN works w ON w.id = wm.work_id
                WHERE wm.student_id = u.id) AS works_count,
             (SELECT count(*) FROM work_members wm JOIN works w ON w.id = wm.work_id

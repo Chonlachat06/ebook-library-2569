@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#a52424"/>
+      <stop offset="100%" stop-color="#4a0a0a"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#g)" stroke="#ffffff" stroke-width="2"/>
+  <text x="32" y="26" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="bold" fill="#ffffff">วิทยาลัย</text>
+  <text x="32" y="38" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="bold" fill="#ffffff">อาชีวศึกษา</text>
+  <text x="32" y="50" text-anchor="middle" font-family="sans-serif" font-size="7" fill="#ffffff">นครศรีธรรมราช</text>
+</svg>

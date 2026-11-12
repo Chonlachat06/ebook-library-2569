@@ -90,13 +90,23 @@
 
         <div class="form-row">
           <div class="form-field">
-            <label for="student-department">แผนก / สาขา <span class="required-mark" aria-hidden="true">*</span></label>
+            <label for="student-department">แผนก <span class="required-mark" aria-hidden="true">*</span></label>
             <select id="student-department" name="departmentId" required>
               <option value="">— เลือกแผนก —</option>
             </select>
             <p class="field-error" id="student-department-error" role="alert" hidden></p>
           </div>
 
+          <div class="form-field">
+            <label for="student-kind">ประเภท <span class="required-mark" aria-hidden="true">*</span></label>
+            <select id="student-kind" name="studentKind" required>
+              <option value="college">นักศึกษา (ปวส.)</option>
+              <option value="school">นักเรียน (ปวช.)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
           <div class="form-field">
             <label for="student-email">อีเมล (ไม่บังคับ)</label>
             <input
@@ -162,6 +172,7 @@
           <tr>
             <th scope="col">รหัสนักศึกษา</th>
             <th scope="col">ชื่อ-นามสกุล</th>
+            <th scope="col">ประเภท</th>
             <th scope="col">แผนก</th>
             <th scope="col">ผลงานที่ส่ง</th>
             <th scope="col">สถานะบัญชี</th>
@@ -170,7 +181,7 @@
         </thead>
         <tbody>
           <tr class="empty-row">
-            <td colspan="6">รอโหลดข้อมูล</td>
+            <td colspan="7">รอโหลดข้อมูล</td>
           </tr>
         </tbody>
       </table>
