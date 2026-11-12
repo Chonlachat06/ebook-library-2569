@@ -45,7 +45,7 @@
   --c-green-bg:      #d3f9d8;
 
   /* สีเส้นและพื้นหลังหลัก */
-  --bg-body: var(--gray-50);
+  --bg-body: linear-gradient(180deg, var(--gray-50) 0%, var(--red-50) 100%);
   --bg-surface: var(--white);
   --border-color: var(--gray-200);
   --border-strong: var(--gray-300);
@@ -65,9 +65,9 @@
   --space-7: 3rem;
 
   /* เงา */
-  --shadow-sm: 0 1px 2px rgba(139, 26, 26, 0.08);
-  --shadow-md: 0 2px 8px rgba(139, 26, 26, 0.12);
-  --shadow-lg: 0 8px 24px rgba(139, 26, 26, 0.18);
+  --shadow-sm: 0 2px 6px rgba(139, 26, 26, 0.10);
+  --shadow-md: 0 6px 16px rgba(139, 26, 26, 0.14);
+  --shadow-lg: 0 12px 32px rgba(139, 26, 26, 0.20);
 
   /* ความกว้างสูงสุดของเนื้อหา */
   --container-max: 1200px;
@@ -126,7 +126,7 @@ body {
   font-size: 1rem;              /* 16px */
   line-height: 1.75;            /* ภาษาไทยต้องการระยะบรรทัดกว้าง (สระบน/ล่าง) */
   color: var(--gray-700);
-  background-color: var(--bg-body);
+  background: var(--bg-body);
   min-height: 100vh;
   display: flex;
   flex-direction: column;

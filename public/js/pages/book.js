@@ -4,10 +4,6 @@
 (function () {
   'use strict';
 
-  Auth.require(['student', 'teacher', 'admin']).then(function (user) {
-    if (!user) return;
-  });
-
   var id = parseInt(new URLSearchParams(window.location.search).get('id'), 10);
 
   function notFound() {
