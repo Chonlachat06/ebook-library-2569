@@ -5,7 +5,7 @@
 
 /* ---------- 1) ส่วนหัวเว็บไซต์ ---------- */
 .site-header {
-  background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-700) 100%);
+  background: linear-gradient(135deg, var(--red-900) 0%, var(--red-700) 100%);
   color: var(--white);
   padding: var(--space-4) var(--space-5);
   box-shadow: var(--shadow-md);
@@ -43,7 +43,7 @@
 }
 
 .site-subtitle {
-  color: var(--navy-100);
+  color: var(--red-100);
   font-size: 0.875rem;
   margin: 2px 0 0;
   font-weight: 400;
@@ -66,8 +66,8 @@
 
 /* ---------- 2) เมนูนำทางหลัก ---------- */
 .main-nav {
-  background: var(--navy-800);
-  border-bottom: 3px solid var(--navy-500);
+  background: var(--red-800);
+  border-bottom: 3px solid var(--red-500);
   position: sticky;
   top: 0;
   z-index: 20;
@@ -91,7 +91,7 @@
 .main-nav a:not(.btn) {
   display: block;
   padding: var(--space-3) var(--space-5);
-  color: var(--navy-100);
+  color: var(--red-100);
   font-weight: 500;
   font-size: 0.95rem;
   text-decoration: none;
@@ -114,7 +114,7 @@
 
 .main-nav a[aria-current="page"] {
   background: rgba(255, 255, 255, 0.1);
-  border-bottom-color: var(--navy-500);
+  border-bottom-color: var(--red-500);
   font-weight: 600;
 }
 
@@ -126,8 +126,8 @@
 }
 
 .main-nav .nav-auth .btn {
-  border-color: var(--navy-100);
-  color: var(--navy-100);
+  border-color: var(--red-100);
+  color: var(--red-100);
   background: transparent;
 }
 
@@ -160,7 +160,7 @@ main {
 
 .page-heading h1 {
   margin-bottom: var(--space-2);
-  color: var(--navy-800);
+  color: var(--red-800);
 }
 
 .page-description {
@@ -181,8 +181,8 @@ main {
 
 /* ---------- 4) ส่วนท้ายเว็บไซต์ ---------- */
 .site-footer {
-  background: var(--navy-900);
-  color: var(--navy-100);
+  background: var(--red-900);
+  color: var(--red-100);
   text-align: center;
   padding: var(--space-4) var(--space-5);
   font-size: 0.875rem;
@@ -216,7 +216,7 @@ main {
 .stat-number {
   font-size: 2rem;
   font-weight: 700;
-  color: var(--navy-700);
+  color: var(--red-700);
   line-height: 1.2;
 }
 
@@ -270,7 +270,7 @@ main {
 .action-card:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-md);
-  border-color: var(--navy-500);
+  border-color: var(--red-500);
   text-decoration: none;
   color: inherit;
 }
@@ -282,7 +282,7 @@ main {
 
 .action-title {
   font-weight: 600;
-  color: var(--navy-800);
+  color: var(--red-800);
   font-size: 1rem;
 }
 
@@ -317,7 +317,7 @@ main {
 }
 
 .breadcrumb [aria-current="page"] {
-  color: var(--navy-700);
+  color: var(--red-700);
   font-weight: 500;
 }
 

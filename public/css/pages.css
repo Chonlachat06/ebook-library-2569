@@ -26,7 +26,7 @@
 .login-panel h2 {
   text-align: center;
   margin-bottom: var(--space-5);
-  color: var(--navy-800);
+  color: var(--red-800);
 }
 
 .login-panel .btn-block {
@@ -58,7 +58,7 @@
 }
 
 .login-info h2 {
-  color: var(--navy-800);
+  color: var(--red-800);
 }
 
 .info-list {
@@ -81,12 +81,12 @@
 }
 
 .info-note {
-  background: var(--navy-50);
-  border: 1px solid var(--navy-100);
+  background: var(--red-50);
+  border: 1px solid var(--red-100);
   border-radius: var(--radius-md);
   padding: var(--space-3) var(--space-4);
   font-size: 0.9rem;
-  color: var(--navy-800);
+  color: var(--red-800);
 }
 
 /* ---------- 2) ชั้นหนังสือ (Bookshelf) ---------- */
@@ -155,13 +155,13 @@
 /* ปกกรมท่า = ผลงานอนุมัติและเผยแพร่แล้ว (ตามข้อกำหนด) */
 .book-cover.cover-published,
 .cover-published {
-  background: linear-gradient(160deg, var(--navy-600) 0%, var(--navy-800) 70%);
-  border: 1px solid var(--navy-900);
+  background: linear-gradient(160deg, var(--red-600) 0%, var(--red-800) 70%);
+  border: 1px solid var(--red-900);
   box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.12);
 }
 
 .cover-published .book-cover-year {
-  color: var(--navy-100);
+  color: var(--red-100);
 }
 
 /* ปกขาว = ผลงานยังไม่สมบูรณ์ */
@@ -227,7 +227,7 @@
 }
 
 .book-card-info .book-title a {
-  color: var(--navy-800);
+  color: var(--red-800);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -262,7 +262,7 @@
 
 .book-detail-info .book-title {
   font-size: 1.4rem;
-  color: var(--navy-800);
+  color: var(--red-800);
   margin-bottom: var(--space-4);
 }
 
@@ -309,7 +309,7 @@
 }
 
 .review-work-title {
-  color: var(--navy-800);
+  color: var(--red-800);
   margin-bottom: var(--space-3);
   font-size: 1.1rem;
 }
@@ -391,9 +391,9 @@
 .pipeline-step {
   counter-increment: step;
   position: relative;
-  background: var(--navy-50);
-  border: 1px solid var(--navy-100);
-  color: var(--navy-800);
+  background: var(--red-50);
+  border: 1px solid var(--red-100);
+  color: var(--red-800);
   border-radius: var(--radius-pill);
   padding: var(--space-2) var(--space-4) var(--space-2) 2.6rem;
   font-size: 0.9rem;
@@ -410,7 +410,7 @@
   height: 1.5rem;
   line-height: 1.5rem;
   text-align: center;
-  background: var(--navy-700);
+  background: var(--red-700);
   color: var(--white);
   border-radius: 50%;
   font-size: 0.8rem;
@@ -421,7 +421,7 @@
   content: "→";
   position: absolute;
   right: -1.05rem;
-  color: var(--navy-500);
+  color: var(--red-500);
   font-weight: 700;
 }
 
@@ -446,14 +446,14 @@
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-4) var(--space-5);
-  background: var(--navy-50);
+  background: var(--red-50);
   border-bottom: 1px solid var(--border-color);
 }
 
 .work-item-header .work-title {
   margin: 0;
   font-size: 1.05rem;
-  color: var(--navy-800);
+  color: var(--red-800);
 }
 
 .work-item-header .work-meta {
@@ -483,7 +483,7 @@
 .work-comments h4,
 .work-history h4 {
   font-size: 0.95rem;
-  color: var(--navy-800);
+  color: var(--red-800);
   margin-bottom: var(--space-3);
 }
 
@@ -526,7 +526,7 @@
 .modal-teacher-name,
 .conversion-work-title {
   font-weight: 600;
-  color: var(--navy-800);
+  color: var(--red-800);
   margin-bottom: var(--space-3);
 }
 
@@ -614,7 +614,7 @@
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--navy-500);
+  color: var(--red-500);
 }
 
 .pdf-heading-actions {
@@ -648,7 +648,7 @@
 }
 
 .pdf-item:hover {
-  border-color: var(--navy-200, var(--border-strong));
+  border-color: var(--red-200, var(--border-strong));
   box-shadow: var(--shadow-md);
   transform: translateY(-1px);
 }
@@ -693,11 +693,11 @@
 }
 
 .pdf-item-title a {
-  color: var(--navy-800);
+  color: var(--red-800);
 }
 
 .pdf-item-title a:hover {
-  color: var(--navy-600);
+  color: var(--red-600);
 }
 
 .pdf-item-authors {
@@ -775,7 +775,7 @@
   font-size: 1.02rem;
   font-weight: 600;
   line-height: 1.5;
-  color: var(--navy-900);
+  color: var(--red-900);
 }
 
 .reader-back-btn {
@@ -807,9 +807,9 @@
 }
 
 .reader-fs-btn.is-active {
-  background: var(--navy-100);
-  border-color: var(--navy-400, var(--border-strong));
-  color: var(--navy-900);
+  background: var(--red-100);
+  border-color: var(--red-400, var(--border-strong));
+  color: var(--red-900);
 }
 
 .reader-status {
@@ -1028,7 +1028,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--navy-800);
+  color: var(--red-800);
   cursor: pointer;
   opacity: 0;
   transition: opacity 0.18s ease;
@@ -1175,7 +1175,7 @@
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--navy-500);
+  color: var(--red-500);
 }
 
 .reader-cover-book {
@@ -1204,7 +1204,7 @@
   padding: 0;
   border: 1px solid rgba(20, 33, 61, 0.35);
   border-radius: 3px var(--radius-sm) var(--radius-sm) 3px;
-  background: linear-gradient(160deg, var(--navy-600) 0%, var(--navy-800) 70%);
+  background: linear-gradient(160deg, var(--red-600) 0%, var(--red-800) 70%);
   color: var(--white);
   font: inherit;
   text-align: center;
@@ -1277,7 +1277,7 @@
 .reader-cover-fallback-label {
   font-size: 0.72rem;
   letter-spacing: 0.22em;
-  color: var(--navy-100);
+  color: var(--red-100);
 }
 
 .reader-cover-fallback-title {
@@ -1293,7 +1293,7 @@
 
 .reader-cover-fallback-year {
   font-size: 0.78rem;
-  color: var(--navy-100);
+  color: var(--red-100);
 }
 
 .reader-cover-title {
@@ -1306,7 +1306,7 @@
   font-size: clamp(1rem, 2.2vw, 1.25rem);
   font-weight: 600;
   line-height: 1.6;
-  color: var(--navy-900);
+  color: var(--red-900);
 }
 
 .reader-cover-open {

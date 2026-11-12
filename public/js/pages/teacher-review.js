@@ -109,7 +109,7 @@
       if (API.isDemoMode()) {
         var html = '<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8">' +
           '<style>body{font-family:sans-serif;padding:24px;color:#212529;background:#f8f9fa}' +
-          'h2{color:#1d3557}small{color:#5f6873}</style></head><body>' +
+          'h2{color:#8b1a1a}small{color:#5f6873}</style></head><body>' +
           '<h2>' + UI.esc(w.title) + '</h2>' +
           '<p>แผนก' + UI.esc(w.departmentName) + ' · ปีการศึกษา ' + UI.esc(w.academicYear) + '</p>' +
           '<p>ผู้จัดทำ: ' + UI.esc(w.memberNames.join(', ')) + '</p>' +

@@ -1,20 +1,20 @@
 /* ============================================================
    base.css — รากฐานของระบบดีไซน์
-   โทนสี: กรมท่า (Navy) / ขาว / เทา — สถาบันการศึกษาไทย
+   โทนสี: แดง (สีประจำวิทยาลัยอาชีวศึกษานครศรีธรรมราช) / ขาว / เทา
    ฟอนต์: Noto Sans Thai (OFL) self-host
    ใช้ร่วมกับทุกหน้า: layout → components → forms → tables → pages
    ============================================================ */
 
 /* ---------- 1) ตัวแปรสี (Design Tokens) ---------- */
 :root {
-  /* โทนกรมท่า */
-  --navy-900: #14213d;
-  --navy-800: #182a4e;
-  --navy-700: #1d3557;
-  --navy-600: #2a4a7f;
-  --navy-500: #3a5f9f;
-  --navy-100: #dbe4f0;
-  --navy-50:  #eef2f8;
+  /* โทนสีแดง (สีประจำวิทยาลัยอาชีวศึกษานครศรีธรรมราช) */
+  --red-900: #4a0a0a;
+  --red-800: #6b1010;
+  --red-700: #8b1a1a;
+  --red-600: #a52424;
+  --red-500: #c92a2a;
+  --red-100: #fde2e2;
+  --red-50:  #fef2f2;
 
   /* สีเทา */
   --gray-900: #212529;
@@ -65,9 +65,9 @@
   --space-7: 3rem;
 
   /* เงา */
-  --shadow-sm: 0 1px 2px rgba(20, 33, 61, 0.06);
-  --shadow-md: 0 2px 8px rgba(20, 33, 61, 0.1);
-  --shadow-lg: 0 8px 24px rgba(20, 33, 61, 0.16);
+  --shadow-sm: 0 1px 2px rgba(139, 26, 26, 0.08);
+  --shadow-md: 0 2px 8px rgba(139, 26, 26, 0.12);
+  --shadow-lg: 0 8px 24px rgba(139, 26, 26, 0.18);
 
   /* ความกว้างสูงสุดของเนื้อหา */
   --container-max: 1200px;
@@ -143,11 +143,11 @@ iframe {
 }
 
 a {
-  color: var(--navy-600);
+  color: var(--red-600);
   text-decoration: none;
 }
 a:hover {
-  color: var(--navy-700);
+  color: var(--red-700);
   text-decoration: underline;
 }
 
@@ -173,7 +173,7 @@ h1, h2, h3, h4, h5, h6 {
   margin: 0 0 var(--space-3);
   font-weight: 600;
   line-height: 1.5;
-  color: var(--navy-900);
+  color: var(--red-900);
 }
 h1 { font-size: 1.75rem; }
 h2 { font-size: 1.375rem; }
@@ -196,7 +196,7 @@ hr {
   top: 0;
   z-index: 1000;
   padding: var(--space-2) var(--space-4);
-  background: var(--navy-700);
+  background: var(--red-700);
   color: var(--white);
   border-radius: 0 0 var(--radius-sm) 0;
   font-weight: 500;
@@ -222,7 +222,7 @@ hr {
 
 /* ริงโฟกัสชัดเจนสำหรับผู้ใช้คีย์บอร์ด */
 :focus-visible {
-  outline: 3px solid var(--navy-500);
+  outline: 3px solid var(--red-500);
   outline-offset: 2px;
 }
 
@@ -238,8 +238,8 @@ hr {
 
 /* เลือกข้อความให้เข้ากับธีม */
 ::selection {
-  background: var(--navy-100);
-  color: var(--navy-900);
+  background: var(--red-100);
+  color: var(--red-900);
 }
 
 /* แถบเลื่อนแบบระบบเดียวกัน */

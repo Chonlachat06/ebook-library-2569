@@ -44,46 +44,18 @@
 
   <main id="main-content">
     <section class="page-heading" aria-labelledby="departments-heading">
-      <h1 id="departments-heading">คณะ / สาขา / แผนก</h1>
+      <h1 id="departments-heading">แผนก</h1>
       <p class="page-description">
-        โครงสร้างหน่วยงานแบบ 3 ระดับ: คณะ → สาขา → แผนก
-        ผลงานและสิทธิ์การเข้าถึงจะถูกจัดกลุ่มตามแผนก (ระดับล่างสุด)
+        จัดการรายชื่อแผนก (ระดับเดียว) — ผลงานและสิทธิ์การเข้าถึงจะถูกจัดกลุ่มตามแผนก
       </p>
     </section>
 
     <section class="panel" aria-labelledby="create-department-heading">
       <h2 id="create-department-heading">สร้างหน่วยงานใหม่</h2>
       <form id="create-department-form" novalidate>
-        <div class="form-field">
-          <label for="dept-level">ระดับหน่วยงาน <span class="required-mark" aria-hidden="true">*</span></label>
-          <select id="dept-level" name="level" required aria-describedby="dept-level-hint">
-            <option value="faculty">คณะ</option>
-            <option value="branch">สาขา</option>
-            <option value="department">แผนก</option>
-          </select>
-          <p class="field-hint" id="dept-level-hint">
-            เลือก "สาขา" หรือ "แผนก" ต้องระบุหน่วยงานระดับบนก่อน
-          </p>
-        </div>
-
         <div class="form-row">
           <div class="form-field">
-            <label for="parent-faculty">คณะ</label>
-            <select id="parent-faculty" name="parentFacultyId">
-              <option value="">— ไม่มี (ใช้เมื่อสร้างคณะ) —</option>
-            </select>
-          </div>
-          <div class="form-field">
-            <label for="parent-branch">สาขา</label>
-            <select id="parent-branch" name="parentBranchId">
-              <option value="">— ไม่มี (ใช้เมื่อสร้างคณะหรือสาขา) —</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-field">
-            <label for="dept-code">รหัสหน่วยงาน <span class="required-mark" aria-hidden="true">*</span></label>
+            <label for="dept-code">รหัสแผนก <span class="required-mark" aria-hidden="true">*</span></label>
             <input
               type="text"
               id="dept-code"
@@ -94,12 +66,12 @@
               placeholder="เช่น ICT, ELC"
               aria-describedby="dept-code-hint dept-code-error"
             >
-            <p class="field-hint" id="dept-code-hint">ต้องไม่ซ้ำกับหน่วยงานอื่นในระดับเดียวกัน</p>
+            <p class="field-hint" id="dept-code-hint">ต้องไม่ซ้ำกับแผนกอื่น</p>
             <p class="field-error" id="dept-code-error" role="alert" hidden></p>
           </div>
 
           <div class="form-field">
-            <label for="dept-name">ชื่อหน่วยงาน <span class="required-mark" aria-hidden="true">*</span></label>
+            <label for="dept-name">ชื่อแผนก <span class="required-mark" aria-hidden="true">*</span></label>
             <input
               type="text"
               id="dept-name"
@@ -160,8 +132,6 @@
         <thead>
           <tr>
             <th scope="col">แผนก</th>
-            <th scope="col">สังกัดสาขา</th>
-            <th scope="col">สังกัดคณะ</th>
             <th scope="col">อาจารย์ผู้ดูแล</th>
             <th scope="col">นักศึกษา</th>
             <th scope="col">ผลงาน</th>
@@ -170,7 +140,7 @@
         </thead>
         <tbody>
           <tr class="empty-row">
-            <td colspan="7">รอโหลดข้อมูล</td>
+            <td colspan="5">รอโหลดข้อมูล</td>
           </tr>
         </tbody>
       </table>

@@ -2,7 +2,7 @@
 -- 002_types.sql — ชนิดข้อมูลแบบ ENUM + Collation ภาษาไทย
 -- ------------------------------------------------------------
 -- กำหนดค่าที่ระบบยอมรับเป็น ENUM เพื่อป้องกันข้อมูลนอกระบบ
---   dept_level       : faculty (คณะ) / branch (สาขา) / department (แผนก)
+--   dept_level       : department (แผนก)
 --   user_role        : admin / teacher / student
 --   work_status      : สถานะผลงาน 6 แบบตามข้อกำหนด
 --                      submitted → returned / approved → converting → published
@@ -21,7 +21,7 @@ SET client_encoding = 'UTF8';
 
 BEGIN;
 
-CREATE TYPE dept_level       AS ENUM ('faculty', 'branch', 'department');
+CREATE TYPE dept_level       AS ENUM ('department');
 CREATE TYPE user_role        AS ENUM ('admin', 'teacher', 'student');
 CREATE TYPE work_status      AS ENUM ('submitted', 'returned', 'approved',
                                        'converting', 'published', 'convert_failed');

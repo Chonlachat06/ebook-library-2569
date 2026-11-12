@@ -418,12 +418,12 @@ ok "แดชบอร์ด: สิทธิ์ข้ามแผนกที�
 req GET /api/admin/departments/tree "$A"
 ok "ต้นไม้หน่วยงาน (คณะ 2)" "2" "$(jq1 'length')"
 req POST /api/admin/departments "$A" \
-  '{"code":"105","name":"แผนกทดสอบระบบ","level":"department","parentId":10}'
+  '{"code":"105","name":"แผนกทดสอบระบบ","level":"department"}'
 ok "สร้างหน่วยงานใหม่สำเร็จ (id อัตโนมัติ 104, code 105)" "200|104|105" \
   "$CODE|$(jq1 '.id')|$(jq1 '.code')"
 NEW_DEPT_ID=$(jq1 '.id')
 req POST /api/admin/departments "$A" \
-  '{"code":"105","name":"ซ้ำ","level":"department","parentId":10}'
+  '{"code":"105","name":"ซ้ำ","level":"department"}'
 ok "รหัสหน่วยงานซ้ำ → 400" "400" "$CODE"
 
 req GET /api/admin/teachers "$A"

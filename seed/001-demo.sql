@@ -20,15 +20,10 @@ BEGIN;
 
 /* ---------- โครงหน่วยงาน (9) ---------- */
 INSERT INTO departments (id, level, code, name, parent_id) VALUES
-  (1,  'faculty',     'IND',   'คณะเทคโนโลยีอุตสาหกรรม', NULL),
-  (2,  'faculty',     'BUS',   'คณะบริหารธุรกิจ', NULL),
-  (10, 'branch',      'ICT-B', 'สาขาวิชาเทคโนโลยีสารสนเทศ', 1),
-  (11, 'branch',      'ELE-B', 'สาขาวิชาช่างไฟฟ้าและอิเล็กทรอนิกส์', 1),
-  (12, 'branch',      'ACC-B', 'สาขาวิชาการบัญชี', 2),
-  (100, 'department', 'ICT',   'แผนกเทคโนโลยีสารสนเทศ', 10),
-  (101, 'department', 'ELE',   'แผนกช่างไฟฟ้า', 11),
-  (102, 'department', 'ELE-E', 'แผนกช่างอิเล็กทรอนิกส์', 11),
-  (103, 'department', 'ACC',   'แผนกการบัญชี', 12);
+  (100, 'department', 'ICT',   'แผนกเทคโนโลยีสารสนเทศ', NULL),
+  (101, 'department', 'ELE',   'แผนกช่างไฟฟ้า', NULL),
+  (102, 'department', 'ELE-E', 'แผนกช่างอิเล็กทรอนิกส์', NULL),
+  (103, 'department', 'ACC',   'แผนกการบัญชี', NULL);
 
 /* ---------- ผู้ใช้ (12) — รหัสผ่าน demo1234 ---------- */
 INSERT INTO users (id, username, password_hash, fullname, role, email, student_code, department_id, must_change_password, is_active) VALUES

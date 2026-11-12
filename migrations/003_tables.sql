@@ -34,14 +34,13 @@ CREATE TABLE departments (
   name        VARCHAR(200)  NOT NULL,
   parent_id   INTEGER       REFERENCES departments (id) ON DELETE RESTRICT,
   created_at  TIMESTAMPTZ   NOT NULL DEFAULT now(),
-  /* คณะต้องเป็นรากการศึกษา, สาขา/แผนกต้องมีหน่วยงานแม่ */
+  /* แผนกเป็นระดับเดียว — ไม่มีหน่วยงานแม่ */
   CONSTRAINT dept_parent_rule CHECK (
-    (level = 'faculty'   AND parent_id IS NULL) OR
-    (level IN ('branch', 'department') AND parent_id IS NOT NULL)
+    level = 'department' AND parent_id IS NULL
   ),
   CONSTRAINT dept_name_not_blank CHECK (char_length(btrim(name)) > 0)
 );
-COMMENT ON TABLE departments IS 'โครงหน่วยงาน: คณะ (faculty) > สาขาวิชา (branch) > แผนก (department)';
+COMMENT ON TABLE departments IS 'โครงหน่วยงาน: แผนก (department) ระดับเดียว';
 
 /* ---------- 2) users — บัญชีผู้ใช้ทุกบทบาท ---------- */
 CREATE TABLE users (

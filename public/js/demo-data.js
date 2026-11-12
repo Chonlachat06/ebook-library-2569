@@ -23,17 +23,12 @@
   var PAGE_SIZE_DEFAULT = 12;
   var LIST_PAGE_SIZE = 10;
 
-  /* ---------- ข้อมูลเริ่มต้น: โครงหน่วยงาน (คณะ > สาขา > แผนก) ---------- */
+  /* ---------- ข้อมูลเริ่มต้น: โครงหน่วยงาน (แผนก) ---------- */
   var seedDepartments = [
-    { id: 1, level: 'faculty', code: 'IND', name: 'คณะเทคโนโลยีอุตสาหกรรม', parentId: null },
-    { id: 2, level: 'faculty', code: 'BUS', name: 'คณะบริหารธุรกิจ', parentId: null },
-    { id: 10, level: 'branch', code: 'ICT-B', name: 'สาขาวิชาเทคโนโลยีสารสนเทศ', parentId: 1 },
-    { id: 11, level: 'branch', code: 'ELE-B', name: 'สาขาวิชาช่างไฟฟ้าและอิเล็กทรอนิกส์', parentId: 1 },
-    { id: 12, level: 'branch', code: 'ACC-B', name: 'สาขาวิชาการบัญชี', parentId: 2 },
-    { id: 100, level: 'department', code: 'ICT', name: 'แผนกเทคโนโลยีสารสนเทศ', parentId: 10 },
-    { id: 101, level: 'department', code: 'ELE', name: 'แผนกช่างไฟฟ้า', parentId: 11 },
-    { id: 102, level: 'department', code: 'ELE-E', name: 'แผนกช่างอิเล็กทรอนิกส์', parentId: 11 },
-    { id: 103, level: 'department', code: 'ACC', name: 'แผนกการบัญชี', parentId: 12 }
+    { id: 100, level: 'department', code: 'ICT', name: 'แผนกเทคโนโลยีสารสนเทศ', parentId: null },
+    { id: 101, level: 'department', code: 'ELE', name: 'แผนกช่างไฟฟ้า', parentId: null },
+    { id: 102, level: 'department', code: 'ELE-E', name: 'แผนกช่างอิเล็กทรอนิกส์', parentId: null },
+    { id: 103, level: 'department', code: 'ACC', name: 'แผนกการบัญชี', parentId: null }
   ];
 
   /* ---------- ข้อมูลเริ่มต้น: ผู้ใช้ (รหัสผ่าน demo1234 ทุกบัญชี) ---------- */
@@ -1115,13 +1110,32 @@
   }
 
   function createDepartment(user, form) {
-    var parentId = form.parentId ? parseInt(form.parentId, 10) : null;
-    if (form.level !== 'faculty' && !parentId) return { error: 'สาขา/แผนก ต้องมีหน่วยงานแม่' };
-    var d = { id: nextId('dept'), level: form.level, code: form.code, name: form.name, parentId: parentId };
+    var d = { id: nextId('dept'), level: 'department', code: form.code, name: form.name, parentId: null };
     state.departments.push(d);
     addLog(user.id, 'dept_create', 'สร้างหน่วยงาน ' + form.name + ' (' + form.code + ')');
     save();
     return d;
+  }
+
+  function deleteDepartment(user, id) {
+    var d = null;
+    for (var i = 0; i < state.departments.length; i++) {
+      if (state.departments[i].id === id) { d = state.departments[i]; break; }
+    }
+    if (!d) return { error: 'ไม่พบหน่วยงานนี้' };
+    for (var j = 0; j < state.departments.length; j++) {
+      if (state.departments[j].parentId === id) return { error: 'ลบไม่ได้เพราะมีหน่วยงานย่อย' };
+    }
+    for (var k = 0; k < state.works.length; k++) {
+      if (state.works[k].departmentId === id) return { error: 'ลบไม่ได้เพราะมีผลงานผูกอยู่' };
+    }
+    for (var u = 0; u < state.users.length; u++) {
+      if (state.users[u].departmentId === id) return { error: 'ลบไม่ได้เพราะมีผู้ใช้ผูกอยู่' };
+    }
+    state.departments = state.departments.filter(function (x) { return x.id !== id; });
+    addLog(user.id, 'dept_delete', 'ลบหน่วยงาน ' + d.name + ' (' + d.code + ')');
+    save();
+    return { ok: true, id: id };
   }
 
   /* ---------- จัดการบัญชีผู้ใช้ ---------- */
@@ -1704,6 +1718,10 @@
     if (m === 'POST' && p === '/api/admin/departments') {
       var dr = createDepartment(user, body);
       return dr.error ? bad(dr.error) : ok(dr);
+    }
+    if (m === 'DELETE' && p.indexOf('/api/admin/departments/') === 0) {
+      var ddel = deleteDepartment(user, parseInt(p.split('/')[4], 10));
+      return ddel.error ? bad(ddel.error) : ok(ddel);
     }
     if (m === 'GET' && p === '/api/admin/teachers') return ok(listTeachers());
     if (m === 'POST' && p === '/api/admin/teachers') {

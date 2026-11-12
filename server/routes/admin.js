@@ -41,6 +41,11 @@ router.post('/departments', asyncWrap(async (req, res) => {
   res.json(await departments.create(contextUser(req), req.body, req.clientIp));
 }));
 
+/* DELETE /api/admin/departments/:id — ลบหน่วยงาน (เฉพาะแอดมิน) */
+router.delete('/departments/:id', asyncWrap(async (req, res) => {
+  res.json(await departments.remove(contextUser(req), parseInt(req.params.id, 10), req.clientIp));
+}));
+
 /* ---------- บัญชีอาจารย์ ---------- */
 
 /* GET /api/admin/teachers — รายชื่ออาจารย์ */
