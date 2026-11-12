@@ -341,6 +341,21 @@ main {
 }
 
 @media (max-width: 600px) {
+  .brand {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+  .brand-logo img {
+    height: 32px;
+  }
+  .site-title {
+    font-size: 0.95rem;
+    line-height: 1.2;
+  }
+  .site-subtitle {
+    font-size: 0.75rem;
+  }
+
   .main-nav ul {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
