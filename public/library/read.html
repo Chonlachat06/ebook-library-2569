@@ -65,10 +65,41 @@
         <a href="#" class="btn btn-primary" id="reader-error-back">กลับไปรายละเอียดผลงาน</a>
       </div>
 
-      <div class="reader-view" id="reader-view" aria-label="พื้นที่แสดงเนื้อหา E-Book"></div>
+      <div class="reader-stage" id="reader-stage">
+        <div class="reader-view" id="reader-view" aria-label="พื้นที่แสดงเนื้อหา E-Book"></div>
+
+        <!-- ฉากเปิดปก: แสดงก่อนเข้าสู่เนื้อหาเหมือนหยิบหนังสือขึ้นมาเปิด -->
+        <div class="reader-cover" id="reader-cover" role="region"
+             aria-labelledby="reader-cover-title" hidden>
+          <div class="reader-cover-inner">
+            <p class="reader-cover-kicker">หนังสือพร้อมอ่าน</p>
+
+            <div class="reader-cover-book" id="reader-cover-book">
+              <div class="reader-cover-page" aria-hidden="true"></div>
+              <button type="button" class="reader-cover-face" id="reader-cover-face"
+                      aria-label="เปิดหนังสือ">
+                <img class="reader-cover-img" id="reader-cover-img" alt="ปกหนังสือ" hidden>
+                <span class="reader-cover-fallback" id="reader-cover-fallback">
+                  <span class="reader-cover-fallback-label">E-Book</span>
+                  <span class="reader-cover-fallback-title" id="reader-cover-fallback-title">…</span>
+                  <span class="reader-cover-fallback-year" id="reader-cover-fallback-year"></span>
+                </span>
+              </button>
+            </div>
+
+            <p class="reader-cover-title" id="reader-cover-title">รอเปิดหนังสือ…</p>
+            <button type="button" class="btn btn-primary reader-cover-open"
+                    id="reader-open-btn" disabled>กำลังเตรียมหนังสือ…</button>
+            <p class="reader-cover-hint">
+              คลิกที่ปกหรือปุ่ม «เปิดหนังสือ» เพื่อเริ่มอ่าน
+            </p>
+          </div>
+        </div>
+      </div>
 
       <p class="field-hint">
         ใช้ปุ่ม «ก่อนหน้า/ถัดไป» หรือปุ่มลูกศรซ้าย-ขวาบนแป้นพิมพ์เพื่อพลิกหน้า
+        เมื่อเปิดหนังสือแล้ว — กด Enter/Space หรือคลิกที่ปกเพื่อเปิดหนังสือ
       </p>
     </section>
   </main>

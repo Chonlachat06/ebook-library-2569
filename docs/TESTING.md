@@ -14,12 +14,13 @@
 | 7 | คลัง E-Book + ตัวอ่าน epub.js | **47 / 47** | `tests/phase7-library-test-results.txt` |
 | 8 | E2E ครบวงจร + Browser DOM + responsive 390px | **83 / 83** + **57 / 57** | `tests/phase8-e2e-test-results.txt`, `tests/phase8-browser-test-results.txt` |
 | 10 | กู้งานแปลง E-Book ที่ค้างหลังเซิร์ฟเวอร์รีสตาร์ต | **11 / 11** | `tests/phase10-recovery-test-results.txt` |
+| 11 | ตัวอ่าน E-Book — ฉากเปิดปก + หน้าเล่มกึ่งกลาง (เดสก์ท็อป/มือถือ) | **45 / 45** | `tests/phase11-reader-test-results.txt` |
 
-**รวม 537 รายการตรวจ ผ่านทั้งหมด** (64 + 33 + 171 + 71 + 47 + 83 + 57 + 11)
+**รวม 582 รายการตรวจ ผ่านทั้งหมด** (64 + 33 + 171 + 71 + 47 + 83 + 57 + 11 + 45)
 
 > หมายเหตุ: Phase 4 นับเป็น "33 บรรทัด PASS" (แต่ละบรรทัดสรุปหลายกรณี เช่น constraint 20 กรณีในบรรทัดเดียว) จึงใช้เป็นกลุ่มตรวจ ไม่ใช่จำนวนรายการย่อย
 
-ภาพหลักฐานหน้าจอ: `tests/screenshots/phase2/`, `phase3/`, `phase7/`, `phase8/`
+ภาพหลักฐานหน้าจอ: `tests/screenshots/phase2/`, `phase3/`, `phase7/`, `phase8/`, `phase11/`
 
 ## สภาพแวดล้อมที่ใช้ทดสอบจริง
 
@@ -57,6 +58,7 @@ npm start
 ./tests/phase7-library-test.sh   | tee tests/phase7-library-test-results.txt
 ./tests/phase8-e2e-test.sh       | tee tests/phase8-e2e-test-results.txt
 ./tests/phase8-browser-test.sh   | tee tests/phase8-browser-test-results.txt
+./tests/phase11-reader-test.sh   | tee tests/phase11-reader-test-results.txt
 ```
 
 > ⚠️ สคริปต์ Phase 5–8 **แก้ไข/ลบข้อมูลจริง** — ใช้กับฐานข้อมูลทดสอบเท่านั้น
@@ -160,11 +162,30 @@ npm run covers    # สกัดปกย้อนหลัง (idempotent) ถ�
   บันทึก audit log, และเรียกซ้ำแล้วไม่ทำอะไร (idempotent)
 - สร้างผลงานชั่วคราว `#990` แล้วลบทิ้งอัตโนมัติ (แม้สคริปต์หยุดกลางทาง)
 
+### Phase 11 — ตัวอ่าน E-Book: ฉากเปิดปก + หน้าเล่มกึ่งกลาง (45/45)
+
+```bash
+./tests/phase11-reader-test.sh | tee tests/phase11-reader-test-results.txt
+```
+
+- **ต้องรันหลัง Phase 8 E2E** (ใช้เล่มทดสอบ `#113`) และเปิดเซิร์ฟเวอร์ + ฐานข้อมูลก่อน
+- ตรวจ 2 ชั้น:
+  1. ไฟล์จริงที่เสิร์ฟ — มี `reader-stage` / `reader-cover` / ปุ่มเปิดหนังสือ /
+     ปกสำรองใน HTML, มีตรรกะ `data-reader-centered` + `marginLeft` ใน JS,
+     มีสไตล์ฉากเปิดปกใน CSS และไม่ดึง CDN ภายนอก
+  2. เบราว์เซอร์จริงผ่าน **Chrome DevTools Protocol** — เปิดปกก่อนเนื้อหา,
+     คลิกเปิดหนังสือแล้วเข้าหน้าแรก, วัดช่องว่างซ้าย-ขวาของหน้าเล่ม
+     ให้เท่ากัน (±2px) ทั้งเดสก์ท็อป 1440px และมือถือ 390px, พลิกหน้าแล้วยังกึ่งกลาง
+- Chrome headless ไม่ยิง `requestAnimationFrame` เอง — harness `tests/harness/phase11/layout-check.js`
+  ฉีด rAF shim ผ่าน CDP ก่อนโหลดหน้า จึงเห็น layout จริงของ epub.js
+- สคริปต์เปิด Chrome ด้วยพอร์ต debugging สุ่มเองและปิดทิ้งเมื่อจบ (ไม่แตะข้อมูล/ยอดดาวน์โหลด)
+- ภาพหลักฐาน: `tests/screenshots/phase11/` (ปกเดสก์ท็อป/มือถือ + หน้าแรกหลังเปิดปก)
+
 ## ข้อจำกัด/พฤติกรรมที่ควรรู้ (Known Quirks)
 
 | เรื่อง | รายละเอียด |
 |---|---|
-| Chrome headless ไม่ยิง `requestAnimationFrame` | หน้า `read.html` (epub.js ใช้ rAF เป็น tick) จึงตรวจได้เฉพาะชื่อเรื่องจาก API — เบราว์เซอร์จริงแสดงหนังสือปกติ (ยืนยันใน Phase 7) |
+| Chrome headless ไม่ยิง `requestAnimationFrame` | หน้า `read.html` ใช้ epub.js ซึ่งใช้ rAF เป็น tick — Phase 8 browser test จึงตรวจได้เฉพาะข้อมูลจาก API; **Phase 11 แก้ด้วยการฉีด rAF shim ผ่าน CDP** แล้ววัด layout/ทดสอบเปิดปกได้จริง |
 | E2E ข้ามการสำรองข้อมูลจริง | เครื่องทดสอบไม่มี `pg_dump` → E2E ตรวจเฉพาะการปฏิเสธอย่างสุภาพ (400) ส่วน `pg_dump` + `pg_restore` จริงพิสูจน์แล้วใน Phase 5 (171/171) |
 | E2E รีเซ็ตฐานข้อมูลเอง | `DROP`/`CREATE DATABASE` — ข้อมูลเดิมหายทั้งหมด อย่ารันกับฐานข้อมูลที่ใช้งานจริง |
 | E2E สร้าง DB ด้วย `OWNER ebook_app` | เพื่อความสะดวกรวดเร็วในการทดสอบ — **การติดตั้งจริงต้องให้เจ้าของเป็น `postgres`** ตาม `docs/INSTALL.md` (มิฉะนั้นบัญชีแอปจะ DROP ตารางได้) |
@@ -183,8 +204,10 @@ tests/
 ├── phase8-e2e-test.sh              # E2E 83 รายการ (รีเซ็ต DB เอง)
 ├── phase8-browser-test.sh          # Chrome headless 57 รายการ
 ├── phase10-recovery-test.sh         # กู้งานแปลงที่ค้าง 11 รายการ
+├── phase11-reader-test.sh           # ตัวอ่าน: เปิดปก + จัดหน้ากึ่งกลาง 45 รายการ
 ├── phase*-results.txt              # ผลรันจริงทุก Phase (หลักฐาน)
 ├── harness/phase8/                 # __bridge8 / __resp8 (คัดลอกเข้า public/ ชั่วคราว)
+├── harness/phase11/                # layout-check.js (ต่อ Chrome ผ่าน CDP + rAF shim)
 ├── fixtures/                       # ไฟล์ PDF ตัวอย่างสำหรับทดสอบ
 └── screenshots/                    # ภาพหลักฐานแยกตาม Phase
 ```
