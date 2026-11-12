@@ -15,6 +15,8 @@
 (function () {
   'use strict';
 
+  var API_BASE = (typeof window !== 'undefined' && window.API_BASE) ? String(window.API_BASE).replace(/\/$/, '') : '';
+
   /* สถานะโหมด: null = ยังไม่รู้, true = ใช้ข้อมูลสาธิต, false = ใช้ Backend จริง */
   var demoMode = null;
   var demoListeners = [];
@@ -37,9 +39,10 @@
 
   /* คำขอจริงผ่าน fetch — คืน Promise หรือ null ถ้า Backend ไม่น่าจะมี */
   function realFetch(method, path, body, query) {
-    var url = path + buildQuery(query);
+    var url = API_BASE + path + buildQuery(query);
     var options = {
       method: method,
+      credentials: 'include',
       headers: { 'Accept': 'application/json' }
     };
     if (body && (method === 'POST' || method === 'PUT' || method === 'PATCH' || method === 'DELETE')) {

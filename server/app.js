@@ -87,6 +87,19 @@ app.use(session({
 
 /* ---------- ตัวรับข้อมูล ---------- */
 app.use(express.json({ limit: '1mb' }));
+
+/* ---------- CORS สำหรับแยก Frontend/Backend โฮสต์ ---------- */
+app.use(function (req, res, next) {
+  const origin = process.env.FRONTEND_ORIGIN;
+  if (origin && req.headers.origin === origin) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Accept');
+  }
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
 app.use(express.urlencoded({ extended: false, limit: '1mb' }));
 
 /* ---------- จำกัดความถี่ (ข้อความตอบเป็น JSON เสมอ) ---------- */
