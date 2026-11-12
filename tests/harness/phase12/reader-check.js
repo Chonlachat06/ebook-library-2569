@@ -6,12 +6,12 @@
 
    ตรวจ:
    - ฉากเปิดปก + ปุ่มเปิดหนังสือพร้อมใช้
-   - จอใหญ่เปิดสองหน้าเหมือนเล่มจริง (spread) และอยู่กึ่งกลาง
-   - หน้าแรกจับคู่ 1–2 แม้ epub.js จะกันหน้า index 0 ไว้
-   - สันหนังสือ แผนที่คลิกพลิกหน้า และแอนิเมชันกระดาษพลิก
+   - จอใหญ่เปิดทีละหน้า: เอกสารหน้าแรกอยู่ทางขวา ครึ่งซ้ายเป็นกระดาษว่าง
+   - มี iframe เดียว (ไม่จับคู่สองหน้าแบบหนังสือนิทาน)
+   - สันหนังสือ แผนที่คลิกพลิกหน้า และแอนิเมชันพับหน้าจริง
    - เล่มแนวนอน (#114) และเล่มแนวตั้ง (#107) ได้สัดส่วนหน้าตรงต้นฉบับ
-   - หน้าสุดท้ายของเล่มคี่ (#113) อยู่ขวาเพียงหน้าเดียว
-   - มือถือเปิดหน้าละหน้า เต็มความกว้าง และไม่มี scroll แนวนอน
+   - หน้าสุดท้ายของเล่ม (#113) อยู่ขวาและปุ่มถัดไปถูกปิด
+   - มือถือเปิดหน้าเดียว เต็มความกว้าง และไม่มี scroll แนวนอน
    - ปุ่มก่อนหน้า/ถัดไปถูกปิดที่ขอบเล่ม
    - เต็มหน้าจอ (ถ้าเบราว์เซอร์อนุญาต — headless มักไม่ให้สิทธิ์)
 
@@ -134,17 +134,22 @@ function wait(ms) {
     const q = (s) => document.querySelector(s);
     const stage = q('#reader-stage');
     const view = q('#reader-view');
+    const paper = q('#reader-paper');
     const shell = q('#reader-shell');
     const toolbar = q('.reader-toolbar');
     const nav = q('.main-nav');
     const sr = stage.getBoundingClientRect();
     const vr = view.getBoundingClientRect();
+    const pr = paper ? paper.getBoundingClientRect() : null;
     const out = {
       mode: stage.getAttribute('data-mode'),
       stage: { w: Math.round(sr.width), h: Math.round(sr.height),
         left: Math.round(sr.left), right: Math.round(window.innerWidth - sr.right),
         top: Math.round(sr.top), bottom: Math.round(sr.bottom) },
-      view: { w: Math.round(vr.width), h: Math.round(vr.height) },
+      view: { left: Math.round(vr.left - sr.left), w: Math.round(vr.width), h: Math.round(vr.height) },
+      paperHidden: paper ? paper.hidden : null,
+      paperLeft: pr ? Math.round(pr.left - sr.left) : null,
+      paperW: pr ? Math.round(pr.width) : null,
       shell: { w: Math.round(shell.getBoundingClientRect().width),
         top: Math.round(shell.getBoundingClientRect().top),
         bottom: Math.round(shell.getBoundingClientRect().bottom) },
@@ -158,6 +163,7 @@ function wait(ms) {
       coverVisible: !q('#reader-cover').hidden,
       errorHidden: q('#reader-error').hidden,
       flipClass: q('#reader-flip').className,
+      turnClass: stage.className,
       prevDisabled: q('#reader-prev-btn').disabled,
       nextDisabled: q('#reader-next-btn').disabled,
       scrollWidth: document.documentElement.scrollWidth,
@@ -244,64 +250,65 @@ function wait(ms) {
   await openBook('เดสก์ท็อป 1440px');
 
   const d1 = await evaluate(stateExpr);
-  check('เดสก์ท็อป 1440px: เปิดแบบสองหน้า (spread)', 'spread', d1.mode);
-  check('เดสก์ท็อป 1440px: หน้าแรกแสดงสองหน้าพร้อมกัน', 2, d1.frames.length);
+  check('เดสก์ท็อป 1440px: เปิดแบบหน้าเดียวทางขวา (book)', 'book', d1.mode);
+  check('เดสก์ท็อป 1440px: แสดงเอกสารเพียงหนึ่งหน้า', 1, d1.frames.length);
   check('เดสก์ท็อป 1440px: เห็นสันหนังสือ', false, d1.spineHidden);
   check('เดสก์ท็อป 1440px: ตัวเล่มอยู่กึ่งกลาง (±2px)', true,
     Math.abs(d1.stage.left - d1.stage.right) <= 2);
   check('เดสก์ท็อป 1440px: ไม่มี scroll แนวนอน', d1.innerWidth, d1.scrollWidth);
-  check('เดสก์ท็อป 1440px: ตัวชี้หน้าเป็นช่วง 1–2 / ' + LONG_PAGES, true,
-    new RegExp('^1–2 / ' + LONG_PAGES + '$').test(d1.pageText));
+  check('เดสก์ท็อป 1440px: เห็นกระดาษขาวครึ่งซ้าย', false, d1.paperHidden);
+  check('เดสก์ท็อป 1440px: กระดาษซ้ายกว้างครึ่งเล่ม (±2px)', true,
+    d1.paperLeft === 0 && Math.abs(d1.paperW - d1.stage.w / 2) <= 2);
+  check('เดสก์ท็อป 1440px: เอกสารหน้าแรกอยู่ทางขวาของสัน', true,
+    d1.frames[0] && d1.frames[0].ox >= Math.round(d1.stage.w / 2) - 2);
+  check('เดสก์ท็อป 1440px: พื้นที่เอกสารชิดขวาครึ่งเล่ม', true,
+    Math.abs(d1.view.left - d1.stage.w / 2) <= 2);
+  check('เดสก์ท็อป 1440px: ตัวชี้หน้าเป็น 1 / ' + LONG_PAGES, true,
+    new RegExp('^1 / ' + LONG_PAGES + '$').test(d1.pageText));
   check('เดสก์ท็อป 1440px: สัดส่วนหน้าตรงต้นฉบับ (1.778)', true,
     d1.frames[0] && Math.abs((d1.frames[0].ratio || 0) - 1.778) < 0.01);
   check('เดสก์ท็อป 1440px: ปุ่มก่อนหน้าถูกปิดที่หน้าแรก', true, d1.prevDisabled);
+  check('เดสก์ท็อป 1440px: หน้ากระดาษอยู่กลางแนวตั้ง (±2px)', true,
+    d1.frames[0] && Math.abs(d1.frames[0].top -
+      (d1.frames[0].fh - d1.frames[0].bh - d1.frames[0].top)) <= 2);
+  await screenshot('reader-book-desktop.png');
 
-  if (d1.frames.length === 2) {
-    check('เดสก์ท็อป 1440px: หน้าซ้ายชิดสัน', true,
-      d1.frames[0].pcRight >= d1.frames[0].fw - 3);
-    check('เดสก์ท็อป 1440px: หน้าขวาชิดสัน', true,
-      d1.frames[1].pcLeft <= 3);
-    check('เดสก์ท็อป 1440px: สองหน้ากว้างเท่ากัน', true,
-      Math.abs(d1.frames[0].bw - d1.frames[1].bw) < 2);
-    check('เดสก์ท็อป 1440px: หน้ากระดาษอยู่กลางแนวตั้ง (±2px)', true,
-      Math.abs(d1.frames[0].top - (d1.frames[0].fh - d1.frames[0].bh - d1.frames[0].top)) <= 2);
-  }
-  await screenshot('reader-spread-desktop.png');
-
-  /* แอนิเมชันกระดาษพลิกต้องเริ่มทันทีหลังคลิก */
+  /* หน้าปัจจุบันต้องเริ่มพับไปทางซ้ายทันทีหลังคลิก */
   await evaluate(`document.getElementById('reader-next-btn').click(); true`);
   const flipping = await evaluate(`(() => {
-    const f = document.getElementById('reader-flip');
-    return f.className.split(/\\s+/).indexOf('is-next') > -1;
+    const s = document.getElementById('reader-stage');
+    return s.className.split(/\\s+/).indexOf('is-turning-next') > -1;
   })()`);
-  check('เดสก์ท็อป 1440px: มีแอนิเมชันกระดาษพลิกตอนกดถัดไป', true, flipping);
+  check('เดสก์ท็อป 1440px: มีแอนิเมชันพับหน้าตอนกดถัดไป', true, flipping);
   await screenshot('reader-flip-next.png');
-  await wait(900);
+  await wait(1000);
 
   const d2 = await evaluate(stateExpr);
-  check('เดสก์ท็อป 1440px: พลิกไปช่วง 3–4 / ' + LONG_PAGES, true,
-    new RegExp('^3–4 / ' + LONG_PAGES + '$').test(d2.pageText));
-  check('เดสก์ท็อป 1440px: ยังเป็นสองหน้าหลังพลิก', 2, d2.frames.length);
+  check('เดสก์ท็อป 1440px: พลิกไปหน้า 2 / ' + LONG_PAGES, true,
+    new RegExp('^2 / ' + LONG_PAGES + '$').test(d2.pageText));
+  check('เดสก์ท็อป 1440px: ยังแสดงหน้าเดียวหลังพลิก', 1, d2.frames.length);
   check('เดสก์ท็อป 1440px: ยังอยู่กึ่งกลางหลังพลิก', true,
     Math.abs(d2.stage.left - d2.stage.right) <= 2);
+  check('เดสก์ท็อป 1440px: หน้าถัดไปยังอยู่ทางขวา', true,
+    d2.frames[0] && d2.frames[0].ox >= Math.round(d2.stage.w / 2) - 2);
   check('เดสก์ท็อป 1440px: แอนิเมชันจบแล้ว (คลาสถูกถอด)', false,
-    /is-next|is-prev/.test(d2.flipClass));
-  check('เดสก์ท็อป 1440px: แถบความคืบหน้าเดินหน้า', true,
-    Number(d2.progress) > Number(d1.progress));
-  await screenshot('reader-spread-next.png');
+    /is-turning-next/.test(d2.turnClass));
+  check('เดสก์ท็อป 1440px: แถบความคืบหน้าไม่ถอยหลัง', true,
+    Number(d2.progress) >= Number(d1.progress));
+  await screenshot('reader-book-next.png');
 
   await evaluate(`document.getElementById('reader-prev-btn').click(); true`);
-  await wait(900);
+  await wait(1000);
   const d3 = await evaluate(stateExpr);
-  check('เดสก์ท็อป 1440px: ปุ่มก่อนหน้ากลับไป 1–2', true,
-    new RegExp('^1–2 / ' + LONG_PAGES + '$').test(d3.pageText));
+  check('เดสก์ท็อป 1440px: ปุ่มก่อนหน้ากลับไปหน้า 1', true,
+    new RegExp('^1 / ' + LONG_PAGES + '$').test(d3.pageText));
 
   /* คลิกโซนขวาของเล่ม (พื้นที่คลิกพลิกหน้า) */
   await evaluate(`document.getElementById('reader-zone-next').click(); true`);
-  await wait(900);
+  await wait(1000);
   const dZone = await evaluate(stateExpr);
   check('เดสก์ท็อป 1440px: คลิกโซนขวาของเล่มพลิกหน้าได้', true,
-    new RegExp('^3–4 / ' + LONG_PAGES + '$').test(dZone.pageText));
+    new RegExp('^2 / ' + LONG_PAGES + '$').test(dZone.pageText));
 
   /* คีย์ลัดภายใน iframe ของหนังสือ */
   await evaluate(`(() => {
@@ -312,10 +319,10 @@ function wait(ms) {
     }));
     return true;
   })()`);
-  await wait(900);
+  await wait(1000);
   const d4 = await evaluate(stateExpr);
   check('เดสก์ท็อป 1440px: ลูกศรขวาในเล่มพลิกหน้าได้', true,
-    new RegExp('^5–6 / ' + LONG_PAGES + '$').test(d4.pageText));
+    new RegExp('^3 / ' + LONG_PAGES + '$').test(d4.pageText));
 
   /* ============================================================
      2) เต็มหน้าจอ (headless มักไม่ให้สิทธิ์ — รายงานเป็น SKIP)
@@ -355,27 +362,29 @@ function wait(ms) {
   }
 
   /* ============================================================
-     3) แท็บเล็ตแนวตั้ง 768×1024 — ยังเปิดสองหน้า
+     3) แท็บเล็ตแนวตั้ง 768×1024 — ยังเป็นหน้าเดียวทางขวา
      ============================================================ */
   await loadReader(768, 1024, LONG_BOOK, 'แท็บเล็ต 768px');
   await openBook('แท็บเล็ต 768px');
   const t1 = await evaluate(stateExpr);
-  check('แท็บเล็ต 768px: เปิดแบบสองหน้า', 'spread', t1.mode);
-  check('แท็บเล็ต 768px: แสดงสองหน้า', 2, t1.frames.length);
+  check('แท็บเล็ต 768px: เปิดแบบหน้าเดียวทางขวา (book)', 'book', t1.mode);
+  check('แท็บเล็ต 768px: แสดงเอกสารหนึ่งหน้า', 1, t1.frames.length);
+  check('แท็บเล็ต 768px: เห็นกระดาษขาวครึ่งซ้าย', false, t1.paperHidden);
   check('แท็บเล็ต 768px: อยู่กึ่งกลาง (±2px)', true,
     Math.abs(t1.stage.left - t1.stage.right) <= 2);
   await screenshot('reader-tablet.png');
 
   /* ============================================================
-     4) มือถือ 390×844 — หน้าละหน้า เต็มความกว้าง
+     4) มือถือ 390×844 — หน้าเดียว เต็มความกว้าง
      ============================================================ */
   await loadReader(390, 844, LONG_BOOK, 'มือถือ 390px');
   await screenshot('reader-cover-mobile.png');
   await openBook('มือถือ 390px');
   const m1 = await evaluate(stateExpr);
-  check('มือถือ 390px: เปิดหน้าละหน้า (single)', 'single', m1.mode);
+  check('มือถือ 390px: เปิดหน้าเดียวเต็มความกว้าง (single)', 'single', m1.mode);
   check('มือถือ 390px: แสดงหนึ่งหน้า', 1, m1.frames.length);
   check('มือถือ 390px: ซ่อนสันหนังสือ', true, m1.spineHidden);
+  check('มือถือ 390px: ซ่อนกระดาษว่างครึ่งซ้าย', true, m1.paperHidden);
   check('มือถือ 390px: ตัวเล่มกว้างกว่า 300px', true, m1.stage.w > 300);
   check('มือถือ 390px: หน้าเต็มความกว้างกรอบ', true,
     m1.frames[0] && Math.abs(m1.frames[0].left) <= 1 &&
@@ -387,24 +396,26 @@ function wait(ms) {
   check('มือถือ 390px: เห็นตัวเล่มเต็มหลังเลื่อนหน้า', true,
     m1.shell.bottom <= m1.innerHeight + 2);
   check('มือถือ 390px: แถบเครื่องมือกะทัดรัด (≤130px)', true, m1.toolbarH <= 130);
-  check('มือถือ 390px: ตัวชี้หน้าเป็น 1–2 หรือ 1', true,
-    new RegExp('^(1–2|1) / ' + LONG_PAGES + '$').test(m1.pageText));
+  check('มือถือ 390px: ตัวชี้หน้าเป็น 1 / ' + LONG_PAGES, true,
+    new RegExp('^1 / ' + LONG_PAGES + '$').test(m1.pageText));
   await screenshot('reader-single-mobile.png');
 
   /* ============================================================
-     5) เล่ม 3 หน้า (#113) — หน้าสุดท้ายเดี่ยวทางขวา
+     5) เล่ม 3 หน้า (#113) — หน้าสุดท้ายอยู่ขวา
      ============================================================ */
   await loadReader(1440, 1000, SHORT_BOOK, 'เล่มสั้น #' + SHORT_BOOK);
   await openBook('เล่มสั้น #' + SHORT_BOOK);
   const s1 = await evaluate(stateExpr);
-  check('เล่มสั้น: เปิดแบบสองหน้า', 'spread', s1.mode);
-  check('เล่มสั้น: ช่วงแรก 1–2 / ' + SHORT_PAGES, true,
-    new RegExp('^1–2 / ' + SHORT_PAGES + '$').test(s1.pageText));
-  check('เล่มสั้น: แสดงสองหน้า', 2, s1.frames.length);
+  check('เล่มสั้น: เปิดแบบหน้าเดียวทางขวา', 'book', s1.mode);
+  check('เล่มสั้น: เริ่มหน้า 1 / ' + SHORT_PAGES, true,
+    new RegExp('^1 / ' + SHORT_PAGES + '$').test(s1.pageText));
+  check('เล่มสั้น: แสดงเอกสารหนึ่งหน้า', 1, s1.frames.length);
   await screenshot('reader-short-desktop.png');
 
   await evaluate(`document.getElementById('reader-next-btn').click(); true`);
-  await wait(900);
+  await wait(1000);
+  await evaluate(`document.getElementById('reader-next-btn').click(); true`);
+  await wait(1000);
   const s2 = await evaluate(stateExpr);
   check('เล่มสั้น: หน้าสุดท้าย 3 / ' + SHORT_PAGES, true,
     new RegExp('^3 / ' + SHORT_PAGES + '$').test(s2.pageText));
@@ -420,10 +431,10 @@ function wait(ms) {
   await loadReader(1440, 1000, PORTRAIT_BOOK, 'เล่มแนวตั้ง #' + PORTRAIT_BOOK);
   await openBook('เล่มแนวตั้ง #' + PORTRAIT_BOOK);
   const p1 = await evaluate(stateExpr);
-  check('เล่มแนวตั้ง: เปิดแบบสองหน้า', 'spread', p1.mode);
-  check('เล่มแนวตั้ง: ช่วงแรก 1–2 / ' + PORTRAIT_PAGES, true,
-    new RegExp('^1–2 / ' + PORTRAIT_PAGES + '$').test(p1.pageText));
-  check('เล่มแนวตั้ง: แสดงสองหน้า', 2, p1.frames.length);
+  check('เล่มแนวตั้ง: เปิดแบบหน้าเดียวทางขวา', 'book', p1.mode);
+  check('เล่มแนวตั้ง: เริ่มหน้า 1 / ' + PORTRAIT_PAGES, true,
+    new RegExp('^1 / ' + PORTRAIT_PAGES + '$').test(p1.pageText));
+  check('เล่มแนวตั้ง: แสดงเอกสารหนึ่งหน้า', 1, p1.frames.length);
   check('เล่มแนวตั้ง: สัดส่วนหน้าตรงต้นฉบับ (0.707)', true,
     p1.frames[0] && Math.abs((p1.frames[0].ratio || 0) - 0.707) < 0.01);
   check('เล่มแนวตั้ง: ตัวเล่มพอดีความสูงจอหลังเลื่อนหน้า', true,

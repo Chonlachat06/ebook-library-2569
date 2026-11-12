@@ -4,29 +4,31 @@
    - โหลด EPUB จาก /api/library/:id/epub?inline=1 (ไม่นับยอดดาวน์โหลด)
    - เรนเดอร์ด้วย epub.js (self-host ใน /js/vendor — ไม่ใช้ CDN)
    - ฉากเปิดปกก่อนอ่าน: ปกจริง/ปกสำรอง + อนิเมชันปกหมุนเปิด
-   - จอใหญ่ = เปิดหนังสือสองหน้า (spread) เหมือนเล่มจริง
-     จอเล็ก = หน้าละหน้า — ใช้ได้กับทุกเล่ม ทุกขนาดจอ
+   - เล่มโปรเจกต์อ่านทีละหน้า: เอกสารหน้าแรกอยู่ทางขวา
+     ครึ่งซ้ายเป็นกระดาษขาวว่างตลอดเวลา (ไม่เปิดสองหน้าแบบหนังสือนิทาน)
+   - จอแคบ = หน้าเดียวเต็มความกว้าง — ใช้ได้กับทุกเล่ม ทุกขนาดจอ
    - อ่านอัตราส่วนหน้าจริงจากเล่ม (viewport / page size ของ EPUB)
      แล้วจัดเวทีหนังสือให้ได้สัดส่วนเดียวกับเล่ม ไม่บิดเบี้ยว
-   - เติม page-spread-left/right ให้ spine ของ EPUB Fixed Layout
-     และขยายการจับคู่หน้าให้หน้าแรกเปิดเป็นสองหน้าได้จริง
    - พลิกหน้าด้วยปุ่ม, ลูกศรซ้าย-ขวา, คลิกซ้าย/ขวาของเล่ม
-     หรือปัดนิ้วบนมือถือ พร้อมแอนิเมชันแผ่นกระดาษพลิก
+     หรือปัดนิ้วบนมือถือ: หน้าปัจจุบันพับไปทางซ้าย หน้าถัดไปขึ้นทางขวา
    - เต็มหน้าจอด้วยปุ่มหรือคีย์ F
    ============================================================ */
 (function () {
   'use strict';
 
-  /* กว้างขั้นต่ำของพื้นที่อ่านก่อนเปิดแบบสองหน้า (ต้องตรงกับ minSpreadWidth ของ epub.js) */
-  var SPREAD_MIN_WIDTH = 560;
+  /* กว้างขั้นต่ำของหน้าหนึ่งหน้าบนจอกว้างก่อนแบ่งเป็น "เล่ม + กระดาษว่าง" */
+  var BOOK_MIN_PAGE_WIDTH = 300;
   var PAGE_RATIO = 0.7071;     /* ค่าเริ่มต้น: หน้า A4 แนวตั้ง */
-  var MAX_SPREAD_WIDTH = 1280;
+  var MAX_BOOK_WIDTH = 1440;
   var MAX_SINGLE_WIDTH = 820;
+  var TURN_FOLD_MS = 360;      /* เวลาพับหน้าปัจจุบันไปทางซ้าย */
+  var TURN_UNFOLD_MS = 380;    /* เวลาคลี่หน้าถัดไปขึ้นทางขวา */
 
   var id = parseInt(new URLSearchParams(window.location.search).get('id'), 10);
   var view = document.getElementById('reader-view');
   var stage = document.getElementById('reader-stage');
   var shell = document.getElementById('reader-shell');
+  var paper = document.getElementById('reader-paper');
   var spine = document.getElementById('reader-spine');
   var flip = document.getElementById('reader-flip');
   var progress = document.getElementById('reader-progress');
@@ -70,6 +72,8 @@
   var lastAtEnd = false;
   var flipTimer = null;
   var resizedTimer = null;
+  var turnTimer = null;
+  var turning = false;          /* กำลังพับ/คลี่หน้าอยู่ */
   var pageRatio = PAGE_RATIO;   /* สัดส่วนหน้า (กว้าง/สูง) ที่อ่านได้จากเล่มจริง */
   var reduceMotion = !!(window.matchMedia &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -92,7 +96,7 @@
   }
 
   /* ============================================================
-     1) ขนาดเวทีหนังสือ — คุมทั้งสองหน้า/หน้าเดียวจากที่เดียวกัน
+     1) ขนาดเวทีหนังสือ — คุมโหมดเล่ม (กระดาษซ้าย + หน้าขวา)/หน้าเดียวจากที่เดียวกัน
      ------------------------------------------------------------
      ใช้พื้นที่จริงของหน้าจอ: ความกว้างจาก shell, ความสูงจาก
      viewport หักแถบเมนู/แถบเครื่องมือ/แถบความคืบหน้า
@@ -119,40 +123,45 @@
     }
 
     var ratio = (pageRatio >= 0.35 && pageRatio <= 3.2) ? pageRatio : PAGE_RATIO;
-    var spreadRatio = ratio * 2;
-    var spreadW = Math.min(availW, availH * spreadRatio, MAX_SPREAD_WIDTH);
-    var singleW = Math.min(availW, availH * ratio, MAX_SINGLE_WIDTH);
+    var pageWide = availH * ratio;
 
-    var spread = spreadW >= SPREAD_MIN_WIDTH;
-    var w = spread ? spreadW : singleW;
-    var h = w / (spread ? spreadRatio : ratio);
+    /* ครึ่งซ้ายเป็นกระดาษว่าง ครึ่งขวาเป็นเอกสารหนึ่งหน้า */
+    var bookW = Math.min(availW, pageWide * 2, MAX_BOOK_WIDTH);
+    var bookPageW = bookW / 2;
+    var singleW = Math.min(availW, pageWide, MAX_SINGLE_WIDTH);
+
+    /* จอไม่พอจะแบ่งครึ่ง (มือถือ) → หน้าเดียวเต็มความกว้าง */
+    var book = bookPageW >= BOOK_MIN_PAGE_WIDTH;
+    var w = book ? bookW : singleW;
+    var h = w / (book ? ratio * 2 : ratio);
 
     /* กันไม่ให้สูงเกินพื้นที่จริง (จอเตี้ยมาก / เปิดเต็มหน้าจอ) */
     if (h > availH) {
       h = availH;
-      w = h * (spread ? spreadRatio : ratio);
+      w = h * (book ? ratio * 2 : ratio);
     }
 
     /* ปัดเป็นจำนวนเต็มเพื่อไม่ให้ epub.js กับ CSS คำนวณคนละค่า */
     w = Math.round(w);
     h = Math.round(h);
 
+    var nextMode = book ? 'book' : 'single';
+    if (turning && stage.getAttribute('data-mode') !== nextMode) resetTurn();
+
     stage.style.width = w + 'px';
     stage.style.height = h + 'px';
-    stage.setAttribute('data-mode', spread ? 'spread' : 'single');
-    stage.classList.toggle('reader-stage--spread', spread);
-    stage.classList.toggle('reader-stage--single', !spread);
-    if (spine) spine.hidden = !spread;
+    stage.setAttribute('data-mode', nextMode);
+    stage.classList.toggle('reader-stage--book', book);
+    stage.classList.toggle('reader-stage--single', !book);
+    if (paper) paper.hidden = !book;
+    if (spine) spine.hidden = !book;
     if (progress) progress.style.width = w + 'px';
 
     updateFullscreenScale();
   }
 
-  /* ให้ epub.js รู้ว่าตอนนี้ควรจับคู่หน้าหรือไม่ (ค่าเดียวกับ layoutStage) */
-  function syncSpreadSetting() {
-    if (!rendition) return;
-    var settings = rendition.settings || (rendition.manager && rendition.manager.settings);
-    if (settings) settings.minSpreadWidth = SPREAD_MIN_WIDTH;
+  function isBookMode() {
+    return !!stage && stage.getAttribute('data-mode') === 'book';
   }
 
   /* ============================================================
@@ -254,7 +263,8 @@
   openBtn.addEventListener('click', openBook);
   coverFace.addEventListener('click', openBook);
   if (hint) {
-    hint.innerHTML = 'คลิกซ้าย/ขวาของเล่ม หรือใช้ปุ่มลูกศรซ้าย–ขวาเพื่อพลิกหน้า · ' +
+    hint.innerHTML = 'เล่มโปรเจกต์เปิดทีละหน้า (หน้าแรกทางขวา) · ' +
+      'คลิกซ้าย/ขวาของเล่มหรือใช้ปุ่มลูกศรซ้าย–ขวาเพื่อพลิกหน้า · ' +
       'กด <kbd>F</kbd> เต็มหน้าจอ · <kbd>Esc</kbd> ออก';
   }
 
@@ -294,11 +304,10 @@
       width: '100%',
       height: '100%',
       flow: 'paginated',
-      spread: 'auto',
-      minSpreadWidth: SPREAD_MIN_WIDTH,
+      /* เล่มโปรเจกต์อ่านทีละหน้า — ห้ามจับคู่สองหน้าแบบหนังสือทั่วไป */
+      spread: 'none',
       allowScriptedContent: false
     });
-    syncSpreadSetting();
 
     /* ล้างระยะขอบ default ของ iframe (8px) แล้วผูกคีย์ลัดในเล่ม */
     rendition.hooks.content.register(function (contents) {
@@ -336,14 +345,11 @@
         pageRatio = ratio;
         layoutStage();
       }
-      injectSpreadProperties();
       totalSections = (book.spine && book.spine.spineItems)
         ? book.spine.spineItems.length : 0;
       updateIndicator();
-      /* manager ถูกสร้างใน rendition.start() — รอให้พร้อมก่อนขยายการจับคู่หน้า */
       return rendition.started;
     }).then(function () {
-      patchSpreadPairing();
       return rendition.display();
     }).then(function () {
       bookReady = true;
@@ -386,65 +392,14 @@
   }
 
   /* ============================================================
-     3.2) จับคู่หน้าซ้าย-ขวาสำหรับ EPUB Fixed Layout
-     ------------------------------------------------------------
-     - เติม page-spread-left/right ให้ทุก section (คู่ = ซ้าย, ขวา)
-       หน้าแรกอยู่ซ้ายเพื่อให้เปิดออกมาเห็นสองหน้าพร้อมกัน
-     - epub.js ตั้งใจไม่จับคู่หน้า index 0 (เหมือนปกหนังสือแยกเล่ม)
-       จึงขยาย handleNextPrePaginated ให้เพิ่มหน้าคู่ในรอบแรกด้วย
-     ============================================================ */
-  function injectSpreadProperties() {
-    var items = book && book.spine ? book.spine.spineItems : null;
-    if (!items || !items.length) return;
-
-    var meta = (book.packaging && book.packaging.metadata) || {};
-    var fixed = meta.layout === 'pre-paginated' || items.some(function (item) {
-      return (item.properties || []).indexOf('rendition:layout-pre-paginated') >= 0;
-    });
-    if (!fixed) return;
-
-    var lastEven = (items.length % 2 === 1) ? items.length - 1 : -1;
-    for (var i = 0; i < items.length; i++) {
-      var props = Array.isArray(items[i].properties) ? items[i].properties.slice() : [];
-      props = props.filter(function (p) {
-        return p !== 'page-spread-left' && p !== 'page-spread-right';
-      });
-      /* คี่ (index คู่) = หน้ากระดาษซ้าย, คู่ = หน้ากระดาษขวา
-         ยกเว้นหน้าเดี่ยวท้ายเล่มให้อยู่ขวาเหมือนหนังสือจริง */
-      props.push(i === lastEven ? 'page-spread-right'
-        : (i % 2 === 0 ? 'page-spread-left' : 'page-spread-right'));
-      items[i].properties = props;
-    }
-  }
-
-  function patchSpreadPairing() {
-    if (!rendition || !rendition.manager) return;
-    var manager = rendition.manager;
-    if (manager.__readerPairPatched) return;
-    manager.__readerPairPatched = true;
-
-    manager.handleNextPrePaginated = function (forceRight, section, addSection) {
-      var layout = this.layout || {};
-      if (layout.name !== 'pre-paginated' || !(layout.divisor > 1)) return;
-      if (forceRight) return;
-      var next = section.next();
-      if (next && (next.properties || []).indexOf('page-spread-left') === -1) {
-        return addSection.call(this, next);
-      }
-    };
-  }
-
-  /* ============================================================
      4) จัดหน้าใน iframe
      ------------------------------------------------------------
-     - หน้าเดียว: ถ้ากระดาษแคบกว่ากรอบ ให้จัดกึ่งกลางแนวนอน
-     - สองหน้า: epub.js ชิดสันให้แล้ว ห้ามเลื่อนแนวนอนทับ
-     - ทั้งสองโหมด: จัดกึ่งกลางแนวตั้ง
+     - เอกสารหนึ่งหน้า: ถ้ากระดาษแคบกว่ากรอบ ให้จัดกึ่งกลางแนวนอน
+     - จัดกึ่งกลางแนวตั้งทุกโหมด
      ============================================================ */
   function applyReadingInsets() {
     if (!rendition || typeof rendition.getContents !== 'function') return;
     var contents = rendition.getContents();
-    var spread = stage.getAttribute('data-mode') === 'spread';
 
     for (var i = 0; i < contents.length; i++) {
       var doc;
@@ -472,15 +427,13 @@
       var rect = doc.body.getBoundingClientRect();
       if (!viewWidth || !rect.width) continue;
 
-      if (!spread) {
-        var gapX = viewWidth - rect.width;
-        /* หน้าเต็มความกว้าง (EPUB แบบ reflow) ไม่ต้องจัดกลาง */
-        if (gapX > 4) {
-          var shiftX = (gapX / 2) - rect.left;
-          if (Math.abs(shiftX) >= 1) {
-            html.style.marginLeft = shiftX + 'px';
-            html.setAttribute('data-reader-centered', '1');
-          }
+      var gapX = viewWidth - rect.width;
+      /* หน้าเต็มความกว้าง (EPUB แบบ reflow) ไม่ต้องจัดกลาง */
+      if (gapX > 4) {
+        var shiftX = (gapX / 2) - rect.left;
+        if (Math.abs(shiftX) >= 1) {
+          html.style.marginLeft = shiftX + 'px';
+          html.setAttribute('data-reader-centered', '1');
         }
       }
 
@@ -530,7 +483,7 @@
   }
 
   /* ============================================================
-     6) พลิกหน้า + แอนิเมชันกระดาษพลิก
+     6) พลิกหน้า + แอนิเมชันพับกระดาษ (หน้าเดียวทางขวา)
      ============================================================ */
   function playFlip(dir) {
     if (reduceMotion || !flip) return;
@@ -544,16 +497,79 @@
     }, 620);
   }
 
+  function settle(value) {
+    return (value && typeof value.then === 'function')
+      ? value : Promise.resolve(value);
+  }
+
   function goPrev() {
-    if (!bookOpened || !rendition) return;
-    playFlip('prev');
-    rendition.prev();
+    if (!bookOpened || !rendition || turning || lastAtStart) return;
+
+    /* จอแคบ: ใช้แผ่นกระดาษพลิกแบบเดิม */
+    if (!isBookMode() || reduceMotion) {
+      if (!reduceMotion) playFlip('prev');
+      rendition.prev();
+      return;
+    }
+
+    turning = true;
+    settle(rendition.prev()).then(function () {
+      if (!view) { turning = false; return; }
+      /* ซ่อนหน้าที่เพิ่งโหลดไว้ที่สัน แล้วค่อยคลี่ขึ้นทางขวา */
+      view.style.transition = 'none';
+      view.style.transform = 'rotateY(-104deg)';
+      void view.offsetWidth;
+      view.style.transition = '';
+      view.style.transform = '';
+      window.clearTimeout(turnTimer);
+      turnTimer = window.setTimeout(function () {
+        turning = false;
+      }, TURN_UNFOLD_MS);
+    }, function () {
+      turning = false;
+    });
   }
 
   function goNext() {
-    if (!bookOpened || !rendition) return;
-    playFlip('next');
-    rendition.next();
+    if (!bookOpened || !rendition || turning || lastAtEnd) return;
+
+    /* จอแคบ: ใช้แผ่นกระดาษพลิกแบบเดิม */
+    if (!isBookMode() || reduceMotion) {
+      if (!reduceMotion) playFlip('next');
+      rendition.next();
+      return;
+    }
+
+    turning = true;
+    /* หน้าปัจจุบันพับไปทางซ้ายจนพ้น 90° (เห็นกระดาษขาวด้านซ้าย) */
+    stage.classList.add('is-turning-next');
+    window.clearTimeout(turnTimer);
+    turnTimer = window.setTimeout(function () {
+      settle(rendition.next()).then(function () {
+        /* หน้าเดิมพับพ้น 90° แล้ว — คลี่กระดาษหน้าถัดไปขึ้นทางขวา */
+        window.clearTimeout(turnTimer);
+        turnTimer = window.setTimeout(function () {
+          stage.classList.remove('is-turning-next');
+          window.clearTimeout(turnTimer);
+          turnTimer = window.setTimeout(function () {
+            turning = false;
+          }, TURN_UNFOLD_MS);
+        }, 30);
+      }, function () {
+        stage.classList.remove('is-turning-next');
+        turning = false;
+      });
+    }, TURN_FOLD_MS);
+  }
+
+  function resetTurn() {
+    window.clearTimeout(turnTimer);
+    turning = false;
+    if (stage) stage.classList.remove('is-turning-next');
+    if (view) {
+      view.style.transition = '';
+      view.style.transform = '';
+    }
   }
 
   prevBtn.addEventListener('click', goPrev);
@@ -635,6 +651,7 @@
   document.addEventListener('fullscreenchange', function () {
     updateFullscreenButton();
     window.setTimeout(function () {
+      resetTurn();
       layoutStage();
       if (rendition) rendition.resize();
       applyReadingInsets();
@@ -666,6 +683,7 @@
   window.addEventListener('resize', function () {
     window.clearTimeout(resizedTimer);
     resizedTimer = window.setTimeout(function () {
+      resetTurn();
       layoutStage();
       if (rendition) rendition.resize();
       applyReadingInsets();

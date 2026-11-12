@@ -3,16 +3,17 @@
 # tests/phase12-test.sh — ประสบการณ์เปิดหนังสือจริง + คลังไฟล์ PDF
 # ------------------------------------------------------------
 # ตรวจสามชั้น:
-#   A) ไฟล์จริงที่เสิร์ฟ: โครงหน้า reader (สันหนังสือ/พลิกหน้า/โซนคลิก/
-#      ความคืบหน้า/เต็มหน้าจอ) และหน้าคลังไฟล์ PDF แยกจาก EPUB
+#   A) ไฟล์จริงที่เสิร์ฟ: โครงหน้า reader (กระดาษซ้าย/สันหนังสือ/พับหน้า/
+#      โซนคลิก/ความคืบหน้า/เต็มหน้าจอ) และหน้าคลังไฟล์ PDF แยกจาก EPUB
 #   B) API: คลัง PDF กรองเฉพาะไฟล์ PDF จริง + endpoint inline/attachment
 #   C) เบราว์เซอร์จริงผ่าน Chrome DevTools Protocol (ไม่ใช้ CDN):
-#      - จอใหญ่เปิดสองหน้าเหมือนเล่มจริง หน้าแรกจับคู่ 1–2 อยู่กึ่งกลาง
+#      - จอใหญ่เปิดทีละหน้า เอกสารหน้าแรกอยู่ทางขวา ครึ่งซ้ายเป็นกระดาษว่าง
+#      - มี iframe เดียว ไม่จับคู่สองหน้าแบบหนังสือนิทาน
 #      - เล่มแนวนอน #114 และแนวตั้ง #107 ได้สัดส่วนหน้าตรงต้นฉบับ
 #        (จำนวนหน้าของ reader = จำนวน section ใน EPUB ไม่ใช่หน้า PDF)
-#      - เล่มคี่ #113 หน้าสุดท้ายอยู่ขวาเพียงหน้าเดียว
-#      - มือถือหน้าละหน้า เต็มความกว้าง ไม่มี scroll แนวนอน
-#      - แอนิเมชันกระดาษพลิก โซนคลิก คีย์ลัด ปุ่มปิดที่ขอบเล่ม
+#      - เล่ม #113 หน้าสุดท้ายอยู่ขวาและปุ่มถัดไปถูกปิด
+#      - มือถือหน้าเดียว เต็มความกว้าง ไม่มี scroll แนวนอน
+#      - แอนิเมชันพับหน้า โซนคลิก คีย์ลัด ปุ่มปิดที่ขอบเล่ม
 #      - คลัง PDF: ค้นหา/กรอง/ล้างตัวกรอง/เปิดอ่าน inline/ดาวน์โหลด
 #      - บันทึกภาพหลักฐานลง tests/screenshots/phase12/
 #
@@ -99,30 +100,34 @@ ok "endpoint ดาวน์โหลดเป็น attachment" "yes" \
   "$(printf '%s' "$ATTACH_HEADERS" | grep -qi '^content-disposition: attachment' && echo yes || echo no)"
 
 # ---------- 1) ไฟล์จริงที่เสิร์ฟ ----------
-section "1) โครงหน้า reader: สันหนังสือ สองหน้า แอนิเมชัน และโซนคลิก"
+section "1) โครงหน้า reader: กระดาษซ้าย หน้าเดียวทางขวา แอนิเมชัน และโซนคลิก"
 dl() { curl -sS --max-time 5 "$BASE$1" 2>/dev/null || true; }
 
 HTML="$(dl "/library/read.html?id=114")"
-for NEEDLE in 'id="reader-stage"' 'id="reader-spine"' 'id="reader-flip"' \
-  'id="reader-zone-prev"' 'id="reader-zone-next"' 'id="reader-progress"' \
-  'id="reader-fullscreen-btn"' 'id="reader-cover"' 'id="reader-open-btn"'; do
+for NEEDLE in 'id="reader-stage"' 'id="reader-paper"' 'id="reader-spine"' \
+  'id="reader-flip"' 'id="reader-zone-prev"' 'id="reader-zone-next"' \
+  'id="reader-progress"' 'id="reader-fullscreen-btn"' 'id="reader-cover"' \
+  'id="reader-open-btn"'; do
   okhas "read.html มี $NEEDLE" "$NEEDLE" "$HTML"
 done
 okhas "read.html มีลิงก์ไปคลังไฟล์ PDF" 'href="/library/pdf.html"' "$HTML"
 oknothas "read.html ไม่มีการอ้างอิง CDN ภายนอก" 'cdn.jsdelivr' "$HTML"
 
 JS="$(dl "/js/pages/reader.js")"
-for NEEDLE in 'SPREAD_MIN_WIDTH' 'readRatioFromBook' 'meta[name="viewport"]' \
-  'page-spread-left' 'page-spread-right' 'handleNextPrePaginated' \
-  'reader-stage--spread' 'touchstart' 'requestFullscreen' 'reader-flip'; do
+for NEEDLE in 'BOOK_MIN_PAGE_WIDTH' 'readRatioFromBook' 'meta[name="viewport"]' \
+  "spread: 'none'" 'is-turning-next' 'reader-stage--book' \
+  'touchstart' 'requestFullscreen' 'reader-flip'; do
   okhas "reader.js มี $NEEDLE" "$NEEDLE" "$JS"
 done
 okhas "reader.js เปิด EPUB จาก endpoint inline" '/epub?inline=1' "$JS"
 oknothas "reader.js ไม่มี debug global ค้างในโค้ด" '__readerDebug' "$JS"
+oknothas "reader.js ไม่จับคู่สองหน้าแบบเดิม" 'handleNextPrePaginated' "$JS"
 
 CSS="$(dl "/css/pages.css")"
-for NEEDLE in '.reader-spine {' '.reader-flip {' '@keyframes readerFlipNext' \
-  '.reader-zone--next {' '.reader-stage[data-mode="single"] .reader-flip'; do
+for NEEDLE in '.reader-paper {' '.reader-stage[data-mode="book"] .reader-view' \
+  '.reader-stage.is-turning-next .reader-view' '.reader-spine {' \
+  '.reader-flip {' '@keyframes readerFlipNext' '.reader-zone--next {' \
+  '.reader-stage[data-mode="single"] .reader-flip'; do
   okhas "pages.css มี $NEEDLE" "$NEEDLE" "$CSS"
 done
 
@@ -140,7 +145,7 @@ okhas "pdf-library.js เปิดอ่านด้วย ?inline=1" '?inline=1
 okhas "pdf-library.js ใช้ pagination ร่วมของเว็บ" 'renderPagination' "$PDF_JS"
 
 # ---------- 3) เบราว์เซอร์จริง ----------
-section "3) เบราว์เซอร์จริง: เปิดหนังสือสองหน้า + คลังไฟล์ PDF"
+section "3) เบราว์เซอร์จริง: เปิดทีละหน้าทางขวา + คลังไฟล์ PDF"
 "$CHROME" --headless=new --disable-gpu --no-sandbox --hide-scrollbars \
   --remote-debugging-port=0 --user-data-dir="$TMP/chrome-prof" \
   about:blank > "$TMP/chrome.log" 2>&1 &
@@ -185,8 +190,8 @@ run_harness pdf "$PDF_HARNESS" EXPECTED_MIN=3
 
 # ---------- 4) ภาพหลักฐาน ----------
 section "4) ภาพหลักฐาน (tests/screenshots/phase12/)"
-for f in reader-cover-desktop.png reader-spread-desktop.png reader-flip-next.png \
-  reader-spread-next.png reader-tablet.png reader-cover-mobile.png \
+for f in reader-cover-desktop.png reader-book-desktop.png reader-flip-next.png \
+  reader-book-next.png reader-tablet.png reader-cover-mobile.png \
   reader-single-mobile.png reader-short-desktop.png reader-short-last.png \
   reader-portrait-desktop.png pdf-library-desktop.png pdf-library-empty.png \
   pdf-library-mobile.png; do

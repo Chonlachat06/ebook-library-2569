@@ -75,13 +75,16 @@
       </div>
 
       <div class="reader-shell" id="reader-shell">
-        <div class="reader-stage" id="reader-stage" data-mode="spread">
+        <div class="reader-stage" id="reader-stage" data-mode="book">
+          <!-- กระดาษขาวว่างครึ่งซ้ายของเล่มโปรเจกต์ (หน้าเดียวทางขวา) -->
+          <div class="reader-paper" id="reader-paper" aria-hidden="true"></div>
+
           <div class="reader-view" id="reader-view" aria-label="พื้นที่แสดงเนื้อหา E-Book"></div>
 
-          <!-- สันหนังสือ + เงาเปิดเล่ม (แสดงเฉพาะโหมดสองหน้า) -->
+          <!-- สันหนังสือ + เงาเปิดเล่ม (แสดงเฉพาะโหมดหน้าเดียวทางขวา) -->
           <div class="reader-spine" id="reader-spine" aria-hidden="true"></div>
 
-          <!-- แผ่นกระดาษจำลองการพลิกหน้า -->
+          <!-- แผ่นกระดาษจำลองการพลิกหน้า (โหมดจอแคบ) -->
           <div class="reader-flip" id="reader-flip" aria-hidden="true"></div>
 
           <!-- พื้นที่คลิกพลิกหน้าซ้าย/ขวา -->
@@ -101,7 +104,8 @@
         </div>
 
         <p class="reader-hint" id="reader-hint">
-          คลิกซ้าย/ขวาของเล่ม หรือใช้ปุ่มลูกศรซ้าย–ขวาเพื่อพลิกหน้า ·
+          เล่มโปรเจกต์เปิดทีละหน้า (หน้าแรกทางขวา) ·
+          คลิกซ้าย/ขวาของเล่มหรือใช้ปุ่มลูกศรซ้าย–ขวาเพื่อพลิกหน้า ·
           กด <kbd>F</kbd> เพื่ออ่านเต็มหน้าจอ
         </p>
 
