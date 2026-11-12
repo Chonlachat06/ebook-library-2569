@@ -253,6 +253,25 @@ async function queryLibrary(params) {
   });
 }
 
+/* ---------- คลังไฟล์ PDF ต้นฉบับ (เฉพาะ published ที่มีไฟล์ PDF จริง) ----------
+   ใช้ตัวกรองชุดเดียวกับชั้นหนังสือ แล้วเพิ่มเงื่อนไขว่าต้องมีรอบที่แนบไฟล์ PDF
+   (ไม่พึ่ง alias cur ใน countRows เพราะ BASE_SELECT ใช้ LATERAL เฉพาะตอนดึงแถว) */
+async function queryPdfLibrary(params) {
+  const { whereSql, args } = libraryFilters(params || {});
+  const { page, perPage } = pageParams(params || {}, PAGING.libraryPageSize);
+  return pagedResult({
+    whereSql: whereSql +
+      ' AND EXISTS (SELECT 1 FROM work_rounds r JOIN files f ON f.id = r.pdf_file_id' +
+      ' WHERE r.work_id = w.id AND f.mime_type LIKE \'application/pdf%\')',
+    args, page, perPage,
+    orderSql: 'ORDER BY w.published_at DESC NULLS LAST, w.id DESC',
+    map: (m) => Object.assign(toBrief(m), {
+      file: m.file,
+      pages: m.fileChecks.pages
+    })
+  });
+}
+
 /* ---------- รายละเอียดเล่มในคลัง (เฉพาะที่เผยแพร่แล้ว) ---------- */
 async function getBook(id) {
   const rows = await fetchRows('WHERE w.id = $1 AND w.status = \'published\'', [id]);
@@ -764,7 +783,7 @@ async function getWorkForApi(workId) {
 }
 
 module.exports = {
-  queryLibrary,
+  queryLibrary, queryPdfLibrary,
   getBook, relatedBooks,
   myWorks, studentDashboard,
   createWork, resubmitWork,

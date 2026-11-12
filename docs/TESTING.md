@@ -15,12 +15,13 @@
 | 8 | E2E ครบวงจร + Browser DOM + responsive 390px | **83 / 83** + **57 / 57** | `tests/phase8-e2e-test-results.txt`, `tests/phase8-browser-test-results.txt` |
 | 10 | กู้งานแปลง E-Book ที่ค้างหลังเซิร์ฟเวอร์รีสตาร์ต | **11 / 11** | `tests/phase10-recovery-test-results.txt` |
 | 11 | ตัวอ่าน E-Book — ฉากเปิดปก + หน้าเล่มกึ่งกลาง (เดสก์ท็อป/มือถือ) | **45 / 45** | `tests/phase11-reader-test-results.txt` |
+| 12 | ประสบการณ์เปิดหนังสือจริง (สองหน้า/สัน/พลิกหน้า) + คลังไฟล์ PDF | **148 / 148** | `tests/phase12-test-results.txt` |
 
-**รวม 582 รายการตรวจ ผ่านทั้งหมด** (64 + 33 + 171 + 71 + 47 + 83 + 57 + 11 + 45)
+**รวม 730 รายการตรวจ ผ่านทั้งหมด** (64 + 33 + 171 + 71 + 47 + 83 + 57 + 11 + 45 + 148)
 
 > หมายเหตุ: Phase 4 นับเป็น "33 บรรทัด PASS" (แต่ละบรรทัดสรุปหลายกรณี เช่น constraint 20 กรณีในบรรทัดเดียว) จึงใช้เป็นกลุ่มตรวจ ไม่ใช่จำนวนรายการย่อย
 
-ภาพหลักฐานหน้าจอ: `tests/screenshots/phase2/`, `phase3/`, `phase7/`, `phase8/`, `phase11/`
+ภาพหลักฐานหน้าจอ: `tests/screenshots/phase2/`, `phase3/`, `phase7/`, `phase8/`, `phase11/`, `phase12/`
 
 ## สภาพแวดล้อมที่ใช้ทดสอบจริง
 
@@ -58,7 +59,8 @@ npm start
 ./tests/phase7-library-test.sh   | tee tests/phase7-library-test-results.txt
 ./tests/phase8-e2e-test.sh       | tee tests/phase8-e2e-test-results.txt
 ./tests/phase8-browser-test.sh   | tee tests/phase8-browser-test-results.txt
-./tests/phase11-reader-test.sh   | tee tests/phase11-reader-test-results.txt
+# Phase 11 เป็นหลักฐานประวัติ — ตัวอ่านเปลี่ยนเป็นสองหน้าใน Phase 12 ให้ใช้ phase12 แทน
+./tests/phase12-test.sh          | tee tests/phase12-test-results.txt
 ```
 
 > ⚠️ สคริปต์ Phase 5–8 **แก้ไข/ลบข้อมูลจริง** — ใช้กับฐานข้อมูลทดสอบเท่านั้น
@@ -180,12 +182,46 @@ npm run covers    # สกัดปกย้อนหลัง (idempotent) ถ�
   ฉีด rAF shim ผ่าน CDP ก่อนโหลดหน้า จึงเห็น layout จริงของ epub.js
 - สคริปต์เปิด Chrome ด้วยพอร์ต debugging สุ่มเองและปิดทิ้งเมื่อจบ (ไม่แตะข้อมูล/ยอดดาวน์โหลด)
 - ภาพหลักฐาน: `tests/screenshots/phase11/` (ปกเดสก์ท็อป/มือถือ + หน้าแรกหลังเปิดปก)
+- ⚠️ **ผล 45/45 เป็นประวัติ ณ ตอนนั้น** — Phase 12 เปลี่ยน desktop เป็นสองหน้า
+  (ตัวชี้ `1–2 / N`, วัดการ์ดเล่มทั้งเล่มแทน iframe เดียว) ค่าที่ Phase 11 ตรวจจึงไม่ตรงกับ
+  พฤติกรรมปัจจุบัน; ใช้ `tests/phase12-test.sh` เป็นชุดตรวจตัวอ่านปัจจุบัน
+
+### Phase 12 — ประสบการณ์เปิดหนังสือจริง + คลังไฟล์ PDF (148/148)
+
+```bash
+./tests/phase12-test.sh | tee tests/phase12-test-results.txt
+```
+
+- ต้องมีเล่มทดสอบที่เผยแพร่แล้ว `#114` (แนวนอน 156 section), `#113` (3 section)
+  และ `#107` (แนวตั้ง 3 section) พร้อมเซิร์ฟเวอร์ + ฐานข้อมูล
+- ตรวจ 3 ชั้น:
+  1. **API คลัง PDF** — `/api/library/pdfs` คืนเฉพาะผลงานเผยแพร่ที่มีไฟล์ PDF จริง,
+     มีจำนวนหน้า; `/api/library/:id/pdf?inline=1` ตอบ `Content-Type: application/pdf`
+     + `Content-Disposition: inline` ส่วนแบบไม่มี `inline` เป็น `attachment`
+  2. **ไฟล์จริงที่เสิร์ฟ** — `read.html` มี `reader-stage`/`reader-spine`/`reader-flip`/
+     โซนคลิกซ้าย-ขวา/แถบความคืบหน้า/ปุ่มเต็มหน้าจอ; `reader.js` มีการอ่านสัดส่วนหน้า
+     จาก `<meta name="viewport">`, เติม `page-spread-left/right`, patch
+     `handleNextPrePaginated`, swipe, fullscreen; `pages.css` มีสันหนังสือ +
+     keyframes พลิกหน้า; `pdf.html` + `pdf-library.js` มีค้นหา/กรอง/แบ่งหน้า
+  3. **เบราว์เซอร์จริง (CDP + rAF shim)** — จอ 1440px เปิดสองหน้า หน้าแรก `1–2`
+     ชิดสันและกึ่งกลาง ±2px, เล่มแนวนอน/แนวตั้งได้อัตราส่วนตรงต้นฉบับ,
+     หน้าสุดท้ายของเล่มคี่อยู่ขวา, ปุ่มปิดที่ขอบเล่ม, มีแอนิเมชัน `is-next`,
+     โซนคลิกและคีย์ลูกศรใช้ได้, มือถือ 390px เปิดหน้าละหน้าเต็มความกว้าง,
+     คลัง PDF ค้นหา/กรอง/ล้างตัวกรอง/ลิงก์ inline + attachment ทำงาน
+- จำนวนหน้าของตัวอ่านคือ **จำนวน section ใน EPUB** (ไม่ใช่จำนวนหน้า PDF) —
+  ไฟล์ตัวอย่าง `#107` มี PDF 55 หน้าแต่ EPUB แปลงได้ 3 section จึงแสดง `1–2 / 3`
+- Chrome headless ไม่ให้สิทธิ์ Fullscreen API (`not granted`) — harness จะรายงาน
+  `SKIP เต็มหน้าจอ` และไม่นับเป็น FAIL; ทดสอบเต็มจอได้ในการเปิดเบราว์เซอร์จริง
+- ภาพหลักฐาน: `tests/screenshots/phase12/` (สองหน้า/แอนิเมชัน/แท็บเล็ต/มือถือ/
+  เล่มสั้น/เล่มแนวตั้ง + คลัง PDF เดสก์ท็อป/empty/mobile)
 
 ## ข้อจำกัด/พฤติกรรมที่ควรรู้ (Known Quirks)
 
 | เรื่อง | รายละเอียด |
 |---|---|
 | Chrome headless ไม่ยิง `requestAnimationFrame` | หน้า `read.html` ใช้ epub.js ซึ่งใช้ rAF เป็น tick — Phase 8 browser test จึงตรวจได้เฉพาะข้อมูลจาก API; **Phase 11 แก้ด้วยการฉีด rAF shim ผ่าน CDP** แล้ววัด layout/ทดสอบเปิดปกได้จริง |
+| Chrome headless ไม่ให้สิทธิ์เต็มหน้าจอ | `requestFullscreen()` ตอบ `TypeError: not granted` — Phase 12 harness รายงาน `SKIP` และตรวจเฉพาะเมื่อเบราว์เซอร์อนุญาต (เปิด Chrome จริงแล้วกด `F` เพื่อทดสอบ) |
+| จำนวนหน้าของ reader = จำนวน section ใน EPUB | ไม่ใช่จำนวนหน้า PDF — EPUB จาก pdf2htmlEX ปกติ 1 section = 1 หน้า แต่ไฟล์ตัวอย่างบางเล่ม (เช่น #107) มี PDF 55 หน้าและ EPUB 3 section จึงแสดง `1–2 / 3` ตามข้อมูลจริงในไฟล์ |
 | E2E ข้ามการสำรองข้อมูลจริง | เครื่องทดสอบไม่มี `pg_dump` → E2E ตรวจเฉพาะการปฏิเสธอย่างสุภาพ (400) ส่วน `pg_dump` + `pg_restore` จริงพิสูจน์แล้วใน Phase 5 (171/171) |
 | E2E รีเซ็ตฐานข้อมูลเอง | `DROP`/`CREATE DATABASE` — ข้อมูลเดิมหายทั้งหมด อย่ารันกับฐานข้อมูลที่ใช้งานจริง |
 | E2E สร้าง DB ด้วย `OWNER ebook_app` | เพื่อความสะดวกรวดเร็วในการทดสอบ — **การติดตั้งจริงต้องให้เจ้าของเป็น `postgres`** ตาม `docs/INSTALL.md` (มิฉะนั้นบัญชีแอปจะ DROP ตารางได้) |
@@ -205,9 +241,11 @@ tests/
 ├── phase8-browser-test.sh          # Chrome headless 57 รายการ
 ├── phase10-recovery-test.sh         # กู้งานแปลงที่ค้าง 11 รายการ
 ├── phase11-reader-test.sh           # ตัวอ่าน: เปิดปก + จัดหน้ากึ่งกลาง 45 รายการ
+├── phase12-test.sh                  # หนังสือสองหน้า + คลัง PDF 148 รายการ
 ├── phase*-results.txt              # ผลรันจริงทุก Phase (หลักฐาน)
 ├── harness/phase8/                 # __bridge8 / __resp8 (คัดลอกเข้า public/ ชั่วคราว)
 ├── harness/phase11/                # layout-check.js (ต่อ Chrome ผ่าน CDP + rAF shim)
+├── harness/phase12/                # reader-check.js / pdf-check.js (CDP + rAF shim)
 ├── fixtures/                       # ไฟล์ PDF ตัวอย่างสำหรับทดสอบ
 └── screenshots/                    # ภาพหลักฐานแยกตาม Phase
 ```

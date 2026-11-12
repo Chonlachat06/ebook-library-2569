@@ -28,6 +28,7 @@
   <nav class="main-nav" aria-label="เมนูหลัก">
     <ul>
       <li><a href="/library/">คลัง E-Book</a></li>
+      <li><a href="/library/pdf.html">คลังไฟล์ PDF</a></li>
       <li><a href="/student/dashboard.html">พื้นที่นักศึกษา</a></li>
       <li><a href="/teacher/dashboard.html">พื้นที่อาจารย์</a></li>
       <li><a href="/admin/dashboard.html">พื้นที่ผู้ดูแลระบบ</a></li>
@@ -47,12 +48,20 @@
       <h1 id="reader-heading" class="visually-hidden">ตัวอ่าน E-Book</h1>
 
       <div class="reader-toolbar">
-        <a href="#" class="btn btn-outline" id="reader-back-btn">← รายละเอียดผลงาน</a>
+        <a href="#" class="btn btn-outline reader-back-btn" id="reader-back-btn">
+          <span aria-hidden="true">←</span>
+          <span class="reader-back-text">รายละเอียดผลงาน</span>
+        </a>
         <p class="reader-title" id="reader-title">รอเปิดหนังสือ…</p>
-        <div class="reader-nav" role="group" aria-label="สั่งพลิกหน้า">
+        <div class="reader-nav" role="group" aria-label="เครื่องมืออ่านหนังสือ">
           <span class="reader-page" id="reader-page" aria-live="polite">— / —</span>
           <button type="button" class="btn btn-outline" id="reader-prev-btn">‹ ก่อนหน้า</button>
           <button type="button" class="btn btn-primary" id="reader-next-btn">ถัดไป ›</button>
+          <button type="button" class="btn btn-outline reader-fs-btn" id="reader-fullscreen-btn"
+                  aria-pressed="false" title="เต็มหน้าจอ (F)">
+            <span aria-hidden="true">⛶</span>
+            <span class="reader-fs-label">เต็มหน้าจอ</span>
+          </button>
         </div>
       </div>
 
@@ -65,8 +74,36 @@
         <a href="#" class="btn btn-primary" id="reader-error-back">กลับไปรายละเอียดผลงาน</a>
       </div>
 
-      <div class="reader-stage" id="reader-stage">
-        <div class="reader-view" id="reader-view" aria-label="พื้นที่แสดงเนื้อหา E-Book"></div>
+      <div class="reader-shell" id="reader-shell">
+        <div class="reader-stage" id="reader-stage" data-mode="spread">
+          <div class="reader-view" id="reader-view" aria-label="พื้นที่แสดงเนื้อหา E-Book"></div>
+
+          <!-- สันหนังสือ + เงาเปิดเล่ม (แสดงเฉพาะโหมดสองหน้า) -->
+          <div class="reader-spine" id="reader-spine" aria-hidden="true"></div>
+
+          <!-- แผ่นกระดาษจำลองการพลิกหน้า -->
+          <div class="reader-flip" id="reader-flip" aria-hidden="true"></div>
+
+          <!-- พื้นที่คลิกพลิกหน้าซ้าย/ขวา -->
+          <button type="button" class="reader-zone reader-zone--prev" id="reader-zone-prev"
+                  aria-label="หน้าก่อนหน้า" tabindex="-1" disabled>
+            <span aria-hidden="true">‹</span>
+          </button>
+          <button type="button" class="reader-zone reader-zone--next" id="reader-zone-next"
+                  aria-label="หน้าถัดไป" tabindex="-1" disabled>
+            <span aria-hidden="true">›</span>
+          </button>
+        </div>
+
+        <div class="reader-progress" id="reader-progress" role="progressbar"
+             aria-label="ความคืบหน้าการอ่าน" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span class="reader-progress-bar" id="reader-progress-bar"></span>
+        </div>
+
+        <p class="reader-hint" id="reader-hint">
+          คลิกซ้าย/ขวาของเล่ม หรือใช้ปุ่มลูกศรซ้าย–ขวาเพื่อพลิกหน้า ·
+          กด <kbd>F</kbd> เพื่ออ่านเต็มหน้าจอ
+        </p>
 
         <!-- ฉากเปิดปก: แสดงก่อนเข้าสู่เนื้อหาเหมือนหยิบหนังสือขึ้นมาเปิด -->
         <div class="reader-cover" id="reader-cover" role="region"
@@ -91,16 +128,11 @@
             <button type="button" class="btn btn-primary reader-cover-open"
                     id="reader-open-btn" disabled>กำลังเตรียมหนังสือ…</button>
             <p class="reader-cover-hint">
-              คลิกที่ปกหรือปุ่ม «เปิดหนังสือ» เพื่อเริ่มอ่าน
+              คลิกที่ปกหรือกด «เปิดหนังสือ» เพื่อเริ่มอ่าน
             </p>
           </div>
         </div>
       </div>
-
-      <p class="field-hint">
-        ใช้ปุ่ม «ก่อนหน้า/ถัดไป» หรือปุ่มลูกศรซ้าย-ขวาบนแป้นพิมพ์เพื่อพลิกหน้า
-        เมื่อเปิดหนังสือแล้ว — กด Enter/Space หรือคลิกที่ปกเพื่อเปิดหนังสือ
-      </p>
     </section>
   </main>
 

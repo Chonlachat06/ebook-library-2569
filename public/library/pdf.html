@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="คลังไฟล์ PDF ต้นฉบับของโครงงานและงานวิจัยที่เผยแพร่แล้ว เปิดอ่านในเบราว์เซอร์หรือดาวน์โหลด">
+  <title>คลังไฟล์ PDF | โครงงานและงานวิจัยที่เผยแพร่แล้ว</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/tables.css">
+  <link rel="stylesheet" href="/css/pages.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">ข้ามไปยังเนื้อหาหลัก</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">📚</span>
+      <div class="brand-text">
+        <h1 class="site-title">คลัง E-Book โครงงานและงานวิจัย</h1>
+        <p class="site-subtitle">ระบบจัดเก็บเล่มโครงงานและงานวิจัยในรูปแบบหนังสืออิเล็กทรอนิกส์</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="main-nav" aria-label="เมนูหลัก">
+    <ul>
+      <li><a href="/library/">คลัง E-Book</a></li>
+      <li><a href="/library/pdf.html" aria-current="page">คลังไฟล์ PDF</a></li>
+      <li><a href="/student/dashboard.html">พื้นที่นักศึกษา</a></li>
+      <li><a href="/teacher/dashboard.html">พื้นที่อาจารย์</a></li>
+      <li><a href="/admin/dashboard.html">พื้นที่ผู้ดูแลระบบ</a></li>
+      <li class="nav-auth"><a href="/" class="btn btn-outline">เข้าสู่ระบบ</a></li>
+    </ul>
+  </nav>
+
+  <main id="main-content">
+    <section class="page-heading pdf-heading" aria-labelledby="pdf-heading">
+      <p class="pdf-heading-kicker">เอกสารต้นฉบับ</p>
+      <h1 id="pdf-heading">คลังไฟล์ PDF</h1>
+      <p class="page-description">
+        รวมไฟล์ PDF ต้นฉบับของโครงงานและงานวิจัยที่เผยแพร่แล้ว
+        เปิดอ่านได้ทันทีในตัวอ่าน PDF ของเบราว์เซอร์ หรือดาวน์โหลดเก็บไว้ศึกษาต่อ
+        — แยกจากคลัง E-Book (EPUB) โดยสิ้นเชิง
+      </p>
+      <p class="pdf-heading-actions">
+        <a href="/library/" class="btn btn-outline">ไปที่ชั้นหนังสือ E-Book</a>
+      </p>
+    </section>
+
+    <section class="search-filter-bar" aria-labelledby="pdf-search-heading">
+      <h2 id="pdf-search-heading" class="visually-hidden">ค้นหาและกรองไฟล์ PDF</h2>
+      <form id="pdf-search-form" class="search-form" action="/library/pdf.html" method="get" role="search">
+        <div class="form-field">
+          <label for="pdf-search-query">คำค้นหา</label>
+          <input
+            type="search"
+            id="pdf-search-query"
+            name="q"
+            placeholder="ชื่อโครงงาน คำสำคัญ หรือบทคัดย่อ"
+            maxlength="200"
+          >
+        </div>
+
+        <div class="form-field">
+          <label for="pdf-filter-year">ปีการศึกษา</label>
+          <select id="pdf-filter-year" name="year">
+            <option value="">ทุกปีการศึกษา</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="pdf-filter-department">แผนก / สาขา</label>
+          <select id="pdf-filter-department" name="department">
+            <option value="">ทุกแผนก</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="pdf-search-submit">ค้นหา</button>
+        <button type="button" class="btn btn-outline" id="pdf-reset-filters">ล้างตัวกรอง</button>
+      </form>
+      <p class="search-summary" id="pdf-search-summary" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="pdf-library" aria-labelledby="pdf-list-heading">
+      <h2 id="pdf-list-heading" class="visually-hidden">รายการไฟล์ PDF</h2>
+
+      <template id="pdf-item-template">
+        <li class="pdf-item">
+          <div class="pdf-item-badge" aria-hidden="true">
+            <span class="pdf-item-ext">PDF</span>
+            <span class="pdf-item-pages"></span>
+          </div>
+          <div class="pdf-item-body">
+            <h3 class="pdf-item-title"><a href=""></a></h3>
+            <p class="pdf-item-authors"></p>
+            <p class="pdf-item-meta"></p>
+          </div>
+          <div class="pdf-item-actions">
+            <a class="btn btn-primary btn-small pdf-open" href="" target="_blank" rel="noopener">เปิดอ่าน</a>
+            <a class="btn btn-outline btn-small pdf-download" href="" download>ดาวน์โหลด</a>
+          </div>
+        </li>
+      </template>
+
+      <ul class="pdf-list" id="pdf-list">
+        <li class="empty-state">กำลังโหลดรายการไฟล์ PDF…</li>
+      </ul>
+
+      <div class="empty-state" id="pdf-empty" hidden>
+        <p>ไม่พบไฟล์ PDF ที่ตรงกับเงื่อนไขการค้นหา</p>
+        <p class="field-hint">ลองล้างตัวกรองหรือใช้คำค้นหาที่กว้างขึ้น</p>
+      </div>
+    </section>
+
+    <nav class="pagination" id="pdf-pagination" aria-label="การแบ่งหน้าคลังไฟล์ PDF"></nav>
+  </main>
+
+  <footer class="site-footer">
+    <p>ปีการศึกษา 2569 | ระบบคลังจัดเก็บเล่มโครงงานและงานวิจัยในรูปแบบ E-Book</p>
+  </footer>
+
+  <!-- JavaScript (Vanilla JS) -->
+  <script src="/js/demo-data.js" defer></script>
+  <script src="/js/api.js" defer></script>
+  <script src="/js/ui.js" defer></script>
+  <script src="/js/pages/pdf-library.js" defer></script>
+</body>
+</html>

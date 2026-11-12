@@ -6,6 +6,7 @@
 ## ▶️ แผน Session ถัดไป (ส่งมอบ / ตรวจรับ)
 - **Phase 9: Documentation** — ✅ เขียนเอกสารครบ 6 ไฟล์แล้ว (รอผู้ใช้ตรวจรับ)
 - **Phase 11: Reader UX** — ✅ เปิดปกก่อนอ่าน + หน้าเล่มกึ่งกลางทุกเล่ม (ทดสอบ 45/45, รอผู้ใช้ตรวจรับ)
+- **Phase 12: Book Experience + PDF Library** — ✅ เปิดสองหน้าเหมือนเล่มจริง + คลังไฟล์ PDF แยกจาก EPUB (ทดสอบ 148/148, รอผู้ใช้ตรวจรับ)
 - ขั้นถัดไป:
   1. ผู้ใช้ตรวจเอกสาร + ระบบจริง แล้วแจ้งผลตรวจรับ
   2. เมื่อตรวจรับ Phase 8 และ Phase 9: เติม "— ตรวจรับผ่านแล้ว" ในตารางสถานะทั้งสองแถว
@@ -35,8 +36,25 @@
 | 9 | Documentation | ✅ เสร็จสมบูรณ์ — เอกสารครบ 6 ไฟล์ (README + INSTALL + คู่มือ 3 บทบาท + TESTING) |
 | 10 | แก้ปัญหาการทำ E-Book | ✅ เสร็จสมบูรณ์ — กู้งานแปลงที่ค้างอัตโนมัติ, retry ได้จริง, ทดสอบ 11/11 + แปลงจริง 36 หน้า |
 | 11 | Reader UX (เปิดปก + จัดหน้ากึ่งกลาง) | ✅ เสร็จสมบูรณ์ — ฉากเปิดปกทุกเล่ม, หน้าเล่มกึ่งกลางเดสก์ท็อป/มือถือ, ทดสอบ 45/45 |
+| 12 | Book Experience + PDF Library | ✅ เสร็จสมบูรณ์ — เปิดสองหน้าเหมือนเล่มจริง (สัน/พลิกหน้า/โซนคลิก/เต็มจอ) + คลังไฟล์ PDF แยกจาก EPUB, ทดสอบ 148/148 |
 
 ## บันทึกความคืบหน้า (ล่าสุดอยู่บนสุด)
+
+### 2026-11-12 — PHASE 12 BOOK EXPERIENCE + PDF LIBRARY — เปิดสองหน้าเหมือนเล่มจริง + คลัง PDF แยกจาก EPUB
+- 🛠️ **`public/js/pages/reader.js`** (เขียนใหม่ทั้งตัว):
+  - จอใหญ่เปิด **สองหน้า (spread)** เหมือนหนังสือจริง — จอเล็ก/mobile เปิดหน้าละหน้า; ตัดสินจากพื้นที่จริง (`SPREAD_MIN_WIDTH=560` ตรงกับ `minSpreadWidth` ของ epub.js)
+  - อ่าน **สัดส่วนหน้าจริงของแต่ละเล่ม** จาก `<meta name="viewport" content="width=…, height=…">` ของ XHTML หน้าแรก *ก่อน* `display()` แล้วจัดเวทีให้ตรงสัดส่วน (แนวตั้ง 0.707 / แนวนอน 1.778) ไม่บิดเบี้ยว — ไม่ใช้ค่าตายตัวแบบ A4
+  - เติม `page-spread-left` (index คู่) / `page-spread-right` (index คี่) ให้ spine และ **patch `handleNextPrePaginated` หลัง `rendition.started`** เพื่อให้หน้าแรกจับคู่ `1–2` ได้จริง (epub.js ตั้งใจเว้นหน้า index 0 ไว้); หน้าเดี่ยวท้ายเล่มคี่อยู่ขวาตามหนังสือจริง
+  - ล้าง `body{margin:8px}` ของ iframe ผ่าน `hooks.content` แล้วจัดหน้า Fixed Layout กึ่งกลางแนวตั้ง/แนวนอน (โหมดสองหน้าข้ามการเลื่อนแนวนอนเพื่อไม่ให้หลุดสัน)
+  - เพิ่มสันหนังสือกลางเล่ม, แอนิเมชันกระดาษพลิก (`is-next`/`is-prev`), โซนคลิกซ้าย/ขวา, ปัดนิ้ว, คีย์ลูกศรใน iframe, คีย์ `F` เต็มหน้าจอ, แถบความคืบหน้า, ปุ่มก่อนหน้า/ถัดไป **ปิดที่ขอบเล่ม**, `revealBook()` เลื่อนแถบเครื่องมือไปใต้ sticky nav เฉพาะเมื่อเล่มล้นจอ
+- 🛠️ **`public/library/read.html` + `public/css/pages.css`**: โครง `reader-stage` + `reader-spine` + `reader-flip` + `reader-zone-prev/next` + `reader-progress` + ปุ่มเต็มจอ; CSS สันหนังสือ/เงา/`@keyframes readerFlipNext|Prev`, โหมด single ซ่อนสัน, responsive 720px/600px ให้ toolbar กะทัดรัดและตัวเล่มได้พื้นที่สูงสุด
+- 🛠️ **Backend คลัง PDF**: `server/services/works.service.js` เพิ่ม `queryPdfLibrary()` (published + `EXISTS work_rounds JOIN files mime LIKE 'application/pdf%'`) และ `server/routes/public.js` เพิ่ม `GET /api/library/pdfs` (ประกาศก่อน `/library/:id`) — ทดสอบได้ 9 ไฟล์จริง; ปรับ `/api/library/:id/pdf` รองรับ `?inline=1` พร้อมบันทึก audit log "เปิดอ่าน"/"ดาวน์โหลด"
+- 🛠️ **หน้าใหม่ `public/library/pdf.html` + `public/js/pages/pdf-library.js`**: ค้นหา/กรองปีการศึกษา/แผนก/แบ่งหน้า, การ์ดแสดงจำนวนหน้า+ขนาดไฟล์, ปุ่มเปิดอ่าน inline (แท็บใหม่) และดาวน์โหลด (`download`), empty state ภาษาไทย; เพิ่มลิงก์ **«คลังไฟล์ PDF»** ใน nav ของ `library/index.html`, `book.html`, `read.html` และปรับข้อความสิทธิ์ PDF ใน `book.html` (เปิดให้ทุกคนเข้าถึง); `library.js` เติมปีการศึกษาจากผล API
+- ✅ **ทดสอบกับเล่มจริง**: #114 แนวนอน 156 section → `1–2 / 156` สองหน้า ชิดสัน กึ่งกลาง ±2px; #113 → `1–2 / 3` แล้วหน้าสุดท้าย `3 / 3` อยู่ขวา; #107 แนวตั้ง → อัตราส่วน 0.707 ตรงต้นฉบับ; mobile 390px → หน้าละหน้าเต็มความกว้าง ไม่มี scroll แนวนอน
+- 🧪 **`tests/phase12-test.sh` ผ่าน 148/148** (API+ไฟล์ที่เสิร์ฟ 49 + reader 61 + PDF 25 + ภาพ 13) — harness ใหม่ `tests/harness/phase12/reader-check.js` และ `pdf-check.js` ต่อ Chrome ผ่าน CDP (ฉีด rAF shim) พร้อม **แก้ race ของการนำทาง** ให้รอ URL/id ใหม่ก่อนวัดผล; ภาพหลักฐาน `tests/screenshots/phase12/` 13 ภาพ
+- ⚠️ **Fullscreen ใน Chrome headless ถูก SKIP** (`TypeError: not granted`) — ทดสอบได้ในเบราว์เซอร์จริงด้วยปุ่ม ⛶ หรือคีย์ `F`
+- 📄 อัปเดต `README.md`, `docs/TESTING.md` (รวม **730 รายการตรวจ** = 582 + 148), `docs/USER-GUIDE-STUDENT.md`, `docs/USER-GUIDE-TEACHER.md` และสถานะ Phase 12 ในไฟล์นี้
+- 🔒 ไม่ commit `.env`; ไม่เพิ่ม Cloud/บริการเสียเงิน; ไม่เขียนสคริปต์แปลง PDF→EPUB เอง (ใช้สายเดิม)
 
 ### 2026-11-12 — PHASE 11 READER UX — เปิดปกก่อนอ่าน + หน้าเล่มกึ่งกลาง (ทุกเล่ม)
 - 🛠️ **`public/library/read.html`**: ครอบพื้นที่อ่านด้วย `reader-stage` และเพิ่มฉากเปิดปก `reader-cover` — รูปปกจริง, ชื่อเรื่อง, ปุ่ม «เปิดหนังสือ» และปกสำรองสำหรับเล่มที่ยังไม่มีรูปปก

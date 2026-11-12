@@ -28,6 +28,12 @@ router.get('/library', asyncWrap(async (req, res) => {
   res.json(await works.queryLibrary(req.query));
 }));
 
+/* GET /api/library/pdfs — คลังไฟล์ PDF ต้นฉบับ (เผยแพร่แล้วเท่านั้น)
+   ต้องประกาศก่อน /library/:id เพื่อไม่ให้ "pdfs" ถูกจับเป็นรหัสผลงาน */
+router.get('/library/pdfs', asyncWrap(async (req, res) => {
+  res.json(await works.queryPdfLibrary(req.query));
+}));
+
 /* GET /api/library/:id/related — ผลงานอื่นในแผนกเดียวกัน */
 router.get('/library/:id/related', asyncWrap(async (req, res) => {
   const id = parseInt(req.params.id, 10);
@@ -87,17 +93,21 @@ router.get('/library/:id/cover', asyncWrap(async (req, res) => {
     { mime: 'image/png', inline: true, cacheControl: 'public, max-age=3600' });
 }));
 
-/* GET /api/library/:id/pdf — ดาวน์โหลด PDF ต้นฉบับ (เฉพาะผลงานที่เผยแพร่แล้ว) */
+/* GET /api/library/:id/pdf — เปิด/ดาวน์โหลด PDF ต้นฉบับ (เฉพาะผลงานที่เผยแพร่แล้ว)
+   ?inline=1 = เปิดในตัวอ่าน PDF ของเบราว์เซอร์ (ไม่บังคับดาวน์โหลด) */
 router.get('/library/:id/pdf', asyncWrap(async (req, res) => {
   const id = parseInt(req.params.id, 10);
   const m = id ? await works.getWorkForApi(id) : null;
   if (!m || m.status !== 'published') throw new ApiError(404, 'ไม่พบข้อมูล');
   if (!m.pdfStoredName || !m.file) throw new ApiError(404, 'ไม่พบไฟล์ PDF ของผลงานนี้');
 
+  const inline = req.query.inline === '1';
   await addLog(query, req.user ? req.user.id : null, 'download',
-    'ดาวน์โหลด PDF ต้นฉบับ ผลงาน #' + id + ' "' + m.title + '"', req.clientIp);
+    (inline ? 'เปิดอ่าน' : 'ดาวน์โหลด') + ' PDF ต้นฉบับ ผลงาน #' + id + ' "' + m.title + '"',
+    req.clientIp);
 
-  sendStoredFile(res, config.storageDirs.originals, m.pdfStoredName, m.file.fileName);
+  sendStoredFile(res, config.storageDirs.originals, m.pdfStoredName, m.file.fileName,
+    inline ? { inline: true, cacheControl: 'private, max-age=300' } : undefined);
 }));
 
 module.exports = router;

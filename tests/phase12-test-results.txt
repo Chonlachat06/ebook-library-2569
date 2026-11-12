@@ -1,0 +1,175 @@
+
+===== 0) ความพร้อมของระบบ เล่มทดสอบ และ API คลัง PDF =====
+PASS  GET /api/health ตอบ 200
+PASS  เล่มทดสอบ #114 พร้อมอ่าน
+PASS  เล่มทดสอบ #113 พร้อมอ่าน
+PASS  เล่มทดสอบ #107 พร้อมอ่าน
+PASS  GET /api/library/pdfs ตอบรายการไฟล์ PDF
+PASS  คลัง PDF กรองเฉพาะไฟล์ที่มี PDF จริง
+PASS  คลัง PDF แสดงจำนวนหน้า
+PASS  คลัง PDF ไม่ปนผลงานที่ยังไม่เผยแพร่
+PASS  endpoint PDF ตอบไฟล์จริง (inline)
+PASS  endpoint inline ใช้ Content-Type application/pdf
+PASS  endpoint inline แสดงในเบราว์เซอร์ (inline)
+PASS  endpoint ดาวน์โหลดเป็น attachment
+
+===== 1) โครงหน้า reader: สันหนังสือ สองหน้า แอนิเมชัน และโซนคลิก =====
+PASS  read.html มี id="reader-stage"
+PASS  read.html มี id="reader-spine"
+PASS  read.html มี id="reader-flip"
+PASS  read.html มี id="reader-zone-prev"
+PASS  read.html มี id="reader-zone-next"
+PASS  read.html มี id="reader-progress"
+PASS  read.html มี id="reader-fullscreen-btn"
+PASS  read.html มี id="reader-cover"
+PASS  read.html มี id="reader-open-btn"
+PASS  read.html มีลิงก์ไปคลังไฟล์ PDF
+PASS  read.html ไม่มีการอ้างอิง CDN ภายนอก
+PASS  reader.js มี SPREAD_MIN_WIDTH
+PASS  reader.js มี readRatioFromBook
+PASS  reader.js มี meta[name="viewport"]
+PASS  reader.js มี page-spread-left
+PASS  reader.js มี page-spread-right
+PASS  reader.js มี handleNextPrePaginated
+PASS  reader.js มี reader-stage--spread
+PASS  reader.js มี touchstart
+PASS  reader.js มี requestFullscreen
+PASS  reader.js มี reader-flip
+PASS  reader.js เปิด EPUB จาก endpoint inline
+PASS  reader.js ไม่มี debug global ค้างในโค้ด
+PASS  pages.css มี .reader-spine {
+PASS  pages.css มี .reader-flip {
+PASS  pages.css มี @keyframes readerFlipNext
+PASS  pages.css มี .reader-zone--next {
+PASS  pages.css มี .reader-stage[data-mode="single"] .reader-flip
+
+===== 2) หน้าคลังไฟล์ PDF แยกจากคลัง E-Book =====
+PASS  pdf.html มี id="pdf-search-form"
+PASS  pdf.html มี id="pdf-list"
+PASS  pdf.html มี id="pdf-item-template"
+PASS  pdf.html มี id="pdf-pagination"
+PASS  pdf.html มี id="pdf-empty"
+PASS  pdf.html ไฮไลต์เมนูคลังไฟล์ PDF
+PASS  pdf-library.js เรียก /api/library/pdfs
+PASS  pdf-library.js เปิดอ่านด้วย ?inline=1
+PASS  pdf-library.js ใช้ pagination ร่วมของเว็บ
+
+===== 3) เบราว์เซอร์จริง: เปิดหนังสือสองหน้า + คลังไฟล์ PDF =====
+PASS  เดสก์ท็อป 1440px: เปิดหน้าเล่มที่ต้องการแล้ว
+PASS  เดสก์ท็อป 1440px: ฉากเปิดปกพร้อมและปุ่มเปิดหนังสือใช้ได้
+PASS  เดสก์ท็อป 1440px: คลิกเปิดปกแล้วเข้าสู่เนื้อหา
+PASS  เดสก์ท็อป 1440px: เปิดแบบสองหน้า (spread)
+PASS  เดสก์ท็อป 1440px: หน้าแรกแสดงสองหน้าพร้อมกัน
+PASS  เดสก์ท็อป 1440px: เห็นสันหนังสือ
+PASS  เดสก์ท็อป 1440px: ตัวเล่มอยู่กึ่งกลาง (±2px)
+PASS  เดสก์ท็อป 1440px: ไม่มี scroll แนวนอน
+PASS  เดสก์ท็อป 1440px: ตัวชี้หน้าเป็นช่วง 1–2 / 156
+PASS  เดสก์ท็อป 1440px: สัดส่วนหน้าตรงต้นฉบับ (1.778)
+PASS  เดสก์ท็อป 1440px: ปุ่มก่อนหน้าถูกปิดที่หน้าแรก
+PASS  เดสก์ท็อป 1440px: หน้าซ้ายชิดสัน
+PASS  เดสก์ท็อป 1440px: หน้าขวาชิดสัน
+PASS  เดสก์ท็อป 1440px: สองหน้ากว้างเท่ากัน
+PASS  เดสก์ท็อป 1440px: หน้ากระดาษอยู่กลางแนวตั้ง (±2px)
+PASS  เดสก์ท็อป 1440px: มีแอนิเมชันกระดาษพลิกตอนกดถัดไป
+PASS  เดสก์ท็อป 1440px: พลิกไปช่วง 3–4 / 156
+PASS  เดสก์ท็อป 1440px: ยังเป็นสองหน้าหลังพลิก
+PASS  เดสก์ท็อป 1440px: ยังอยู่กึ่งกลางหลังพลิก
+PASS  เดสก์ท็อป 1440px: แอนิเมชันจบแล้ว (คลาสถูกถอด)
+PASS  เดสก์ท็อป 1440px: แถบความคืบหน้าเดินหน้า
+PASS  เดสก์ท็อป 1440px: ปุ่มก่อนหน้ากลับไป 1–2
+PASS  เดสก์ท็อป 1440px: คลิกโซนขวาของเล่มพลิกหน้าได้
+PASS  เดสก์ท็อป 1440px: ลูกศรขวาในเล่มพลิกหน้าได้
+SKIP  เต็มหน้าจอ: เบราว์เซอร์ไม่ให้สิทธิ์ (not granted)
+PASS  แท็บเล็ต 768px: เปิดหน้าเล่มที่ต้องการแล้ว
+PASS  แท็บเล็ต 768px: ฉากเปิดปกพร้อมและปุ่มเปิดหนังสือใช้ได้
+PASS  แท็บเล็ต 768px: คลิกเปิดปกแล้วเข้าสู่เนื้อหา
+PASS  แท็บเล็ต 768px: เปิดแบบสองหน้า
+PASS  แท็บเล็ต 768px: แสดงสองหน้า
+PASS  แท็บเล็ต 768px: อยู่กึ่งกลาง (±2px)
+PASS  มือถือ 390px: เปิดหน้าเล่มที่ต้องการแล้ว
+PASS  มือถือ 390px: ฉากเปิดปกพร้อมและปุ่มเปิดหนังสือใช้ได้
+PASS  มือถือ 390px: คลิกเปิดปกแล้วเข้าสู่เนื้อหา
+PASS  มือถือ 390px: เปิดหน้าละหน้า (single)
+PASS  มือถือ 390px: แสดงหนึ่งหน้า
+PASS  มือถือ 390px: ซ่อนสันหนังสือ
+PASS  มือถือ 390px: ตัวเล่มกว้างกว่า 300px
+PASS  มือถือ 390px: หน้าเต็มความกว้างกรอบ
+PASS  มือถือ 390px: หน้าอยู่กลางแนวตั้ง (±2px)
+PASS  มือถือ 390px: ไม่มี scroll แนวนอน
+PASS  มือถือ 390px: เห็นตัวเล่มเต็มหลังเลื่อนหน้า
+PASS  มือถือ 390px: แถบเครื่องมือกะทัดรัด (≤130px)
+PASS  มือถือ 390px: ตัวชี้หน้าเป็น 1–2 หรือ 1
+PASS  เล่มสั้น #113: เปิดหน้าเล่มที่ต้องการแล้ว
+PASS  เล่มสั้น #113: ฉากเปิดปกพร้อมและปุ่มเปิดหนังสือใช้ได้
+PASS  เล่มสั้น #113: คลิกเปิดปกแล้วเข้าสู่เนื้อหา
+PASS  เล่มสั้น: เปิดแบบสองหน้า
+PASS  เล่มสั้น: ช่วงแรก 1–2 / 3
+PASS  เล่มสั้น: แสดงสองหน้า
+PASS  เล่มสั้น: หน้าสุดท้าย 3 / 3
+PASS  เล่มสั้น: หน้าสุดท้ายแสดงหน้าเดียว
+PASS  เล่มสั้น: หน้าสุดท้ายอยู่ขวาของสัน
+PASS  เล่มสั้น: ปุ่มถัดไปถูกปิดที่หน้าสุดท้าย
+PASS  เล่มแนวตั้ง #107: เปิดหน้าเล่มที่ต้องการแล้ว
+PASS  เล่มแนวตั้ง #107: ฉากเปิดปกพร้อมและปุ่มเปิดหนังสือใช้ได้
+PASS  เล่มแนวตั้ง #107: คลิกเปิดปกแล้วเข้าสู่เนื้อหา
+PASS  เล่มแนวตั้ง: เปิดแบบสองหน้า
+PASS  เล่มแนวตั้ง: ช่วงแรก 1–2 / 3
+PASS  เล่มแนวตั้ง: แสดงสองหน้า
+PASS  เล่มแนวตั้ง: สัดส่วนหน้าตรงต้นฉบับ (0.707)
+PASS  เล่มแนวตั้ง: ตัวเล่มพอดีความสูงจอหลังเลื่อนหน้า
+
+ผ่าน: 61 รายการ
+ไม่ผ่าน: 0 รายการ
+รวม: 61 รายการ
+PASS  เดสก์ท็อป 1440px: โหลดรายการ PDF ได้
+PASS  เดสก์ท็อป 1440px: มีไฟล์ PDF อย่างน้อย 3 รายการ
+PASS  เดสก์ท็อป 1440px: สรุปผลบอกจำนวนไฟล์
+PASS  เดสก์ท็อป 1440px: ตัวกรองปีการศึกษามีข้อมูลจริง
+PASS  เดสก์ท็อป 1440px: ตัวกรองแผนกมีมากกว่าตัวเลือกทั้งหมด
+PASS  เดสก์ท็อป 1440px: ปุ่มเปิดอ่านใช้ endpoint inline
+PASS  เดสก์ท็อป 1440px: ปุ่มเปิดอ่านเปิดแท็บใหม่
+PASS  เดสก์ท็อป 1440px: ปุ่มดาวน์โหลดใช้ endpoint attachment
+PASS  เดสก์ท็อป 1440px: ปุ่มดาวน์โหลดมี download attribute
+PASS  เดสก์ท็อป 1440px: การ์ดแสดงจำนวนหน้า
+PASS  เดสก์ท็อป 1440px: ชื่อไฟล์ลิงก์ไปรายละเอียดผลงาน
+PASS  เดสก์ท็อป 1440px: ไม่มี scroll แนวนอน
+PASS  เดสก์ท็อป 1440px: เมนูไฮไลต์หน้าคลัง PDF
+PASS  ค้นหาไม่พบ: แสดง empty state
+PASS  ค้นหาไม่พบ: ซ่อนรายการเดิม
+PASS  ค้นหาไม่พบ: ข้อความสรุปถูกต้อง
+PASS  ล้างตัวกรอง: กลับมาแสดงรายการเดิม
+PASS  ค้นหาชื่อจริง: พบเฉพาะรายการที่ตรง
+PASS  ค้นหาชื่อจริง: สรุปผลตรงกับจำนวนที่พบ
+PASS  กรองแผนก: ได้ผลลัพธ์ย่อยที่ถูกต้อง
+PASS  กรองแผนก: ทุกการ์ดเป็นแผนกที่เลือก
+PASS  มือถือ 390px: โหลดรายการ PDF ได้
+PASS  มือถือ 390px: ไม่มี scroll แนวนอน
+PASS  มือถือ 390px: ปุ่มการ์ดกว้างเต็มการ์ด
+PASS  มือถือ 390px: ยังเห็นจำนวนหน้า
+
+ผ่าน: 25 รายการ
+ไม่ผ่าน: 0 รายการ
+รวม: 25 รายการ
+
+===== 4) ภาพหลักฐาน (tests/screenshots/phase12/) =====
+PASS  มีภาพ reader-cover-desktop.png
+PASS  มีภาพ reader-spread-desktop.png
+PASS  มีภาพ reader-flip-next.png
+PASS  มีภาพ reader-spread-next.png
+PASS  มีภาพ reader-tablet.png
+PASS  มีภาพ reader-cover-mobile.png
+PASS  มีภาพ reader-single-mobile.png
+PASS  มีภาพ reader-short-desktop.png
+PASS  มีภาพ reader-short-last.png
+PASS  มีภาพ reader-portrait-desktop.png
+PASS  มีภาพ pdf-library-desktop.png
+PASS  มีภาพ pdf-library-empty.png
+PASS  มีภาพ pdf-library-mobile.png
+
+===== สรุปผลการทดสอบ =====
+
+ผ่าน: 148 รายการ
+ไม่ผ่าน: 0 รายการ
+รวม: 148 รายการ
+
+===> ผ่านการทดสอบทั้งหมด
